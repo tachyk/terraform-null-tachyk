@@ -192,6 +192,22 @@ if [ -n "$${EXTRA_SERVE_ARGS}" ]; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} $${EXTRA_SERVE_ARGS}"
 fi
 
+# Optional add-on manifests in /etc/tachyk/manifests (written by cloud-init on the first control-plane node).
+# tachyk v0.4.0+ can watch the directory itself via --manifests-dir; older releases fall back to kubectl apply below.
+ADDON_MANIFESTS_DIR="/etc/tachyk/manifests"
+ADDON_MANIFESTS_PRESENT="false"
+MANIFESTS_DIR_SUPPORTED="false"
+if [ -d "$${ADDON_MANIFESTS_DIR}" ] && [ -n "$(ls -A "$${ADDON_MANIFESTS_DIR}" 2>/dev/null)" ]; then
+  ADDON_MANIFESTS_PRESENT="true"
+  chmod 0700 "$${ADDON_MANIFESTS_DIR}"
+  find "$${ADDON_MANIFESTS_DIR}" -type f -exec chmod 0600 {} +
+  SERVER_HELP="$(/usr/local/bin/tachyk server --help 2>&1 || true)"
+  if has_flag "$${SERVER_HELP}" "--manifests-dir" || has_flag "$${SERVE_HELP}" "--manifests-dir"; then
+    MANIFESTS_DIR_SUPPORTED="true"
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --manifests-dir $${ADDON_MANIFESTS_DIR}"
+  fi
+fi
+
 cat >/etc/systemd/system/tachyk-serve.service <<UNIT_EOF
 [Unit]
 Description=tachyk Control Plane Server
@@ -341,4 +357,47 @@ systemctl enable --now tachyk-net.service
 %{ else ~}
 systemctl enable --now tachyk-agent.service
 systemctl enable --now tachyk-net.service
+%{ endif ~}
+
+%{ if role == "control-plane" ~}
+# Apply add-on manifests once the Kubernetes API is ready when the server cannot watch the directory itself.
+if [ "$${ADDON_MANIFESTS_PRESENT}" = "true" ] && [ "$${MANIFESTS_DIR_SUPPORTED}" != "true" ]; then
+  API_READY="false"
+  for _ in $(seq 1 90); do
+    if [ "$${MTLS_SUPPORTED}" = "true" ]; then
+      if curl -fsS --cacert /etc/tachyk/pki/ca.crt --cert "$${CLIENT_CRT}" --key "$${CLIENT_KEY}" "https://127.0.0.1:$${K8S_API_PORT}/readyz" >/dev/null 2>&1; then
+        API_READY="true"
+        break
+      fi
+    elif curl -fsS -H "Authorization: Bearer $${K8S_TOKEN}" "http://127.0.0.1:$${K8S_API_PORT}/readyz" >/dev/null 2>&1; then
+      API_READY="true"
+      break
+    fi
+    sleep 2
+  done
+
+  if [ "$${API_READY}" != "true" ]; then
+    echo "ERROR: Kubernetes API did not become ready; add-on manifests in $${ADDON_MANIFESTS_DIR} were not applied" >&2
+    exit 1
+  fi
+
+  if ! command -v kubectl >/dev/null 2>&1; then
+    case "$${ARCH}" in
+      aarch64) KUBECTL_ARCH="arm64" ;;
+      *) KUBECTL_ARCH="amd64" ;;
+    esac
+    KUBECTL_VERSION="$(curl -fsSL https://dl.k8s.io/release/stable.txt)"
+    curl -fsSL "https://dl.k8s.io/release/$${KUBECTL_VERSION}/bin/linux/$${KUBECTL_ARCH}/kubectl" -o /tmp/kubectl
+    curl -fsSL "https://dl.k8s.io/release/$${KUBECTL_VERSION}/bin/linux/$${KUBECTL_ARCH}/kubectl.sha256" -o /tmp/kubectl.sha256
+    echo "$(cat /tmp/kubectl.sha256)  /tmp/kubectl" | sha256sum -c -
+    install -m 0755 /tmp/kubectl /usr/local/bin/kubectl
+    rm -f /tmp/kubectl /tmp/kubectl.sha256
+  fi
+
+  if [ "$${MTLS_SUPPORTED}" = "true" ]; then
+    KUBECONFIG=/etc/tachyk/kubeconfig kubectl --server="https://127.0.0.1:$${K8S_API_PORT}" apply -f "$${ADDON_MANIFESTS_DIR}/"
+  else
+    KUBECONFIG=/etc/tachyk/kubeconfig kubectl --server="http://127.0.0.1:$${K8S_API_PORT}" apply -f "$${ADDON_MANIFESTS_DIR}/"
+  fi
+fi
 %{ endif ~}

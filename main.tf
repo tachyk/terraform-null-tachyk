@@ -19,6 +19,17 @@ locals {
     "openssl",
   ]
 
+  # Optional add-on manifests are written only to the first control-plane node.
+  addon_manifest_files = [
+    for name in sort(keys(var.addon_manifests)) : {
+      path        = "/etc/tachyk/manifests/${name}"
+      permissions = "0600"
+      owner       = "root:root"
+      encoding    = "gz+base64"
+      content     = base64gzip(var.addon_manifests[name])
+    }
+  ]
+
   pki_files = concat(
     var.tls_ca_pem != "" ? [{
       path        = "/etc/tachyk/pki/ca.crt"
@@ -52,7 +63,7 @@ locals {
       {
         package_update = true
         packages       = local.runtime_packages
-        write_files = concat(local.pki_files, [
+        write_files = concat(local.pki_files, idx == 0 ? local.addon_manifest_files : [], [
           {
             path        = "/usr/local/sbin/tachyk-bootstrap.sh"
             permissions = "0755"

@@ -86,6 +86,7 @@ module "bootstrap" {
   kubeconfig_endpoint_host = scaleway_lb_ip.api.ip_address
   cluster_cidr             = var.cluster_cidr
   overlay_mode             = var.overlay_mode
+  addon_manifests          = local.addon_manifests
   ssh_public_key           = var.ssh_public_key
   tls_ca_pem               = var.tls_ca_pem
   tls_server_cert_pem      = var.tls_server_cert_pem

@@ -120,3 +120,84 @@ variable "image" {
   type        = string
   default     = "ubuntu_noble"
 }
+
+variable "enable_ccm" {
+  description = "Deploy the Scaleway Cloud Controller Manager (Service type LoadBalancer and node lifecycle). Disabled by default."
+  type        = bool
+  default     = false
+}
+
+variable "enable_csi" {
+  description = "Deploy the Scaleway CSI driver and the scw-bssd StorageClass. Disabled by default."
+  type        = bool
+  default     = false
+}
+
+variable "enable_cluster_autoscaler" {
+  description = "Deploy the Cluster Autoscaler with the Scaleway provider, which scales Kapsule node pools of the cluster given by scw_kapsule_cluster_id. Disabled by default."
+  type        = bool
+  default     = false
+}
+
+variable "worker_min_count" {
+  description = "Minimum number of worker nodes recorded for Cluster Autoscaler scaling."
+  type        = number
+  default     = 1
+
+  validation {
+    condition     = var.worker_min_count >= 0 && floor(var.worker_min_count) == var.worker_min_count
+    error_message = "worker_min_count must be a non-negative integer."
+  }
+}
+
+variable "worker_max_count" {
+  description = "Maximum number of worker nodes recorded for Cluster Autoscaler scaling."
+  type        = number
+  default     = 5
+
+  validation {
+    condition     = var.worker_max_count >= var.worker_min_count && floor(var.worker_max_count) == var.worker_max_count
+    error_message = "worker_max_count must be an integer greater than or equal to worker_min_count."
+  }
+}
+
+variable "project_id" {
+  description = "Scaleway Project ID stored in the kube-system/scaleway-secret Secret for the CCM and CSI driver. Required when enable_ccm or enable_csi is true."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = !(var.enable_ccm || var.enable_csi) || length(var.project_id) > 0
+    error_message = "project_id must be set when enable_ccm or enable_csi is true."
+  }
+}
+
+variable "scw_access_key" {
+  description = "Scaleway API access key stored in the kube-system/scaleway-secret Secret. Required when enable_ccm, enable_csi, or enable_cluster_autoscaler is true."
+  type        = string
+  default     = ""
+  sensitive   = true
+
+  validation {
+    condition     = !(var.enable_ccm || var.enable_csi || var.enable_cluster_autoscaler) || (length(var.scw_access_key) > 0 && length(var.scw_secret_key) > 0)
+    error_message = "scw_access_key and scw_secret_key must be set when enable_ccm, enable_csi, or enable_cluster_autoscaler is true."
+  }
+}
+
+variable "scw_secret_key" {
+  description = "Scaleway API secret key stored in the kube-system/scaleway-secret Secret. Required when enable_ccm, enable_csi, or enable_cluster_autoscaler is true."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "scw_kapsule_cluster_id" {
+  description = "Scaleway Kapsule cluster ID whose node pools the Cluster Autoscaler manages. Required when enable_cluster_autoscaler is true, because the Scaleway autoscaler provider scales Kapsule pools rather than Instances."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = !var.enable_cluster_autoscaler || length(var.scw_kapsule_cluster_id) > 0
+    error_message = "scw_kapsule_cluster_id must be set when enable_cluster_autoscaler is true."
+  }
+}

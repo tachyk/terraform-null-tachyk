@@ -22,3 +22,9 @@ output "kubeconfig_command" {
   description = "Command to fetch kubeconfig from the first control-plane node."
   value       = "ssh ubuntu@${scaleway_instance_ip.cp[0].address} sudo cat /etc/tachyk/kubeconfig"
 }
+
+output "addon_manifests" {
+  description = "Kubernetes add-on manifests written to /etc/tachyk/manifests on the first control-plane node, keyed by file name. Empty when all cloud add-ons are disabled."
+  value       = local.addon_manifests
+  sensitive   = true
+}

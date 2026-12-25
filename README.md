@@ -98,3 +98,9 @@ tofu test
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
+
+## Add-on Manifests
+
+The root bootstrap module accepts an optional `addon_manifests` map (`map(string)`, default `{}`). Each entry is written to `/etc/tachyk/manifests/<name>` on the first control-plane node with mode `0600`. The bootstrap script checks `tachyk server --help` and `tachyk serve --help` for `--manifests-dir` and passes `--manifests-dir /etc/tachyk/manifests` when the installed release supports it. On releases without that flag, such as v0.3.0, it waits for the Kubernetes API to become ready and runs `kubectl apply -f /etc/tachyk/manifests/`, installing `kubectl` with checksum verification if it is missing.
+
+The Hetzner Cloud and Scaleway modules use this mechanism for their opt-in Cloud Controller Manager, CSI driver, and Cluster Autoscaler add-ons.
