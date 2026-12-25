@@ -7,6 +7,7 @@ run "ha_three_node_raft_mtls" {
     control_plane_count       = 3
     control_plane_private_ips = ["10.0.1.10", "10.0.1.11", "10.0.1.12"]
     api_endpoint_host         = "10.0.1.5"
+    kubeconfig_endpoint_host  = "203.0.113.10"
     overlay_mode              = "vxlan"
     overlay_port              = 4789
     enable_rbac               = true
@@ -30,7 +31,7 @@ run "ha_three_node_raft_mtls" {
 
   assert {
     condition     = strcontains(output.control_plane_user_data[0], "--k8s-tls-client-ca /etc/tachyk/pki/ca.crt")
-    error_message = "Control-plane unit must enforce mTLS client CA on :6443."
+    error_message = "Control-plane bootstrap must enforce mTLS client CA on :6443 when supported."
   }
 
   assert {
@@ -45,7 +46,7 @@ run "ha_three_node_raft_mtls" {
 
   assert {
     condition     = strcontains(output.control_plane_user_data[0], "--overlay-mode vxlan")
-    error_message = "Agent unit must configure VXLAN overlay."
+    error_message = "Agent bootstrap must configure VXLAN overlay when supported."
   }
 
   assert {
@@ -56,6 +57,16 @@ run "ha_three_node_raft_mtls" {
   assert {
     condition     = strcontains(output.control_plane_user_data[0], "sha256sum -c --ignore-missing SHA256SUMS")
     error_message = "Bootstrap script must verify SHA256SUMS for the downloaded release."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "/etc/tachyk/kubeconfig") && strcontains(output.control_plane_user_data[0], "203.0.113.10")
+    error_message = "Control-plane bootstrap must generate /etc/tachyk/kubeconfig pointing to the Load Balancer endpoint."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "crun") && strcontains(output.control_plane_user_data[0], "enp7s0")
+    error_message = "Bootstrap must include runtime packages and private NIC netplan DHCP configuration."
   }
 }
 

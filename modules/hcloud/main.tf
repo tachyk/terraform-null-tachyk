@@ -1,5 +1,6 @@
 locals {
-  cp_priv_ips = [for i in range(var.control_plane_count) : cidrhost(var.subnet_cidr, 10 + i)]
+  cp_priv_ips     = [for i in range(var.control_plane_count) : cidrhost(var.subnet_cidr, 10 + i)]
+  worker_priv_ips = [for i in range(var.worker_count) : cidrhost(var.subnet_cidr, 50 + i)]
 }
 
 resource "hcloud_ssh_key" "this" {
@@ -77,6 +78,19 @@ resource "hcloud_firewall" "this" {
   }
 }
 
+resource "hcloud_load_balancer" "api" {
+  name               = "${var.cluster_name}-api-lb"
+  load_balancer_type = "lb11"
+  location           = var.location
+  labels             = var.tags
+}
+
+resource "hcloud_load_balancer_network" "api" {
+  load_balancer_id = hcloud_load_balancer.api.id
+  network_id       = hcloud_network.this.id
+  depends_on       = [hcloud_network_subnet.this]
+}
+
 module "bootstrap" {
   source = "../.."
 
@@ -85,6 +99,7 @@ module "bootstrap" {
   control_plane_count       = var.control_plane_count
   control_plane_private_ips = local.cp_priv_ips
   api_endpoint_host         = local.cp_priv_ips[0]
+  kubeconfig_endpoint_host  = hcloud_load_balancer.api.ipv4
   cluster_cidr              = var.cluster_cidr
   overlay_mode              = var.overlay_mode
   tls_ca_pem                = var.tls_ca_pem
@@ -127,22 +142,10 @@ resource "hcloud_server" "worker" {
 
   network {
     network_id = hcloud_network.this.id
+    ip         = local.worker_priv_ips[count.index]
   }
 
   depends_on = [hcloud_network_subnet.this]
-}
-
-resource "hcloud_load_balancer" "api" {
-  name               = "${var.cluster_name}-api-lb"
-  load_balancer_type = "lb11"
-  location           = var.location
-  labels             = var.tags
-}
-
-resource "hcloud_load_balancer_network" "api" {
-  load_balancer_id = hcloud_load_balancer.api.id
-  network_id       = hcloud_network.this.id
-  depends_on       = [hcloud_network_subnet.this]
 }
 
 resource "hcloud_load_balancer_target" "cp" {

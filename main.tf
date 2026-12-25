@@ -5,6 +5,20 @@ locals {
     for idx, ip in var.control_plane_private_ips : "${idx + 1}=${ip}:${var.raft_port}"
   ]) : ""
 
+  runtime_packages = [
+    "curl",
+    "tar",
+    "ca-certificates",
+    "crun",
+    "iproute2",
+    "iptables",
+    "conntrack",
+    "socat",
+    "jq",
+    "dnsutils",
+    "openssl",
+  ]
+
   pki_files = concat(
     var.tls_ca_pem != "" ? [{
       path        = "/etc/tachyk/pki/ca.crt"
@@ -33,109 +47,12 @@ locals {
     }] : [],
   )
 
-  serve_common_flags = compact(concat([
-    "--listen 0.0.0.0:${var.native_api_port}",
-    "--k8s-http 0.0.0.0:${var.k8s_api_port}",
-    "--scheduler",
-    "--k8s-tls-client-ca /etc/tachyk/pki/ca.crt",
-    "--tls-client-ca /etc/tachyk/pki/ca.crt",
-    "--cluster-cidr ${var.cluster_cidr}",
-    "--node-cidr-mask-size ${var.node_cidr_mask_size}",
-    var.enable_rbac ? "--rbac" : "",
-    var.enable_audit_log ? "--audit-log /var/log/tachyk/audit.jsonl" : "",
-  ], var.extra_serve_args))
-
-  agent_common_flags = compact(concat([
-    "--runtime auto",
-    "--overlay-mode ${var.overlay_mode}",
-    "--overlay-port ${var.overlay_port}",
-  ], var.extra_agent_args))
-
-  control_plane_serve_units = [
-    for idx in range(var.control_plane_count) : join("\n", [
-      "[Unit]",
-      "Description=tachyk Control Plane Server",
-      "After=network-online.target",
-      "Wants=network-online.target",
-      "",
-      "[Service]",
-      "Type=simple",
-      "LimitNOFILE=1048576",
-      "LimitMEMLOCK=infinity",
-      "Restart=always",
-      "RestartSec=2s",
-      join(" ", compact([
-        "ExecStart=/usr/local/bin/tachyk",
-        "--data-dir /var/lib/tachyk",
-        "--tls-cert /etc/tachyk/pki/server.crt",
-        "--tls-key /etc/tachyk/pki/server.key",
-        "serve",
-        join(" ", local.serve_common_flags),
-        var.control_plane_count > 1 ? "--node-id ${idx + 1}" : "",
-        var.control_plane_count > 1 && local.has_static_cp_ips ? "--raft-addr ${var.control_plane_private_ips[idx]}:${var.raft_port}" : (var.control_plane_count > 1 ? "--raft-addr 0.0.0.0:${var.raft_port}" : ""),
-        local.raft_peers != "" ? "--peers ${local.raft_peers}" : "",
-      ])),
-      "",
-      "[Install]",
-      "WantedBy=multi-user.target",
-    ])
-  ]
-
-  agent_unit = join("\n", [
-    "[Unit]",
-    "Description=tachyk Node Agent",
-    "After=network-online.target",
-    "Wants=network-online.target",
-    "",
-    "[Service]",
-    "Type=simple",
-    "LimitNOFILE=1048576",
-    "Restart=always",
-    "RestartSec=2s",
-    "ExecStart=/bin/sh -c 'exec /usr/local/bin/tachyk --addr ${var.api_endpoint_host}:${var.native_api_port} --tls-ca /etc/tachyk/pki/ca.crt --tls-cert /etc/tachyk/pki/client.crt --tls-key /etc/tachyk/pki/client.key agent --node $(hostname -f) ${join(" ", local.agent_common_flags)}'",
-    "",
-    "[Install]",
-    "WantedBy=multi-user.target",
-  ])
-
-  net_unit = join("\n", [
-    "[Unit]",
-    "Description=tachyk Networking Daemon",
-    "After=network-online.target tachyk-agent.service",
-    "Wants=network-online.target",
-    "",
-    "[Service]",
-    "Type=simple",
-    "LimitNOFILE=1048576",
-    "Restart=always",
-    "RestartSec=2s",
-    "ExecStart=/usr/local/bin/tachyk --addr ${var.api_endpoint_host}:${var.native_api_port} --tls-ca /etc/tachyk/pki/ca.crt --tls-cert /etc/tachyk/pki/client.crt --tls-key /etc/tachyk/pki/client.key net --dns-bind 127.0.0.1:5353",
-    "",
-    "[Install]",
-    "WantedBy=multi-user.target",
-  ])
-
   control_plane_user_data = [
     for idx in range(var.control_plane_count) : "#cloud-config\n${yamlencode(merge(
       {
         package_update = true
-        packages       = ["curl", "tar", "ca-certificates"]
+        packages       = local.runtime_packages
         write_files = concat(local.pki_files, [
-          {
-            path        = "/etc/systemd/system/tachyk-serve.service"
-            permissions = "0644"
-            content     = local.control_plane_serve_units[idx]
-          },
-          {
-            path        = "/etc/systemd/system/tachyk-agent.service"
-            permissions = "0644"
-            content     = local.agent_unit
-          },
-          {
-            path        = "/etc/systemd/system/tachyk-net.service"
-            permissions = "0644"
-            content     = local.net_unit
-          },
           {
             path        = "/usr/local/sbin/tachyk-bootstrap.sh"
             permissions = "0755"
@@ -144,6 +61,23 @@ locals {
               arch                      = var.arch
               role                      = "control-plane"
               schedule_on_control_plane = var.schedule_on_control_plane
+              cluster_name              = var.cluster_name
+              control_plane_count       = var.control_plane_count
+              node_id                   = idx + 1
+              raft_addr                 = local.has_static_cp_ips ? "${var.control_plane_private_ips[idx]}:${var.raft_port}" : "0.0.0.0:${var.raft_port}"
+              raft_peers                = local.raft_peers
+              native_api_port           = var.native_api_port
+              k8s_api_port              = var.k8s_api_port
+              api_endpoint_host         = var.api_endpoint_host
+              kubeconfig_endpoint_host  = var.kubeconfig_endpoint_host
+              cluster_cidr              = var.cluster_cidr
+              node_cidr_mask_size       = var.node_cidr_mask_size
+              overlay_mode              = var.overlay_mode
+              overlay_port              = var.overlay_port
+              enable_rbac               = var.enable_rbac ? "true" : "false"
+              enable_audit_log          = var.enable_audit_log ? "true" : "false"
+              extra_serve_args          = join(" ", var.extra_serve_args)
+              extra_agent_args          = join(" ", var.extra_agent_args)
             })
           },
         ])
@@ -158,18 +92,8 @@ locals {
   worker_user_data = "#cloud-config\n${yamlencode(merge(
     {
       package_update = true
-      packages       = ["curl", "tar", "ca-certificates"]
+      packages       = local.runtime_packages
       write_files = concat(local.pki_files, [
-        {
-          path        = "/etc/systemd/system/tachyk-agent.service"
-          permissions = "0644"
-          content     = local.agent_unit
-        },
-        {
-          path        = "/etc/systemd/system/tachyk-net.service"
-          permissions = "0644"
-          content     = local.net_unit
-        },
         {
           path        = "/usr/local/sbin/tachyk-bootstrap.sh"
           permissions = "0755"
@@ -178,6 +102,23 @@ locals {
             arch                      = var.arch
             role                      = "worker"
             schedule_on_control_plane = false
+            cluster_name              = var.cluster_name
+            control_plane_count       = var.control_plane_count
+            node_id                   = 0
+            raft_addr                 = ""
+            raft_peers                = ""
+            native_api_port           = var.native_api_port
+            k8s_api_port              = var.k8s_api_port
+            api_endpoint_host         = var.api_endpoint_host
+            kubeconfig_endpoint_host  = var.kubeconfig_endpoint_host
+            cluster_cidr              = var.cluster_cidr
+            node_cidr_mask_size       = var.node_cidr_mask_size
+            overlay_mode              = var.overlay_mode
+            overlay_port              = var.overlay_port
+            enable_rbac               = var.enable_rbac ? "true" : "false"
+            enable_audit_log          = var.enable_audit_log ? "true" : "false"
+            extra_serve_args          = join(" ", var.extra_serve_args)
+            extra_agent_args          = join(" ", var.extra_agent_args)
           })
         },
       ])

@@ -20,5 +20,5 @@ output "worker_ips" {
 
 output "kubeconfig_command" {
   description = "Command to fetch kubeconfig from the first control-plane node."
-  value       = "ssh root@${scaleway_instance_ip.cp[0].address} cat /etc/tachyk/kubeconfig"
+  value       = "ssh ubuntu@${scaleway_instance_ip.cp[0].address} sudo cat /etc/tachyk/kubeconfig"
 }

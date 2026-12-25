@@ -29,6 +29,65 @@ jobs:
           tofu validate
           tofu test
 
+      - name: Validate Rendered Bootstrap Script
+        run: |
+          cat <<'EOF' | tofu console | tr -d '"\n' | base64 -d >/tmp/ci-bootstrap-cp.sh
+          base64encode(templatefile("templates/install.sh.tftpl", {
+            tachyk_version            = "0.3.0"
+            arch                      = "x86_64"
+            role                      = "control-plane"
+            schedule_on_control_plane = true
+            cluster_name              = "ci-check"
+            control_plane_count       = 3
+            node_id                   = 1
+            raft_addr                 = "10.0.1.10:7501"
+            raft_peers                = "1=10.0.1.10:7501,2=10.0.1.11:7501,3=10.0.1.12:7501"
+            native_api_port           = 7443
+            k8s_api_port              = 6443
+            api_endpoint_host         = "10.0.1.10"
+            kubeconfig_endpoint_host  = "203.0.113.10"
+            cluster_cidr              = "10.244.0.0/16"
+            node_cidr_mask_size       = 24
+            overlay_mode              = "vxlan"
+            overlay_port              = 4789
+            enable_rbac               = "true"
+            enable_audit_log          = "true"
+            extra_serve_args          = ""
+            extra_agent_args          = ""
+          }))
+          EOF
+          cat <<'EOF' | tofu console | tr -d '"\n' | base64 -d >/tmp/ci-bootstrap-worker.sh
+          base64encode(templatefile("templates/install.sh.tftpl", {
+            tachyk_version            = "0.3.0"
+            arch                      = "x86_64"
+            role                      = "worker"
+            schedule_on_control_plane = false
+            cluster_name              = "ci-check"
+            control_plane_count       = 3
+            node_id                   = 0
+            raft_addr                 = ""
+            raft_peers                = ""
+            native_api_port           = 7443
+            k8s_api_port              = 6443
+            api_endpoint_host         = "10.0.1.10"
+            kubeconfig_endpoint_host  = "203.0.113.10"
+            cluster_cidr              = "10.244.0.0/16"
+            node_cidr_mask_size       = 24
+            overlay_mode              = "vxlan"
+            overlay_port              = 4789
+            enable_rbac               = "true"
+            enable_audit_log          = "true"
+            extra_serve_args          = ""
+            extra_agent_args          = ""
+          }))
+          EOF
+          bash -n /tmp/ci-bootstrap-cp.sh
+          bash -n /tmp/ci-bootstrap-worker.sh
+          if command -v shellcheck >/dev/null 2>&1; then
+            shellcheck /tmp/ci-bootstrap-cp.sh /tmp/ci-bootstrap-worker.sh
+          fi
+          rm -f /tmp/ci-bootstrap-cp.sh /tmp/ci-bootstrap-worker.sh
+
       - name: Validate All Cloud Submodules
         run: |
           for dir in modules/*; do

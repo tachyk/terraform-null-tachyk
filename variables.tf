@@ -54,6 +54,12 @@ variable "api_endpoint_host" {
   default     = "127.0.0.1"
 }
 
+variable "kubeconfig_endpoint_host" {
+  description = "Public Load Balancer IP or DNS name used in generated /etc/tachyk/kubeconfig and server certificate SANs. Falls back to api_endpoint_host or the node's IP when empty."
+  type        = string
+  default     = ""
+}
+
 variable "cluster_cidr" {
   description = "Cluster-wide IPv4 CIDR block for pod networking."
   type        = string
@@ -141,33 +147,33 @@ variable "tls_server_key_pem" {
 }
 
 variable "tls_client_cert_pem" {
-  description = "PEM-encoded client certificate used by tachyk agent and tachyk net."
+  description = "PEM-encoded client certificate for node agents and networking daemons."
   type        = string
   default     = ""
   sensitive   = true
 }
 
 variable "tls_client_key_pem" {
-  description = "PEM-encoded client private key used by tachyk agent and tachyk net."
+  description = "PEM-encoded client private key for node agents and networking daemons."
   type        = string
   default     = ""
   sensitive   = true
 }
 
 variable "ssh_public_key" {
-  description = "Optional SSH public key added to the default cloud-init user."
+  description = "Optional SSH public key injected into cloud-init."
   type        = string
   default     = ""
 }
 
 variable "extra_serve_args" {
-  description = "Additional CLI flags appended to tachyk serve."
+  description = "Additional CLI arguments appended to tachyk serve."
   type        = list(string)
   default     = []
 }
 
 variable "extra_agent_args" {
-  description = "Additional CLI flags appended to tachyk agent."
+  description = "Additional CLI arguments appended to tachyk agent."
   type        = list(string)
   default     = []
 }
