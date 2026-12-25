@@ -1,0 +1,44 @@
+name: Validate Modules
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup OpenTofu
+        uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_wrapper: false
+
+      - name: Setup TFLint
+        uses: terraform-linters/setup-tflint@v4
+
+      - name: Format Check
+        run: tofu fmt -check -recursive
+
+      - name: Validate & Test Root Module
+        run: |
+          tofu init -backend=false
+          tofu validate
+          tofu test
+
+      - name: Validate All Cloud Submodules
+        run: |
+          for dir in modules/*; do
+            echo "=== Validating $dir ==="
+            (cd "$dir" && tofu init -backend=false && tofu validate && tflint)
+          done
+
+      - name: Validate All Examples
+        run: |
+          for dir in examples/*; do
+            echo "=== Validating $dir ==="
+            (cd "$dir" && tofu init -backend=false && tofu validate)
+          done
