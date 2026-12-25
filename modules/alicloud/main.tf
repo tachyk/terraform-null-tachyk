@@ -1,0 +1,119 @@
+locals {
+  cp_priv_ips = [for i in range(var.control_plane_count) : cidrhost(var.vswitch_cidr, 10 + i)]
+}
+
+resource "alicloud_vpc" "this" {
+  vpc_name   = "${var.cluster_name}-vpc"
+  cidr_block = var.vpc_cidr
+  tags       = var.tags
+}
+
+resource "alicloud_vswitch" "this" {
+  vswitch_name = "${var.cluster_name}-vsw"
+  vpc_id       = alicloud_vpc.this.id
+  cidr_block   = var.vswitch_cidr
+  zone_id      = var.zone_id
+  tags         = var.tags
+}
+
+resource "alicloud_security_group" "this" {
+  security_group_name = "${var.cluster_name}-sg"
+  vpc_id              = alicloud_vpc.this.id
+  tags                = var.tags
+}
+
+resource "alicloud_security_group_rule" "api" {
+  count             = length(var.api_allowed_cidrs)
+  type              = "ingress"
+  ip_protocol       = "tcp"
+  port_range        = "6443/6443"
+  security_group_id = alicloud_security_group.this.id
+  cidr_ip           = var.api_allowed_cidrs[count.index]
+}
+
+resource "alicloud_security_group_rule" "internal" {
+  type              = "ingress"
+  ip_protocol       = "all"
+  port_range        = "-1/-1"
+  security_group_id = alicloud_security_group.this.id
+  cidr_ip           = var.vpc_cidr
+}
+
+resource "alicloud_security_group_rule" "ssh" {
+  count             = length(var.ssh_allowed_cidrs)
+  type              = "ingress"
+  ip_protocol       = "tcp"
+  port_range        = "22/22"
+  security_group_id = alicloud_security_group.this.id
+  cidr_ip           = var.ssh_allowed_cidrs[count.index]
+}
+
+resource "alicloud_ecs_key_pair" "this" {
+  key_pair_name = "${var.cluster_name}-key"
+  public_key    = var.ssh_public_key
+}
+
+resource "alicloud_slb_load_balancer" "api" {
+  load_balancer_name = "${var.cluster_name}-api-slb"
+  address_type       = "internet"
+  load_balancer_spec = "slb.s2.small"
+  tags               = var.tags
+}
+
+resource "alicloud_slb_listener" "api" {
+  load_balancer_id  = alicloud_slb_load_balancer.api.id
+  backend_port      = 6443
+  frontend_port     = 6443
+  protocol          = "tcp"
+  bandwidth         = -1
+  health_check_type = "tcp"
+}
+
+module "bootstrap" {
+  source = "../.."
+
+  cluster_name              = var.cluster_name
+  tachyk_version            = var.tachyk_version
+  control_plane_count       = var.control_plane_count
+  control_plane_private_ips = local.cp_priv_ips
+  api_endpoint_host         = local.cp_priv_ips[0]
+  cluster_cidr              = var.cluster_cidr
+  overlay_mode              = var.overlay_mode
+  tls_ca_pem                = var.tls_ca_pem
+  tls_server_cert_pem       = var.tls_server_cert_pem
+  tls_server_key_pem        = var.tls_server_key_pem
+  tls_client_cert_pem       = var.tls_client_cert_pem
+  tls_client_key_pem        = var.tls_client_key_pem
+}
+
+resource "alicloud_instance" "control_plane" {
+  count                      = var.control_plane_count
+  instance_name              = "${var.cluster_name}-cp-${count.index + 1}"
+  image_id                   = var.image_id
+  instance_type              = var.control_plane_instance_type
+  vswitch_id                 = alicloud_vswitch.this.id
+  private_ip                 = local.cp_priv_ips[count.index]
+  security_groups            = [alicloud_security_group.this.id]
+  key_name                   = alicloud_ecs_key_pair.this.key_pair_name
+  internet_max_bandwidth_out = 50
+  user_data                  = base64encode(module.bootstrap.control_plane_user_data[count.index])
+  tags                       = merge(var.tags, { Role = "control-plane" })
+}
+
+resource "alicloud_slb_attachment" "cp" {
+  load_balancer_id = alicloud_slb_load_balancer.api.id
+  instance_ids     = alicloud_instance.control_plane[*].id
+}
+
+resource "alicloud_instance" "worker" {
+  count                      = var.worker_count
+  instance_name              = "${var.cluster_name}-worker-${count.index + 1}"
+  image_id                   = var.image_id
+  instance_type              = var.worker_instance_type
+  vswitch_id                 = alicloud_vswitch.this.id
+  security_groups            = [alicloud_security_group.this.id]
+  key_name                   = alicloud_ecs_key_pair.this.key_pair_name
+  internet_max_bandwidth_out = 50
+  user_data                  = base64encode(module.bootstrap.worker_user_data)
+  tags                       = merge(var.tags, { Role = "worker" })
+}

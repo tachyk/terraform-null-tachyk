@@ -1,0 +1,102 @@
+resource "openstack_compute_keypair_v2" "this" {
+  name       = "${var.cluster_name}-key"
+  region     = var.region
+  public_key = var.ssh_public_key
+}
+
+resource "openstack_networking_secgroup_v2" "this" {
+  name        = "${var.cluster_name}-sg"
+  region      = var.region
+  description = "tachyk cluster security group on OVHcloud"
+}
+
+resource "openstack_networking_secgroup_rule_v2" "api" {
+  count             = length(var.api_allowed_cidrs)
+  region            = var.region
+  direction         = "ingress"
+  ethertype         = "IPv4"
+  protocol          = "tcp"
+  port_range_min    = 6443
+  port_range_max    = 6443
+  remote_ip_prefix  = var.api_allowed_cidrs[count.index]
+  security_group_id = openstack_networking_secgroup_v2.this.id
+}
+
+resource "openstack_networking_secgroup_rule_v2" "internal_tcp" {
+  region            = var.region
+  direction         = "ingress"
+  ethertype         = "IPv4"
+  protocol          = "tcp"
+  port_range_min    = 1
+  port_range_max    = 65535
+  remote_group_id   = openstack_networking_secgroup_v2.this.id
+  security_group_id = openstack_networking_secgroup_v2.this.id
+}
+
+resource "openstack_networking_secgroup_rule_v2" "internal_udp" {
+  region            = var.region
+  direction         = "ingress"
+  ethertype         = "IPv4"
+  protocol          = "udp"
+  port_range_min    = 4789
+  port_range_max    = 4789
+  remote_group_id   = openstack_networking_secgroup_v2.this.id
+  security_group_id = openstack_networking_secgroup_v2.this.id
+}
+
+resource "openstack_networking_secgroup_rule_v2" "ssh" {
+  count             = length(var.ssh_allowed_cidrs)
+  region            = var.region
+  direction         = "ingress"
+  ethertype         = "IPv4"
+  protocol          = "tcp"
+  port_range_min    = 22
+  port_range_max    = 22
+  remote_ip_prefix  = var.ssh_allowed_cidrs[count.index]
+  security_group_id = openstack_networking_secgroup_v2.this.id
+}
+
+module "bootstrap" {
+  source = "../.."
+
+  cluster_name        = var.cluster_name
+  tachyk_version      = var.tachyk_version
+  control_plane_count = var.control_plane_count
+  cluster_cidr        = var.cluster_cidr
+  overlay_mode        = var.overlay_mode
+  tls_ca_pem          = var.tls_ca_pem
+  tls_server_cert_pem = var.tls_server_cert_pem
+  tls_server_key_pem  = var.tls_server_key_pem
+  tls_client_cert_pem = var.tls_client_cert_pem
+  tls_client_key_pem  = var.tls_client_key_pem
+}
+
+resource "openstack_compute_instance_v2" "control_plane" {
+  count           = var.control_plane_count
+  name            = "${var.cluster_name}-cp-${count.index + 1}"
+  region          = var.region
+  image_name      = var.image_name
+  flavor_name     = var.control_plane_flavor
+  key_pair        = openstack_compute_keypair_v2.this.name
+  security_groups = [openstack_networking_secgroup_v2.this.name]
+  user_data       = module.bootstrap.control_plane_user_data[count.index]
+
+  network {
+    name = var.public_network_name
+  }
+}
+
+resource "openstack_compute_instance_v2" "worker" {
+  count           = var.worker_count
+  name            = "${var.cluster_name}-worker-${count.index + 1}"
+  region          = var.region
+  image_name      = var.image_name
+  flavor_name     = var.worker_flavor
+  key_pair        = openstack_compute_keypair_v2.this.name
+  security_groups = [openstack_networking_secgroup_v2.this.name]
+  user_data       = module.bootstrap.worker_user_data
+
+  network {
+    name = var.public_network_name
+  }
+}

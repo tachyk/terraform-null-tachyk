@@ -1,0 +1,99 @@
+data "exoscale_template" "ubuntu" {
+  zone = var.zone
+  name = var.template_name
+}
+
+resource "exoscale_ssh_key" "this" {
+  name       = "${var.cluster_name}-key"
+  public_key = var.ssh_public_key
+}
+
+resource "exoscale_security_group" "this" {
+  name        = "${var.cluster_name}-sg"
+  description = "tachyk cluster security group"
+}
+
+resource "exoscale_security_group_rule" "api" {
+  count             = length(var.api_allowed_cidrs)
+  security_group_id = exoscale_security_group.this.id
+  type              = "INGRESS"
+  protocol          = "TCP"
+  start_port        = 6443
+  end_port          = 6443
+  cidr              = var.api_allowed_cidrs[count.index]
+}
+
+resource "exoscale_security_group_rule" "internal_tcp" {
+  security_group_id      = exoscale_security_group.this.id
+  type                   = "INGRESS"
+  protocol               = "TCP"
+  start_port             = 1
+  end_port               = 65535
+  user_security_group_id = exoscale_security_group.this.id
+}
+
+resource "exoscale_security_group_rule" "internal_udp" {
+  security_group_id      = exoscale_security_group.this.id
+  type                   = "INGRESS"
+  protocol               = "UDP"
+  start_port             = 4789
+  end_port               = 4789
+  user_security_group_id = exoscale_security_group.this.id
+}
+
+resource "exoscale_security_group_rule" "ssh" {
+  count             = length(var.ssh_allowed_cidrs)
+  security_group_id = exoscale_security_group.this.id
+  type              = "INGRESS"
+  protocol          = "TCP"
+  start_port        = 22
+  end_port          = 22
+  cidr              = var.ssh_allowed_cidrs[count.index]
+}
+
+resource "exoscale_nlb" "api" {
+  zone = var.zone
+  name = "${var.cluster_name}-api-nlb"
+}
+
+module "bootstrap" {
+  source = "../.."
+
+  cluster_name        = var.cluster_name
+  tachyk_version      = var.tachyk_version
+  control_plane_count = var.control_plane_count
+  api_endpoint_host   = exoscale_nlb.api.ip_address
+  cluster_cidr        = var.cluster_cidr
+  overlay_mode        = var.overlay_mode
+  tls_ca_pem          = var.tls_ca_pem
+  tls_server_cert_pem = var.tls_server_cert_pem
+  tls_server_key_pem  = var.tls_server_key_pem
+  tls_client_cert_pem = var.tls_client_cert_pem
+  tls_client_key_pem  = var.tls_client_key_pem
+}
+
+resource "exoscale_compute_instance" "control_plane" {
+  count              = var.control_plane_count
+  zone               = var.zone
+  name               = "${var.cluster_name}-cp-${count.index + 1}"
+  type               = var.control_plane_type
+  template_id        = data.exoscale_template.ubuntu.id
+  disk_size          = 40
+  ssh_key            = exoscale_ssh_key.this.name
+  security_group_ids = [exoscale_security_group.this.id]
+  user_data          = module.bootstrap.control_plane_user_data[count.index]
+  labels             = merge(var.tags, { role = "control-plane" })
+}
+
+resource "exoscale_compute_instance" "worker" {
+  count              = var.worker_count
+  zone               = var.zone
+  name               = "${var.cluster_name}-worker-${count.index + 1}"
+  type               = var.worker_type
+  template_id        = data.exoscale_template.ubuntu.id
+  disk_size          = 40
+  ssh_key            = exoscale_ssh_key.this.name
+  security_group_ids = [exoscale_security_group.this.id]
+  user_data          = module.bootstrap.worker_user_data
+  labels             = merge(var.tags, { role = "worker" })
+}

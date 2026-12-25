@@ -1,0 +1,152 @@
+resource "vultr_ssh_key" "this" {
+  name    = "${var.cluster_name}-key"
+  ssh_key = var.ssh_public_key
+}
+
+resource "vultr_vpc" "this" {
+  description    = "${var.cluster_name}-vpc"
+  region         = var.region
+  v4_subnet      = var.vpc_subnet
+  v4_subnet_mask = var.vpc_subnet_mask
+}
+
+resource "vultr_firewall_group" "this" {
+  description = "${var.cluster_name}-fw"
+}
+
+resource "vultr_firewall_rule" "api" {
+  count             = length(var.api_allowed_cidrs)
+  firewall_group_id = vultr_firewall_group.this.id
+  protocol          = "tcp"
+  ip_type           = "v4"
+  subnet            = split("/", var.api_allowed_cidrs[count.index])[0]
+  subnet_size       = tonumber(split("/", var.api_allowed_cidrs[count.index])[1])
+  port              = "6443"
+}
+
+resource "vultr_firewall_rule" "native_rpc" {
+  firewall_group_id = vultr_firewall_group.this.id
+  protocol          = "tcp"
+  ip_type           = "v4"
+  subnet            = var.vpc_subnet
+  subnet_size       = var.vpc_subnet_mask
+  port              = "7443"
+}
+
+resource "vultr_firewall_rule" "raft" {
+  firewall_group_id = vultr_firewall_group.this.id
+  protocol          = "tcp"
+  ip_type           = "v4"
+  subnet            = var.vpc_subnet
+  subnet_size       = var.vpc_subnet_mask
+  port              = "7501"
+}
+
+resource "vultr_firewall_rule" "overlay" {
+  firewall_group_id = vultr_firewall_group.this.id
+  protocol          = "udp"
+  ip_type           = "v4"
+  subnet            = var.vpc_subnet
+  subnet_size       = var.vpc_subnet_mask
+  port              = "4789"
+}
+
+resource "vultr_firewall_rule" "nodeport" {
+  firewall_group_id = vultr_firewall_group.this.id
+  protocol          = "tcp"
+  ip_type           = "v4"
+  subnet            = var.vpc_subnet
+  subnet_size       = var.vpc_subnet_mask
+  port              = "30000:32767"
+}
+
+resource "vultr_firewall_rule" "ssh" {
+  count             = length(var.ssh_allowed_cidrs)
+  firewall_group_id = vultr_firewall_group.this.id
+  protocol          = "tcp"
+  ip_type           = "v4"
+  subnet            = split("/", var.ssh_allowed_cidrs[count.index])[0]
+  subnet_size       = tonumber(split("/", var.ssh_allowed_cidrs[count.index])[1])
+  port              = "22"
+}
+
+module "bootstrap_cp" {
+  source = "../.."
+
+  cluster_name        = var.cluster_name
+  tachyk_version      = var.tachyk_version
+  control_plane_count = var.control_plane_count
+  api_endpoint_host   = "127.0.0.1"
+  cluster_cidr        = var.cluster_cidr
+  overlay_mode        = var.overlay_mode
+  tls_ca_pem          = var.tls_ca_pem
+  tls_server_cert_pem = var.tls_server_cert_pem
+  tls_server_key_pem  = var.tls_server_key_pem
+  tls_client_cert_pem = var.tls_client_cert_pem
+  tls_client_key_pem  = var.tls_client_key_pem
+}
+
+resource "vultr_instance" "control_plane" {
+  count             = var.control_plane_count
+  label             = "${var.cluster_name}-cp-${count.index + 1}"
+  hostname          = "${var.cluster_name}-cp-${count.index + 1}"
+  region            = var.region
+  plan              = var.control_plane_plan
+  os_id             = var.os_id
+  ssh_key_ids       = [vultr_ssh_key.this.id]
+  firewall_group_id = vultr_firewall_group.this.id
+  vpc_ids           = [vultr_vpc.this.id]
+  user_data         = module.bootstrap_cp.control_plane_user_data[count.index]
+}
+
+resource "vultr_load_balancer" "api" {
+  region              = var.region
+  label               = "${var.cluster_name}-api-lb"
+  balancing_algorithm = "roundrobin"
+  attached_instances  = vultr_instance.control_plane[*].id
+
+  forwarding_rules {
+    frontend_protocol = "tcp"
+    frontend_port     = 6443
+    backend_protocol  = "tcp"
+    backend_port      = 6443
+  }
+
+  health_check {
+    port                = 6443
+    protocol            = "tcp"
+    response_timeout    = 5
+    unhealthy_threshold = 3
+    check_interval      = 10
+    healthy_threshold   = 2
+  }
+}
+
+module "bootstrap_worker" {
+  source = "../.."
+
+  cluster_name        = var.cluster_name
+  tachyk_version      = var.tachyk_version
+  control_plane_count = var.control_plane_count
+  api_endpoint_host   = vultr_load_balancer.api.ipv4
+  cluster_cidr        = var.cluster_cidr
+  overlay_mode        = var.overlay_mode
+  tls_ca_pem          = var.tls_ca_pem
+  tls_server_cert_pem = var.tls_server_cert_pem
+  tls_server_key_pem  = var.tls_server_key_pem
+  tls_client_cert_pem = var.tls_client_cert_pem
+  tls_client_key_pem  = var.tls_client_key_pem
+}
+
+resource "vultr_instance" "worker" {
+  count             = var.worker_count
+  label             = "${var.cluster_name}-worker-${count.index + 1}"
+  hostname          = "${var.cluster_name}-worker-${count.index + 1}"
+  region            = var.region
+  plan              = var.worker_plan
+  os_id             = var.os_id
+  ssh_key_ids       = [vultr_ssh_key.this.id]
+  firewall_group_id = vultr_firewall_group.this.id
+  vpc_ids           = [vultr_vpc.this.id]
+  user_data         = module.bootstrap_worker.worker_user_data
+}

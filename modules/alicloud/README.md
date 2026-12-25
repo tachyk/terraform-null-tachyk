@@ -1,0 +1,35 @@
+# tachyk on Alibaba Cloud
+
+Provisions a high-availability `tachyk` cluster on Alibaba Cloud using the `aliyun/alicloud` provider.
+
+## Resources Created
+
+- Private network / VPC and subnet (or attached to an existing network where applicable)
+- Security group / firewall rules for Kubernetes API (`:6443`), native RPC (`:7443`), Raft (`:7501`), VXLAN (`:4789/udp`), NodePort (`:30000-32767`), and optional SSH (`:22`)
+- Control-plane instances running `tachyk serve` (Raft HA + mTLS)
+- Worker instances running `tachyk agent` and `tachyk net`
+- Layer 4 TCP Load Balancer forwarding `:6443` to control-plane nodes
+
+## Usage
+
+```hcl
+module "tachyk_alicloud" {
+  source = "tachyk/tachyk/null//modules/alicloud"
+
+  cluster_name        = "tachyk-ali"
+  zone_id             = "eu-central-1a"
+  control_plane_count = 3
+  worker_count        = 2
+  ssh_public_key      = file("~/.ssh/id_ed25519.pub")
+}
+```
+
+## Outputs
+
+| Name | Description |
+| --- | --- |
+| `cluster_name` | Cluster name |
+| `api_endpoint` | HTTPS Kubernetes API endpoint (`:6443`) |
+| `control_plane_ips` | Public or reachable IP addresses of control-plane nodes |
+| `worker_ips` | Public or reachable IP addresses of worker nodes |
+| `kubeconfig_command` | Command hint to retrieve kubeconfig from the first control-plane node |
