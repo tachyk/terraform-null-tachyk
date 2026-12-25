@@ -91,12 +91,6 @@ variable "tls_client_key_pem" {
   sensitive   = true
 }
 
-variable "tags" {
-  description = "Extra tags or labels applied to cluster resources."
-  type        = map(string)
-  default     = {}
-}
-
 variable "region" {
   description = "Vultr region code (fra, ewr, ams, nrt, etc.)."
   type        = string

@@ -91,12 +91,6 @@ variable "tls_client_key_pem" {
   sensitive   = true
 }
 
-variable "tags" {
-  description = "Extra tags or labels applied to cluster resources."
-  type        = map(string)
-  default     = {}
-}
-
 variable "image_name" {
   description = "Glance image name for Ubuntu 24.04."
   type        = string
