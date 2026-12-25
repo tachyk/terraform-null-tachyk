@@ -1,0 +1,173 @@
+variable "cluster_name" {
+  description = "Name of the tachyk cluster."
+  type        = string
+  default     = "tachyk"
+
+  validation {
+    condition     = can(regex("^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$", var.cluster_name))
+    error_message = "cluster_name must be 3-63 lowercase alphanumeric characters or hyphens."
+  }
+}
+
+variable "tachyk_version" {
+  description = "tachyk release version to install (without leading 'v')."
+  type        = string
+  default     = "0.3.0"
+
+  validation {
+    condition     = can(regex("^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-zA-Z0-9.-]+)?$", var.tachyk_version))
+    error_message = "tachyk_version must be a valid semantic version such as 0.3.0."
+  }
+}
+
+variable "arch" {
+  description = "Target CPU architecture for release binaries (x86_64 or aarch64)."
+  type        = string
+  default     = "x86_64"
+
+  validation {
+    condition     = contains(["x86_64", "aarch64"], var.arch)
+    error_message = "arch must be either x86_64 or aarch64."
+  }
+}
+
+variable "control_plane_count" {
+  description = "Number of control-plane nodes. Use 1 for single-node or an odd number (3, 5) for Raft HA."
+  type        = number
+  default     = 3
+
+  validation {
+    condition     = var.control_plane_count >= 1 && var.control_plane_count % 2 == 1
+    error_message = "control_plane_count must be an odd positive integer (1, 3, 5)."
+  }
+}
+
+variable "control_plane_private_ips" {
+  description = "Optional static private IPv4 addresses for control-plane nodes (length must match control_plane_count when set)."
+  type        = list(string)
+  default     = []
+}
+
+variable "api_endpoint_host" {
+  description = "Hostname or IP of the control-plane API endpoint (load balancer or first control-plane node) used by workers."
+  type        = string
+  default     = "127.0.0.1"
+}
+
+variable "cluster_cidr" {
+  description = "Cluster-wide IPv4 CIDR block for pod networking."
+  type        = string
+  default     = "10.244.0.0/16"
+}
+
+variable "node_cidr_mask_size" {
+  description = "Prefix length of the per-node pod CIDR carved from cluster_cidr."
+  type        = number
+  default     = 24
+}
+
+variable "overlay_mode" {
+  description = "Pod network overlay mode: vxlan, wireguard, or none."
+  type        = string
+  default     = "vxlan"
+
+  validation {
+    condition     = contains(["vxlan", "wireguard", "none"], var.overlay_mode)
+    error_message = "overlay_mode must be one of: vxlan, wireguard, none."
+  }
+}
+
+variable "overlay_port" {
+  description = "UDP port used by the pod network overlay (4789 for VXLAN, 51820 for WireGuard)."
+  type        = number
+  default     = 4789
+}
+
+variable "raft_port" {
+  description = "TCP port used for Raft peer-to-peer consensus RPCs."
+  type        = number
+  default     = 7501
+}
+
+variable "native_api_port" {
+  description = "TCP port used for the native tachyk binary RPC API."
+  type        = number
+  default     = 7443
+}
+
+variable "k8s_api_port" {
+  description = "TCP port used for the Kubernetes API compatibility listener."
+  type        = number
+  default     = 6443
+}
+
+variable "enable_rbac" {
+  description = "Enable built-in in-memory RBAC enforcement on tachyk serve."
+  type        = bool
+  default     = true
+}
+
+variable "enable_audit_log" {
+  description = "Write non-blocking JSONL security audit logs to /var/log/tachyk/audit.jsonl."
+  type        = bool
+  default     = true
+}
+
+variable "schedule_on_control_plane" {
+  description = "Run tachyk agent on control-plane nodes so workloads can be scheduled on them."
+  type        = bool
+  default     = true
+}
+
+variable "tls_ca_pem" {
+  description = "PEM-encoded cluster CA certificate for mTLS. If empty, nodes bootstrap local PKI via tachyk cert."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "tls_server_cert_pem" {
+  description = "PEM-encoded server certificate for mTLS on :6443 and :7443."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "tls_server_key_pem" {
+  description = "PEM-encoded server private key for mTLS."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "tls_client_cert_pem" {
+  description = "PEM-encoded client certificate used by tachyk agent and tachyk net."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "tls_client_key_pem" {
+  description = "PEM-encoded client private key used by tachyk agent and tachyk net."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "ssh_public_key" {
+  description = "Optional SSH public key added to the default cloud-init user."
+  type        = string
+  default     = ""
+}
+
+variable "extra_serve_args" {
+  description = "Additional CLI flags appended to tachyk serve."
+  type        = list(string)
+  default     = []
+}
+
+variable "extra_agent_args" {
+  description = "Additional CLI flags appended to tachyk agent."
+  type        = list(string)
+  default     = []
+}

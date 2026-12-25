@@ -1,0 +1,85 @@
+run "ha_three_node_raft_mtls" {
+  command = plan
+
+  variables {
+    cluster_name              = "prod-eu"
+    tachyk_version            = "0.3.0"
+    control_plane_count       = 3
+    control_plane_private_ips = ["10.0.1.10", "10.0.1.11", "10.0.1.12"]
+    api_endpoint_host         = "10.0.1.5"
+    overlay_mode              = "vxlan"
+    overlay_port              = 4789
+    enable_rbac               = true
+    enable_audit_log          = true
+  }
+
+  assert {
+    condition     = length(output.control_plane_user_data) == 3
+    error_message = "Expected 3 control-plane cloud-init payloads."
+  }
+
+  assert {
+    condition     = output.raft_peers == "1=10.0.1.10:7501,2=10.0.1.11:7501,3=10.0.1.12:7501"
+    error_message = "Raft peer list format did not match expected id=ip:port list."
+  }
+
+  assert {
+    condition     = startswith(output.control_plane_user_data[0], "#cloud-config\n")
+    error_message = "Control-plane user-data must start with #cloud-config."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "--k8s-tls-client-ca /etc/tachyk/pki/ca.crt")
+    error_message = "Control-plane unit must enforce mTLS client CA on :6443."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "--node-id 1")
+    error_message = "First control-plane node must set --node-id 1."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[2], "--node-id 3")
+    error_message = "Third control-plane node must set --node-id 3."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "--overlay-mode vxlan")
+    error_message = "Agent unit must configure VXLAN overlay."
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "tachyk-agent.service") && !strcontains(output.worker_user_data, "tachyk-serve.service")
+    error_message = "Worker user-data must include tachyk-agent.service and omit tachyk-serve.service."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "sha256sum -c --ignore-missing SHA256SUMS")
+    error_message = "Bootstrap script must verify SHA256SUMS for the downloaded release."
+  }
+}
+
+run "single_node_no_raft" {
+  command = plan
+
+  variables {
+    cluster_name        = "dev-single"
+    control_plane_count = 1
+    overlay_mode        = "none"
+  }
+
+  assert {
+    condition     = length(output.control_plane_user_data) == 1
+    error_message = "Expected 1 control-plane payload."
+  }
+
+  assert {
+    condition     = output.raft_peers == ""
+    error_message = "Single-node cluster should have empty raft_peers."
+  }
+
+  assert {
+    condition     = !strcontains(output.control_plane_user_data[0], "--node-id")
+    error_message = "Single-node cluster should not pass --node-id."
+  }
+}
