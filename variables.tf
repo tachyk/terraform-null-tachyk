@@ -177,3 +177,14 @@ variable "extra_agent_args" {
   type        = list(string)
   default     = []
 }
+
+variable "addon_manifests" {
+  description = "Optional Kubernetes add-on manifests written to /etc/tachyk/manifests on the first control-plane node. Keys are file names (for example 10-hcloud-secret.yaml), values are manifest contents. Files are created with mode 0600."
+  type        = map(string)
+  default     = {}
+
+  validation {
+    condition     = alltrue([for name in keys(var.addon_manifests) : can(regex("^[A-Za-z0-9][A-Za-z0-9._-]*$", name))])
+    error_message = "addon_manifests keys must be plain file names without directory separators."
+  }
+}

@@ -138,3 +138,61 @@ variable "image" {
   type        = string
   default     = "ubuntu-24.04"
 }
+
+variable "enable_ccm" {
+  description = "Deploy the Hetzner Cloud Controller Manager (Service type LoadBalancer and node lifecycle). Disabled by default."
+  type        = bool
+  default     = false
+}
+
+variable "enable_csi" {
+  description = "Deploy the Hetzner CSI driver and the hcloud-volumes StorageClass. Disabled by default."
+  type        = bool
+  default     = false
+}
+
+variable "enable_cluster_autoscaler" {
+  description = "Deploy the Cluster Autoscaler for a Hetzner worker node group bounded by worker_min_count and worker_max_count. Disabled by default."
+  type        = bool
+  default     = false
+}
+
+variable "worker_min_count" {
+  description = "Minimum number of worker nodes in the Cluster Autoscaler node group."
+  type        = number
+  default     = 1
+
+  validation {
+    condition     = var.worker_min_count >= 0 && floor(var.worker_min_count) == var.worker_min_count
+    error_message = "worker_min_count must be a non-negative integer."
+  }
+}
+
+variable "worker_max_count" {
+  description = "Maximum number of worker nodes in the Cluster Autoscaler node group."
+  type        = number
+  default     = 5
+
+  validation {
+    condition     = var.worker_max_count >= var.worker_min_count && floor(var.worker_max_count) == var.worker_max_count
+    error_message = "worker_max_count must be an integer greater than or equal to worker_min_count."
+  }
+}
+
+variable "hcloud_network_name" {
+  description = "Hetzner private network name passed to the CCM and Cluster Autoscaler as HCLOUD_NETWORK. Empty uses the network created by this module."
+  type        = string
+  default     = ""
+}
+
+variable "hcloud_token" {
+  description = "Hetzner Cloud API token stored in the kube-system/hcloud Secret for the CCM, CSI driver, and Cluster Autoscaler. Required when any of those add-ons is enabled."
+  type        = string
+  default     = ""
+  sensitive   = true
+
+  validation {
+    condition     = !(var.enable_ccm || var.enable_csi || var.enable_cluster_autoscaler) || length(var.hcloud_token) > 0
+    error_message = "hcloud_token must be set when enable_ccm, enable_csi, or enable_cluster_autoscaler is true."
+  }
+}

@@ -22,3 +22,9 @@ output "kubeconfig_command" {
   description = "Command to fetch kubeconfig from the first control-plane node."
   value       = "ssh root@${hcloud_server.control_plane[0].ipv4_address} cat /etc/tachyk/kubeconfig"
 }
+
+output "addon_manifests" {
+  description = "Kubernetes add-on manifests written to /etc/tachyk/manifests on the first control-plane node, keyed by file name. Empty when all cloud add-ons are disabled."
+  value       = local.addon_manifests
+  sensitive   = true
+}

@@ -102,6 +102,7 @@ module "bootstrap" {
   kubeconfig_endpoint_host  = hcloud_load_balancer.api.ipv4
   cluster_cidr              = var.cluster_cidr
   overlay_mode              = var.overlay_mode
+  addon_manifests           = local.addon_manifests
   tls_ca_pem                = var.tls_ca_pem
   tls_server_cert_pem       = var.tls_server_cert_pem
   tls_server_key_pem        = var.tls_server_key_pem
