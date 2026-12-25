@@ -32,18 +32,6 @@ variable "ssh_public_key" {
   type        = string
 }
 
-variable "ssh_allowed_cidrs" {
-  description = "CIDR blocks allowed to reach SSH (port 22). Empty disables public SSH."
-  type        = list(string)
-  default     = []
-}
-
-variable "api_allowed_cidrs" {
-  description = "CIDR blocks allowed to reach the Kubernetes API (port 6443)."
-  type        = list(string)
-  default     = ["0.0.0.0/0"]
-}
-
 variable "cluster_cidr" {
   description = "Cluster-wide IPv4 pod CIDR."
   type        = string
@@ -89,12 +77,6 @@ variable "tls_client_key_pem" {
   type        = string
   default     = ""
   sensitive   = true
-}
-
-variable "tags" {
-  description = "Extra tags or labels applied to cluster resources."
-  type        = map(string)
-  default     = {}
 }
 
 variable "datacenter" {

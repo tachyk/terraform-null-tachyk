@@ -91,12 +91,6 @@ variable "tls_client_key_pem" {
   sensitive   = true
 }
 
-variable "tags" {
-  description = "Extra tags or labels applied to cluster resources."
-  type        = map(string)
-  default     = {}
-}
-
 variable "region" {
   description = "DigitalOcean region slug (fra1, nyc3, sfo3, sgp1, ams3)."
   type        = string

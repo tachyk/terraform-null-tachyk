@@ -10,38 +10,9 @@ variable "tachyk_version" {
   default     = "0.3.0"
 }
 
-variable "control_plane_count" {
-  description = "Number of control-plane nodes (1, 3, or 5)."
-  type        = number
-  default     = 3
-
-  validation {
-    condition     = var.control_plane_count >= 1 && var.control_plane_count % 2 == 1
-    error_message = "control_plane_count must be an odd positive integer."
-  }
-}
-
-variable "worker_count" {
-  description = "Number of worker nodes."
-  type        = number
-  default     = 2
-}
-
 variable "ssh_public_key" {
   description = "SSH public key installed on cluster nodes."
   type        = string
-}
-
-variable "ssh_allowed_cidrs" {
-  description = "CIDR blocks allowed to reach SSH (port 22). Empty disables public SSH."
-  type        = list(string)
-  default     = []
-}
-
-variable "api_allowed_cidrs" {
-  description = "CIDR blocks allowed to reach the Kubernetes API (port 6443)."
-  type        = list(string)
-  default     = ["0.0.0.0/0"]
 }
 
 variable "cluster_cidr" {
@@ -89,12 +60,6 @@ variable "tls_client_key_pem" {
   type        = string
   default     = ""
   sensitive   = true
-}
-
-variable "tags" {
-  description = "Extra tags or labels applied to cluster resources."
-  type        = map(string)
-  default     = {}
 }
 
 variable "control_plane_hosts" {
