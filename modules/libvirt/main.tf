@@ -1,0 +1,155 @@
+locals {
+  cp_ips     = [for i in range(var.control_plane_count) : cidrhost(var.network_cidr, 10 + i)]
+  worker_ips = [for i in range(var.worker_count) : cidrhost(var.network_cidr, 30 + i)]
+  gateway_ip = cidrhost(var.network_cidr, 1)
+  net_prefix = tonumber(split("/", var.network_cidr)[1])
+}
+
+resource "libvirt_network" "this" {
+  name      = "${var.cluster_name}-net"
+  autostart = true
+
+  forward = {
+    mode = "nat"
+  }
+
+  ips = [{
+    address = local.gateway_ip
+    prefix  = local.net_prefix
+  }]
+}
+
+resource "libvirt_volume" "base" {
+  name = "${var.cluster_name}-base.qcow2"
+  pool = var.storage_pool
+
+  create = {
+    content = {
+      url = var.base_image_url
+    }
+  }
+}
+
+module "bootstrap" {
+  source = "../.."
+
+  cluster_name              = var.cluster_name
+  tachyk_version            = var.tachyk_version
+  control_plane_count       = var.control_plane_count
+  control_plane_private_ips = local.cp_ips
+  api_endpoint_host         = local.cp_ips[0]
+  cluster_cidr              = var.cluster_cidr
+  overlay_mode              = var.overlay_mode
+  ssh_public_key            = var.ssh_public_key
+  tls_ca_pem                = var.tls_ca_pem
+  tls_server_cert_pem       = var.tls_server_cert_pem
+  tls_server_key_pem        = var.tls_server_key_pem
+  tls_client_cert_pem       = var.tls_client_cert_pem
+  tls_client_key_pem        = var.tls_client_key_pem
+}
+
+resource "libvirt_volume" "cp" {
+  count    = var.control_plane_count
+  name     = "${var.cluster_name}-cp-${count.index + 1}.qcow2"
+  pool     = var.storage_pool
+  capacity = 42949672960
+
+  backing_store = {
+    path   = libvirt_volume.base.path
+    format = { type = "qcow2" }
+  }
+}
+
+resource "libvirt_cloudinit_disk" "cp" {
+  count     = var.control_plane_count
+  name      = "${var.cluster_name}-cp-${count.index + 1}-init.iso"
+  meta_data = yamlencode({ instance-id = "${var.cluster_name}-cp-${count.index + 1}", local-hostname = "${var.cluster_name}-cp-${count.index + 1}" })
+  user_data = module.bootstrap.control_plane_user_data[count.index]
+}
+
+resource "libvirt_domain" "control_plane" {
+  count       = var.control_plane_count
+  name        = "${var.cluster_name}-cp-${count.index + 1}"
+  type        = "kvm"
+  memory      = var.control_plane_memory_mb
+  memory_unit = "MiB"
+  vcpu        = var.control_plane_vcpus
+  running     = true
+
+  os = {
+    type = "hvm"
+  }
+
+  devices = {
+    disks = [
+      {
+        source = { volume = { pool = var.storage_pool, volume = libvirt_volume.cp[count.index].name } }
+        target = { dev = "vda", bus = "virtio" }
+      },
+      {
+        device = "cdrom"
+        source = { file = { file = libvirt_cloudinit_disk.cp[count.index].path } }
+        target = { dev = "sda", bus = "sata" }
+      },
+    ]
+    interfaces = [
+      {
+        source = { network = { network = libvirt_network.this.name } }
+        model  = { type = "virtio" }
+      }
+    ]
+  }
+}
+
+resource "libvirt_volume" "worker" {
+  count    = var.worker_count
+  name     = "${var.cluster_name}-worker-${count.index + 1}.qcow2"
+  pool     = var.storage_pool
+  capacity = 42949672960
+
+  backing_store = {
+    path   = libvirt_volume.base.path
+    format = { type = "qcow2" }
+  }
+}
+
+resource "libvirt_cloudinit_disk" "worker" {
+  count     = var.worker_count > 0 ? 1 : 0
+  name      = "${var.cluster_name}-worker-init.iso"
+  meta_data = yamlencode({ instance-id = "${var.cluster_name}-worker", local-hostname = "${var.cluster_name}-worker" })
+  user_data = module.bootstrap.worker_user_data
+}
+
+resource "libvirt_domain" "worker" {
+  count       = var.worker_count
+  name        = "${var.cluster_name}-worker-${count.index + 1}"
+  type        = "kvm"
+  memory      = var.worker_memory_mb
+  memory_unit = "MiB"
+  vcpu        = var.worker_vcpus
+  running     = true
+
+  os = {
+    type = "hvm"
+  }
+
+  devices = {
+    disks = [
+      {
+        source = { volume = { pool = var.storage_pool, volume = libvirt_volume.worker[count.index].name } }
+        target = { dev = "vda", bus = "virtio" }
+      },
+      {
+        device = "cdrom"
+        source = { file = { file = libvirt_cloudinit_disk.worker[0].path } }
+        target = { dev = "sda", bus = "sata" }
+      },
+    ]
+    interfaces = [
+      {
+        source = { network = { network = libvirt_network.this.name } }
+        model  = { type = "virtio" }
+      }
+    ]
+  }
+}

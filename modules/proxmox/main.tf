@@ -1,0 +1,113 @@
+module "bootstrap" {
+  source = "../.."
+
+  cluster_name              = var.cluster_name
+  tachyk_version            = var.tachyk_version
+  control_plane_count       = var.control_plane_count
+  control_plane_private_ips = var.control_plane_ips
+  api_endpoint_host         = var.control_plane_ips[0]
+  cluster_cidr              = var.cluster_cidr
+  overlay_mode              = var.overlay_mode
+  ssh_public_key            = var.ssh_public_key
+  tls_ca_pem                = var.tls_ca_pem
+  tls_server_cert_pem       = var.tls_server_cert_pem
+  tls_server_key_pem        = var.tls_server_key_pem
+  tls_client_cert_pem       = var.tls_client_cert_pem
+  tls_client_key_pem        = var.tls_client_key_pem
+}
+
+resource "proxmox_virtual_environment_file" "cp_cloud_init" {
+  count        = var.control_plane_count
+  content_type = "snippets"
+  datastore_id = var.snippets_datastore_id
+  node_name    = var.node_name
+
+  source_raw {
+    data      = module.bootstrap.control_plane_user_data[count.index]
+    file_name = "${var.cluster_name}-cp-${count.index + 1}-user-data.yaml"
+  }
+}
+
+resource "proxmox_virtual_environment_file" "worker_cloud_init" {
+  count        = var.worker_count > 0 ? 1 : 0
+  content_type = "snippets"
+  datastore_id = var.snippets_datastore_id
+  node_name    = var.node_name
+
+  source_raw {
+    data      = module.bootstrap.worker_user_data
+    file_name = "${var.cluster_name}-worker-user-data.yaml"
+  }
+}
+
+resource "proxmox_virtual_environment_vm" "control_plane" {
+  count     = var.control_plane_count
+  name      = "${var.cluster_name}-cp-${count.index + 1}"
+  node_name = var.node_name
+  tags      = ["tachyk", var.cluster_name, "control-plane"]
+
+  clone {
+    vm_id = var.template_vm_id
+  }
+
+  cpu {
+    cores = var.control_plane_cores
+    type  = "host"
+  }
+
+  memory {
+    dedicated = var.control_plane_memory_mb
+  }
+
+  network_device {
+    bridge = var.network_bridge
+  }
+
+  initialization {
+    datastore_id      = var.datastore_id
+    user_data_file_id = proxmox_virtual_environment_file.cp_cloud_init[count.index].id
+
+    ip_config {
+      ipv4 {
+        address = "${var.control_plane_ips[count.index]}/${var.subnet_prefix}"
+        gateway = var.gateway_ip
+      }
+    }
+  }
+}
+
+resource "proxmox_virtual_environment_vm" "worker" {
+  count     = var.worker_count
+  name      = "${var.cluster_name}-worker-${count.index + 1}"
+  node_name = var.node_name
+  tags      = ["tachyk", var.cluster_name, "worker"]
+
+  clone {
+    vm_id = var.template_vm_id
+  }
+
+  cpu {
+    cores = var.worker_cores
+    type  = "host"
+  }
+
+  memory {
+    dedicated = var.worker_memory_mb
+  }
+
+  network_device {
+    bridge = var.network_bridge
+  }
+
+  initialization {
+    datastore_id      = var.datastore_id
+    user_data_file_id = proxmox_virtual_environment_file.worker_cloud_init[0].id
+
+    ip_config {
+      ipv4 {
+        address = "${var.worker_ips[count.index]}/${var.subnet_prefix}"
+        gateway = var.gateway_ip
+      }
+    }
+  }
+}

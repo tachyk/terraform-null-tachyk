@@ -1,0 +1,80 @@
+locals {
+  api_host = var.api_endpoint_host != "" ? var.api_endpoint_host : var.control_plane_hosts[0]
+}
+
+module "bootstrap" {
+  source = "../.."
+
+  cluster_name              = var.cluster_name
+  tachyk_version            = var.tachyk_version
+  control_plane_count       = length(var.control_plane_hosts)
+  control_plane_private_ips = var.control_plane_hosts
+  api_endpoint_host         = local.api_host
+  cluster_cidr              = var.cluster_cidr
+  overlay_mode              = var.overlay_mode
+  ssh_public_key            = var.ssh_public_key
+  tls_ca_pem                = var.tls_ca_pem
+  tls_server_cert_pem       = var.tls_server_cert_pem
+  tls_server_key_pem        = var.tls_server_key_pem
+  tls_client_cert_pem       = var.tls_client_cert_pem
+  tls_client_key_pem        = var.tls_client_key_pem
+}
+
+resource "null_resource" "control_plane" {
+  count = var.provision_via_ssh ? length(var.control_plane_hosts) : 0
+
+  triggers = {
+    host           = var.control_plane_hosts[count.index]
+    tachyk_version = var.tachyk_version
+    user_data_hash = sha256(module.bootstrap.control_plane_user_data[count.index])
+  }
+
+  connection {
+    type        = "ssh"
+    host        = var.control_plane_hosts[count.index]
+    user        = var.ssh_user
+    private_key = var.ssh_private_key
+  }
+
+  provisioner "file" {
+    content     = module.bootstrap.control_plane_user_data[count.index]
+    destination = "/tmp/tachyk-cp-cloud-config.yaml"
+  }
+
+  provisioner "remote-exec" {
+    inline = [
+      "sudo cloud-init devel schema --config-file /tmp/tachyk-cp-cloud-config.yaml || true",
+      "sudo cloud-init single --name write_files --frequency always || true",
+      "sudo /usr/local/sbin/tachyk-bootstrap.sh || true",
+    ]
+  }
+}
+
+resource "null_resource" "worker" {
+  count = var.provision_via_ssh ? length(var.worker_hosts) : 0
+
+  triggers = {
+    host           = var.worker_hosts[count.index]
+    tachyk_version = var.tachyk_version
+    user_data_hash = sha256(module.bootstrap.worker_user_data)
+  }
+
+  connection {
+    type        = "ssh"
+    host        = var.worker_hosts[count.index]
+    user        = var.ssh_user
+    private_key = var.ssh_private_key
+  }
+
+  provisioner "file" {
+    content     = module.bootstrap.worker_user_data
+    destination = "/tmp/tachyk-worker-cloud-config.yaml"
+  }
+
+  provisioner "remote-exec" {
+    inline = [
+      "sudo cloud-init single --name write_files --frequency always || true",
+      "sudo /usr/local/sbin/tachyk-bootstrap.sh || true",
+    ]
+  }
+}
