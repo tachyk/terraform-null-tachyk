@@ -1,0 +1,161 @@
+locals {
+  cp_priv_ips = [for i in range(var.control_plane_count) : cidrhost(var.subnet_cidr, 10 + i)]
+}
+
+resource "hcloud_ssh_key" "this" {
+  name       = "${var.cluster_name}-key"
+  public_key = var.ssh_public_key
+  labels     = var.tags
+}
+
+resource "hcloud_network" "this" {
+  name     = "${var.cluster_name}-net"
+  ip_range = var.network_cidr
+  labels   = var.tags
+}
+
+resource "hcloud_network_subnet" "this" {
+  network_id   = hcloud_network.this.id
+  type         = "cloud"
+  network_zone = var.network_zone
+  ip_range     = var.subnet_cidr
+}
+
+resource "hcloud_placement_group" "cp" {
+  name   = "${var.cluster_name}-cp-spread"
+  type   = "spread"
+  labels = var.tags
+}
+
+resource "hcloud_firewall" "this" {
+  name   = "${var.cluster_name}-fw"
+  labels = var.tags
+
+  rule {
+    direction  = "in"
+    protocol   = "tcp"
+    port       = "6443"
+    source_ips = var.api_allowed_cidrs
+  }
+
+  rule {
+    direction  = "in"
+    protocol   = "tcp"
+    port       = "7443"
+    source_ips = [var.network_cidr]
+  }
+
+  rule {
+    direction  = "in"
+    protocol   = "tcp"
+    port       = "7501"
+    source_ips = [var.network_cidr]
+  }
+
+  rule {
+    direction  = "in"
+    protocol   = "udp"
+    port       = "4789"
+    source_ips = [var.network_cidr]
+  }
+
+  rule {
+    direction  = "in"
+    protocol   = "tcp"
+    port       = "30000-32767"
+    source_ips = [var.network_cidr]
+  }
+
+  dynamic "rule" {
+    for_each = length(var.ssh_allowed_cidrs) > 0 ? [1] : []
+    content {
+      direction  = "in"
+      protocol   = "tcp"
+      port       = "22"
+      source_ips = var.ssh_allowed_cidrs
+    }
+  }
+}
+
+module "bootstrap" {
+  source = "../.."
+
+  cluster_name              = var.cluster_name
+  tachyk_version            = var.tachyk_version
+  control_plane_count       = var.control_plane_count
+  control_plane_private_ips = local.cp_priv_ips
+  api_endpoint_host         = local.cp_priv_ips[0]
+  cluster_cidr              = var.cluster_cidr
+  overlay_mode              = var.overlay_mode
+  tls_ca_pem                = var.tls_ca_pem
+  tls_server_cert_pem       = var.tls_server_cert_pem
+  tls_server_key_pem        = var.tls_server_key_pem
+  tls_client_cert_pem       = var.tls_client_cert_pem
+  tls_client_key_pem        = var.tls_client_key_pem
+}
+
+resource "hcloud_server" "control_plane" {
+  count              = var.control_plane_count
+  name               = "${var.cluster_name}-cp-${count.index + 1}"
+  server_type        = var.control_plane_server_type
+  image              = var.image
+  location           = var.location
+  ssh_keys           = [hcloud_ssh_key.this.id]
+  firewall_ids       = [hcloud_firewall.this.id]
+  placement_group_id = hcloud_placement_group.cp.id
+  user_data          = module.bootstrap.control_plane_user_data[count.index]
+  labels             = merge(var.tags, { cluster = var.cluster_name, role = "control-plane" })
+
+  network {
+    network_id = hcloud_network.this.id
+    ip         = local.cp_priv_ips[count.index]
+  }
+
+  depends_on = [hcloud_network_subnet.this]
+}
+
+resource "hcloud_server" "worker" {
+  count        = var.worker_count
+  name         = "${var.cluster_name}-worker-${count.index + 1}"
+  server_type  = var.worker_server_type
+  image        = var.image
+  location     = var.location
+  ssh_keys     = [hcloud_ssh_key.this.id]
+  firewall_ids = [hcloud_firewall.this.id]
+  user_data    = module.bootstrap.worker_user_data
+  labels       = merge(var.tags, { cluster = var.cluster_name, role = "worker" })
+
+  network {
+    network_id = hcloud_network.this.id
+  }
+
+  depends_on = [hcloud_network_subnet.this]
+}
+
+resource "hcloud_load_balancer" "api" {
+  name               = "${var.cluster_name}-api-lb"
+  load_balancer_type = "lb11"
+  location           = var.location
+  labels             = var.tags
+}
+
+resource "hcloud_load_balancer_network" "api" {
+  load_balancer_id = hcloud_load_balancer.api.id
+  network_id       = hcloud_network.this.id
+  depends_on       = [hcloud_network_subnet.this]
+}
+
+resource "hcloud_load_balancer_target" "cp" {
+  type             = "label_selector"
+  load_balancer_id = hcloud_load_balancer.api.id
+  label_selector   = "cluster=${var.cluster_name},role=control-plane"
+  use_private_ip   = true
+  depends_on       = [hcloud_load_balancer_network.api]
+}
+
+resource "hcloud_load_balancer_service" "api" {
+  load_balancer_id = hcloud_load_balancer.api.id
+  protocol         = "tcp"
+  listen_port      = 6443
+  destination_port = 6443
+}

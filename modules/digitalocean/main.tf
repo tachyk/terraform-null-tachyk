@@ -1,0 +1,126 @@
+resource "digitalocean_ssh_key" "this" {
+  name       = "${var.cluster_name}-key"
+  public_key = var.ssh_public_key
+}
+
+resource "digitalocean_vpc" "this" {
+  name     = "${var.cluster_name}-vpc"
+  region   = var.region
+  ip_range = var.vpc_cidr
+}
+
+resource "digitalocean_loadbalancer" "api" {
+  name     = "${var.cluster_name}-api-lb"
+  region   = var.region
+  vpc_uuid = digitalocean_vpc.this.id
+
+  forwarding_rule {
+    entry_port      = 6443
+    entry_protocol  = "tcp"
+    target_port     = 6443
+    target_protocol = "tcp"
+  }
+
+  healthcheck {
+    port     = 6443
+    protocol = "tcp"
+  }
+
+  droplet_tag = "${var.cluster_name}-cp"
+}
+
+module "bootstrap" {
+  source = "../.."
+
+  cluster_name        = var.cluster_name
+  tachyk_version      = var.tachyk_version
+  control_plane_count = var.control_plane_count
+  api_endpoint_host   = digitalocean_loadbalancer.api.ip
+  cluster_cidr        = var.cluster_cidr
+  overlay_mode        = var.overlay_mode
+  tls_ca_pem          = var.tls_ca_pem
+  tls_server_cert_pem = var.tls_server_cert_pem
+  tls_server_key_pem  = var.tls_server_key_pem
+  tls_client_cert_pem = var.tls_client_cert_pem
+  tls_client_key_pem  = var.tls_client_key_pem
+}
+
+resource "digitalocean_droplet" "control_plane" {
+  count     = var.control_plane_count
+  name      = "${var.cluster_name}-cp-${count.index + 1}"
+  region    = var.region
+  size      = var.control_plane_size
+  image     = var.image
+  vpc_uuid  = digitalocean_vpc.this.id
+  ssh_keys  = [digitalocean_ssh_key.this.fingerprint]
+  user_data = module.bootstrap.control_plane_user_data[count.index]
+  tags      = [var.cluster_name, "${var.cluster_name}-cp"]
+}
+
+resource "digitalocean_droplet" "worker" {
+  count     = var.worker_count
+  name      = "${var.cluster_name}-worker-${count.index + 1}"
+  region    = var.region
+  size      = var.worker_size
+  image     = var.image
+  vpc_uuid  = digitalocean_vpc.this.id
+  ssh_keys  = [digitalocean_ssh_key.this.fingerprint]
+  user_data = module.bootstrap.worker_user_data
+  tags      = [var.cluster_name, "${var.cluster_name}-worker"]
+}
+
+resource "digitalocean_firewall" "this" {
+  name        = "${var.cluster_name}-fw"
+  droplet_ids = concat(digitalocean_droplet.control_plane[*].id, digitalocean_droplet.worker[*].id)
+
+  inbound_rule {
+    protocol         = "tcp"
+    port_range       = "6443"
+    source_addresses = var.api_allowed_cidrs
+  }
+
+  inbound_rule {
+    protocol         = "tcp"
+    port_range       = "7443"
+    source_addresses = [var.vpc_cidr]
+  }
+
+  inbound_rule {
+    protocol         = "tcp"
+    port_range       = "7501"
+    source_addresses = [var.vpc_cidr]
+  }
+
+  inbound_rule {
+    protocol         = "udp"
+    port_range       = "4789"
+    source_addresses = [var.vpc_cidr]
+  }
+
+  inbound_rule {
+    protocol         = "tcp"
+    port_range       = "30000-32767"
+    source_addresses = [var.vpc_cidr]
+  }
+
+  dynamic "inbound_rule" {
+    for_each = length(var.ssh_allowed_cidrs) > 0 ? [1] : []
+    content {
+      protocol         = "tcp"
+      port_range       = "22"
+      source_addresses = var.ssh_allowed_cidrs
+    }
+  }
+
+  outbound_rule {
+    protocol              = "tcp"
+    port_range            = "1-65535"
+    destination_addresses = ["0.0.0.0/0", "::/0"]
+  }
+
+  outbound_rule {
+    protocol              = "udp"
+    port_range            = "1-65535"
+    destination_addresses = ["0.0.0.0/0", "::/0"]
+  }
+}

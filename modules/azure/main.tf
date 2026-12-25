@@ -1,0 +1,269 @@
+locals {
+  cp_priv_ips = [for i in range(var.control_plane_count) : cidrhost(var.subnet_cidr, 10 + i)]
+}
+
+resource "azurerm_resource_group" "this" {
+  name     = "${var.cluster_name}-rg"
+  location = var.location
+  tags     = var.tags
+}
+
+resource "azurerm_virtual_network" "this" {
+  name                = "${var.cluster_name}-vnet"
+  location            = azurerm_resource_group.this.location
+  resource_group_name = azurerm_resource_group.this.name
+  address_space       = [var.vnet_cidr]
+  tags                = var.tags
+}
+
+resource "azurerm_subnet" "this" {
+  name                 = "${var.cluster_name}-subnet"
+  resource_group_name  = azurerm_resource_group.this.name
+  virtual_network_name = azurerm_virtual_network.this.name
+  address_prefixes     = [var.subnet_cidr]
+}
+
+resource "azurerm_network_security_group" "this" {
+  name                = "${var.cluster_name}-nsg"
+  location            = azurerm_resource_group.this.location
+  resource_group_name = azurerm_resource_group.this.name
+  tags                = var.tags
+
+  security_rule {
+    name                       = "allow-k8s-api"
+    priority                   = 100
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "6443"
+    source_address_prefixes    = var.api_allowed_cidrs
+    destination_address_prefix = "*"
+  }
+
+  security_rule {
+    name                       = "allow-cluster-internal-tcp"
+    priority                   = 110
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_ranges    = ["7443", "7501", "30000-32767"]
+    source_address_prefix      = var.vnet_cidr
+    destination_address_prefix = "*"
+  }
+
+  security_rule {
+    name                       = "allow-overlay-udp"
+    priority                   = 120
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Udp"
+    source_port_range          = "*"
+    destination_port_ranges    = ["4789", "51820"]
+    source_address_prefix      = var.vnet_cidr
+    destination_address_prefix = "*"
+  }
+
+  dynamic "security_rule" {
+    for_each = length(var.ssh_allowed_cidrs) > 0 ? [1] : []
+    content {
+      name                       = "allow-ssh"
+      priority                   = 130
+      direction                  = "Inbound"
+      access                     = "Allow"
+      protocol                   = "Tcp"
+      source_port_range          = "*"
+      destination_port_range     = "22"
+      source_address_prefixes    = var.ssh_allowed_cidrs
+      destination_address_prefix = "*"
+    }
+  }
+}
+
+resource "azurerm_subnet_network_security_group_association" "this" {
+  subnet_id                 = azurerm_subnet.this.id
+  network_security_group_id = azurerm_network_security_group.this.id
+}
+
+resource "azurerm_public_ip" "lb" {
+  name                = "${var.cluster_name}-lb-pip"
+  location            = azurerm_resource_group.this.location
+  resource_group_name = azurerm_resource_group.this.name
+  allocation_method   = "Static"
+  sku                 = "Standard"
+  tags                = var.tags
+}
+
+resource "azurerm_lb" "api" {
+  name                = "${var.cluster_name}-api-lb"
+  location            = azurerm_resource_group.this.location
+  resource_group_name = azurerm_resource_group.this.name
+  sku                 = "Standard"
+  tags                = var.tags
+
+  frontend_ip_configuration {
+    name                 = "api-frontend"
+    public_ip_address_id = azurerm_public_ip.lb.id
+  }
+}
+
+resource "azurerm_lb_backend_address_pool" "api" {
+  loadbalancer_id = azurerm_lb.api.id
+  name            = "control-plane-pool"
+}
+
+resource "azurerm_lb_probe" "api" {
+  loadbalancer_id = azurerm_lb.api.id
+  name            = "k8s-api-probe"
+  protocol        = "Tcp"
+  port            = 6443
+}
+
+resource "azurerm_lb_rule" "api" {
+  loadbalancer_id                = azurerm_lb.api.id
+  name                           = "k8s-api"
+  protocol                       = "Tcp"
+  frontend_port                  = 6443
+  backend_port                   = 6443
+  frontend_ip_configuration_name = "api-frontend"
+  backend_address_pool_ids       = [azurerm_lb_backend_address_pool.api.id]
+  probe_id                       = azurerm_lb_probe.api.id
+}
+
+module "bootstrap" {
+  source = "../.."
+
+  cluster_name              = var.cluster_name
+  tachyk_version            = var.tachyk_version
+  control_plane_count       = var.control_plane_count
+  control_plane_private_ips = local.cp_priv_ips
+  api_endpoint_host         = local.cp_priv_ips[0]
+  cluster_cidr              = var.cluster_cidr
+  overlay_mode              = var.overlay_mode
+  tls_ca_pem                = var.tls_ca_pem
+  tls_server_cert_pem       = var.tls_server_cert_pem
+  tls_server_key_pem        = var.tls_server_key_pem
+  tls_client_cert_pem       = var.tls_client_cert_pem
+  tls_client_key_pem        = var.tls_client_key_pem
+}
+
+resource "azurerm_public_ip" "cp" {
+  count               = var.control_plane_count
+  name                = "${var.cluster_name}-cp-${count.index + 1}-pip"
+  location            = azurerm_resource_group.this.location
+  resource_group_name = azurerm_resource_group.this.name
+  allocation_method   = "Static"
+  sku                 = "Standard"
+  tags                = var.tags
+}
+
+resource "azurerm_network_interface" "cp" {
+  count               = var.control_plane_count
+  name                = "${var.cluster_name}-cp-${count.index + 1}-nic"
+  location            = azurerm_resource_group.this.location
+  resource_group_name = azurerm_resource_group.this.name
+  tags                = var.tags
+
+  ip_configuration {
+    name                          = "internal"
+    subnet_id                     = azurerm_subnet.this.id
+    private_ip_address_allocation = "Static"
+    private_ip_address            = local.cp_priv_ips[count.index]
+    public_ip_address_id          = azurerm_public_ip.cp[count.index].id
+  }
+}
+
+resource "azurerm_network_interface_backend_address_pool_association" "cp" {
+  count                   = var.control_plane_count
+  network_interface_id    = azurerm_network_interface.cp[count.index].id
+  ip_configuration_name   = "internal"
+  backend_address_pool_id = azurerm_lb_backend_address_pool.api.id
+}
+
+resource "azurerm_linux_virtual_machine" "control_plane" {
+  count               = var.control_plane_count
+  name                = "${var.cluster_name}-cp-${count.index + 1}"
+  location            = azurerm_resource_group.this.location
+  resource_group_name = azurerm_resource_group.this.name
+  size                = var.control_plane_vm_size
+  admin_username      = var.admin_username
+  network_interface_ids = [
+    azurerm_network_interface.cp[count.index].id,
+  ]
+  custom_data = base64encode(module.bootstrap.control_plane_user_data[count.index])
+  tags        = var.tags
+
+  admin_ssh_key {
+    username   = var.admin_username
+    public_key = var.ssh_public_key
+  }
+
+  os_disk {
+    caching              = "ReadWrite"
+    storage_account_type = "Premium_LRS"
+  }
+
+  source_image_reference {
+    publisher = "Canonical"
+    offer     = "ubuntu-24_04-lts"
+    sku       = "server"
+    version   = "latest"
+  }
+}
+
+resource "azurerm_public_ip" "worker" {
+  count               = var.worker_count
+  name                = "${var.cluster_name}-worker-${count.index + 1}-pip"
+  location            = azurerm_resource_group.this.location
+  resource_group_name = azurerm_resource_group.this.name
+  allocation_method   = "Static"
+  sku                 = "Standard"
+  tags                = var.tags
+}
+
+resource "azurerm_network_interface" "worker" {
+  count               = var.worker_count
+  name                = "${var.cluster_name}-worker-${count.index + 1}-nic"
+  location            = azurerm_resource_group.this.location
+  resource_group_name = azurerm_resource_group.this.name
+  tags                = var.tags
+
+  ip_configuration {
+    name                          = "internal"
+    subnet_id                     = azurerm_subnet.this.id
+    private_ip_address_allocation = "Dynamic"
+    public_ip_address_id          = azurerm_public_ip.worker[count.index].id
+  }
+}
+
+resource "azurerm_linux_virtual_machine" "worker" {
+  count               = var.worker_count
+  name                = "${var.cluster_name}-worker-${count.index + 1}"
+  location            = azurerm_resource_group.this.location
+  resource_group_name = azurerm_resource_group.this.name
+  size                = var.worker_vm_size
+  admin_username      = var.admin_username
+  network_interface_ids = [
+    azurerm_network_interface.worker[count.index].id,
+  ]
+  custom_data = base64encode(module.bootstrap.worker_user_data)
+  tags        = var.tags
+
+  admin_ssh_key {
+    username   = var.admin_username
+    public_key = var.ssh_public_key
+  }
+
+  os_disk {
+    caching              = "ReadWrite"
+    storage_account_type = "Premium_LRS"
+  }
+
+  source_image_reference {
+    publisher = "Canonical"
+    offer     = "ubuntu-24_04-lts"
+    sku       = "server"
+    version   = "latest"
+  }
+}

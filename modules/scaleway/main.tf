@@ -1,0 +1,152 @@
+resource "scaleway_vpc" "this" {
+  name   = "${var.cluster_name}-vpc"
+  region = var.region
+}
+
+resource "scaleway_vpc_private_network" "this" {
+  name   = "${var.cluster_name}-pn"
+  vpc_id = scaleway_vpc.this.id
+  region = var.region
+}
+
+resource "scaleway_instance_security_group" "this" {
+  name                    = "${var.cluster_name}-sg"
+  zone                    = var.zone
+  inbound_default_policy  = "drop"
+  outbound_default_policy = "accept"
+
+  dynamic "inbound_rule" {
+    for_each = var.api_allowed_cidrs
+    content {
+      action   = "accept"
+      protocol = "TCP"
+      port     = 6443
+      ip_range = inbound_rule.value
+    }
+  }
+
+  inbound_rule {
+    action   = "accept"
+    protocol = "TCP"
+    port     = 7443
+  }
+
+  inbound_rule {
+    action   = "accept"
+    protocol = "TCP"
+    port     = 7501
+  }
+
+  inbound_rule {
+    action   = "accept"
+    protocol = "UDP"
+    port     = 4789
+  }
+
+  inbound_rule {
+    action     = "accept"
+    protocol   = "TCP"
+    port_range = "30000-32767"
+  }
+
+  dynamic "inbound_rule" {
+    for_each = var.ssh_allowed_cidrs
+    content {
+      action   = "accept"
+      protocol = "TCP"
+      port     = 22
+      ip_range = inbound_rule.value
+    }
+  }
+}
+
+resource "scaleway_lb_ip" "api" {
+  zone = var.zone
+}
+
+resource "scaleway_lb" "api" {
+  name  = "${var.cluster_name}-api-lb"
+  type  = "LB-S"
+  ip_id = scaleway_lb_ip.api.id
+  zone  = var.zone
+}
+
+module "bootstrap" {
+  source = "../.."
+
+  cluster_name        = var.cluster_name
+  tachyk_version      = var.tachyk_version
+  control_plane_count = var.control_plane_count
+  api_endpoint_host   = scaleway_lb_ip.api.ip_address
+  cluster_cidr        = var.cluster_cidr
+  overlay_mode        = var.overlay_mode
+  ssh_public_key      = var.ssh_public_key
+  tls_ca_pem          = var.tls_ca_pem
+  tls_server_cert_pem = var.tls_server_cert_pem
+  tls_server_key_pem  = var.tls_server_key_pem
+  tls_client_cert_pem = var.tls_client_cert_pem
+  tls_client_key_pem  = var.tls_client_key_pem
+}
+
+resource "scaleway_instance_ip" "cp" {
+  count = var.control_plane_count
+  zone  = var.zone
+}
+
+resource "scaleway_instance_server" "control_plane" {
+  count             = var.control_plane_count
+  name              = "${var.cluster_name}-cp-${count.index + 1}"
+  type              = var.control_plane_type
+  image             = var.image
+  zone              = var.zone
+  ip_id             = scaleway_instance_ip.cp[count.index].id
+  security_group_id = scaleway_instance_security_group.this.id
+  tags              = ["tachyk", var.cluster_name, "control-plane"]
+
+  private_network {
+    pn_id = scaleway_vpc_private_network.this.id
+  }
+
+  user_data = {
+    cloud-init = module.bootstrap.control_plane_user_data[count.index]
+  }
+}
+
+resource "scaleway_lb_backend" "api" {
+  lb_id            = scaleway_lb.api.id
+  name             = "k8s-api"
+  forward_protocol = "tcp"
+  forward_port     = 6443
+  server_ips       = scaleway_instance_ip.cp[*].address
+}
+
+resource "scaleway_lb_frontend" "api" {
+  lb_id        = scaleway_lb.api.id
+  backend_id   = scaleway_lb_backend.api.id
+  name         = "k8s-api"
+  inbound_port = 6443
+}
+
+resource "scaleway_instance_ip" "worker" {
+  count = var.worker_count
+  zone  = var.zone
+}
+
+resource "scaleway_instance_server" "worker" {
+  count             = var.worker_count
+  name              = "${var.cluster_name}-worker-${count.index + 1}"
+  type              = var.worker_type
+  image             = var.image
+  zone              = var.zone
+  ip_id             = scaleway_instance_ip.worker[count.index].id
+  security_group_id = scaleway_instance_security_group.this.id
+  tags              = ["tachyk", var.cluster_name, "worker"]
+
+  private_network {
+    pn_id = scaleway_vpc_private_network.this.id
+  }
+
+  user_data = {
+    cloud-init = module.bootstrap.worker_user_data
+  }
+}
