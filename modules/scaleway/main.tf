@@ -65,32 +65,33 @@ resource "scaleway_lb_ip" "api" {
 }
 
 resource "scaleway_lb" "api" {
-  name  = "${var.cluster_name}-api-lb"
-  type  = "LB-S"
-  ip_id = scaleway_lb_ip.api.id
+  name   = "${var.cluster_name}-api-lb"
+  type   = "LB-S"
+  ip_ids = [scaleway_lb_ip.api.id]
+  zone   = var.zone
+}
+
+resource "scaleway_instance_ip" "cp" {
+  count = var.control_plane_count
   zone  = var.zone
 }
 
 module "bootstrap" {
   source = "../.."
 
-  cluster_name        = var.cluster_name
-  tachyk_version      = var.tachyk_version
-  control_plane_count = var.control_plane_count
-  api_endpoint_host   = scaleway_lb_ip.api.ip_address
-  cluster_cidr        = var.cluster_cidr
-  overlay_mode        = var.overlay_mode
-  ssh_public_key      = var.ssh_public_key
-  tls_ca_pem          = var.tls_ca_pem
-  tls_server_cert_pem = var.tls_server_cert_pem
-  tls_server_key_pem  = var.tls_server_key_pem
-  tls_client_cert_pem = var.tls_client_cert_pem
-  tls_client_key_pem  = var.tls_client_key_pem
-}
-
-resource "scaleway_instance_ip" "cp" {
-  count = var.control_plane_count
-  zone  = var.zone
+  cluster_name             = var.cluster_name
+  tachyk_version           = var.tachyk_version
+  control_plane_count      = var.control_plane_count
+  api_endpoint_host        = scaleway_instance_ip.cp[0].address
+  kubeconfig_endpoint_host = scaleway_lb_ip.api.ip_address
+  cluster_cidr             = var.cluster_cidr
+  overlay_mode             = var.overlay_mode
+  ssh_public_key           = var.ssh_public_key
+  tls_ca_pem               = var.tls_ca_pem
+  tls_server_cert_pem      = var.tls_server_cert_pem
+  tls_server_key_pem       = var.tls_server_key_pem
+  tls_client_cert_pem      = var.tls_client_cert_pem
+  tls_client_key_pem       = var.tls_client_key_pem
 }
 
 resource "scaleway_instance_server" "control_plane" {

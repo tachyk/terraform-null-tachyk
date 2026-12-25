@@ -6,21 +6,330 @@ ARCH="${arch}"
 TARBALL="tachyk-v$${VERSION}-linux-$${ARCH}.tar.gz"
 BASE_URL="https://github.com/tachyk/tachyk/releases/download/v$${VERSION}"
 
-mkdir -p /etc/tachyk/pki /var/lib/tachyk /var/log/tachyk /tmp/tachyk-install
+NATIVE_API_PORT="${native_api_port}"
+K8S_API_PORT="${k8s_api_port}"
+API_ENDPOINT_HOST="${api_endpoint_host}"
+KUBECONFIG_ENDPOINT_HOST="${kubeconfig_endpoint_host}"
+CLUSTER_NAME="${cluster_name}"
+CLUSTER_CIDR="${cluster_cidr}"
+NODE_CIDR_MASK_SIZE="${node_cidr_mask_size}"
+OVERLAY_MODE="${overlay_mode}"
+OVERLAY_PORT="${overlay_port}"
+ENABLE_RBAC="${enable_rbac}"
+ENABLE_AUDIT_LOG="${enable_audit_log}"
+EXTRA_SERVE_ARGS="${extra_serve_args}"
+EXTRA_AGENT_ARGS="${extra_agent_args}"
+
+has_flag() {
+  printf '%s\n' "$1" | grep -Fq -- "$2"
+}
+
+is_ip() {
+  printf '%s' "$1" | grep -Eq '^([0-9]{1,3}\.){3}[0-9]{1,3}$|^([0-9a-fA-F:]+:+[0-9a-fA-F:]*)$'
+}
+
+# Ensure runtime dependencies are present even on minimal cloud images.
+if command -v apt-get >/dev/null 2>&1; then
+  MISSING_PKGS=""
+  for pkg in curl tar ca-certificates crun iproute2 iptables conntrack socat jq dnsutils openssl; do
+    if ! dpkg -s "$${pkg}" >/dev/null 2>&1; then
+      MISSING_PKGS="$${MISSING_PKGS} $${pkg}"
+    fi
+  done
+  if [ -n "$${MISSING_PKGS}" ]; then
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update -qq
+    # shellcheck disable=SC2086
+    apt-get install -y -qq $${MISSING_PKGS}
+  fi
+fi
+
+# Bring up cloud private NIC (e.g. Hetzner enp7s0 on Ubuntu 24.04) if present.
+if command -v netplan >/dev/null 2>&1 && ip link show enp7s0 >/dev/null 2>&1; then
+  cat >/etc/netplan/60-tachyk-private.yaml <<'NETPLAN_EOF'
+network:
+  version: 2
+  ethernets:
+    enp7s0:
+      dhcp4: true
+      optional: true
+NETPLAN_EOF
+  chmod 0600 /etc/netplan/60-tachyk-private.yaml
+  netplan apply || true
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    if ip -4 -o addr show dev enp7s0 2>/dev/null | grep -q 'inet '; then
+      break
+    fi
+    sleep 1
+  done
+fi
+
+mkdir -p /etc/tachyk/pki /var/lib/tachyk /var/log/tachyk /tmp/tachyk-install/extracted
 chmod 0700 /etc/tachyk/pki /var/lib/tachyk
 
 cd /tmp/tachyk-install
 curl -fsSL "$${BASE_URL}/$${TARBALL}" -o "$${TARBALL}"
 curl -fsSL "$${BASE_URL}/SHA256SUMS" -o SHA256SUMS
+grep -Fq "$${TARBALL}" SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 
-tar -xzf "$${TARBALL}" -C /usr/local/bin tachyk
-chmod 0755 /usr/local/bin/tachyk
+tar -xzf "$${TARBALL}" -C /tmp/tachyk-install/extracted
+BIN_PATH="$(find /tmp/tachyk-install/extracted -maxdepth 2 -type f -name tachyk | head -n 1)"
+if [ -z "$${BIN_PATH}" ]; then
+  echo "ERROR: tachyk binary not found inside $${TARBALL}" >&2
+  exit 1
+fi
+install -m 0755 "$${BIN_PATH}" /usr/local/bin/tachyk
 rm -rf /tmp/tachyk-install
 
+# Bootstrap local cluster PKI when certificates were not injected via Terraform.
 if [ ! -f /etc/tachyk/pki/ca.crt ]; then
-  /usr/local/bin/tachyk cert init --out-dir /etc/tachyk/pki || true
+  CERT_INIT_HELP="$(/usr/local/bin/tachyk cert init --help 2>&1 || true)"
+  if has_flag "$${CERT_INIT_HELP}" "--out-dir"; then
+    /usr/local/bin/tachyk cert init --out-dir /etc/tachyk/pki
+  else
+    /usr/local/bin/tachyk cert init --out /etc/tachyk/pki
+  fi
 fi
+
+if [ ! -f /etc/tachyk/pki/client.crt ] && [ -f /etc/tachyk/pki/admin.crt ]; then
+  cp /etc/tachyk/pki/admin.crt /etc/tachyk/pki/client.crt
+  chmod 0644 /etc/tachyk/pki/client.crt
+fi
+if [ ! -f /etc/tachyk/pki/client.key ] && [ -f /etc/tachyk/pki/admin.key ]; then
+  cp /etc/tachyk/pki/admin.key /etc/tachyk/pki/client.key
+  chmod 0600 /etc/tachyk/pki/client.key
+fi
+
+# Re-issue locally bootstrapped server certificate with SANs covering LB, public, and private IPs.
+if [ -f /etc/tachyk/pki/ca.key ] && [ -f /etc/tachyk/pki/ca.crt ] && command -v openssl >/dev/null 2>&1; then
+  SANS="DNS:localhost,DNS:$(hostname -f),DNS:$(hostname -s),IP:127.0.0.1"
+  add_san() {
+    local val="$1"
+    [ -n "$${val}" ] || return 0
+    local entry
+    if is_ip "$${val}"; then
+      entry="IP:$${val}"
+    else
+      entry="DNS:$${val}"
+    fi
+    case ",$${SANS}," in
+      *,"$${entry}",*) ;;
+      *) SANS="$${SANS},$${entry}" ;;
+    esac
+  }
+  add_san "$${KUBECONFIG_ENDPOINT_HOST}"
+  add_san "$${API_ENDPOINT_HOST}"
+  for ip in $(hostname -I 2>/dev/null || true); do
+    add_san "$${ip}"
+  done
+
+  TMP_TLS="$(mktemp -d)"
+  cat >"$${TMP_TLS}/ext.cnf" <<EXT_EOF
+basicConstraints=CA:FALSE
+keyUsage=digitalSignature,keyEncipherment
+extendedKeyUsage=serverAuth
+subjectAltName=$${SANS}
+EXT_EOF
+  openssl ecparam -name prime256v1 -genkey -noout -out "$${TMP_TLS}/server.key"
+  openssl req -new -key "$${TMP_TLS}/server.key" -subj "/CN=tachyk-server" -out "$${TMP_TLS}/server.csr"
+  openssl x509 -req -in "$${TMP_TLS}/server.csr"     -CA /etc/tachyk/pki/ca.crt -CAkey /etc/tachyk/pki/ca.key -CAcreateserial     -out "$${TMP_TLS}/server.crt" -days 3650 -sha256 -extfile "$${TMP_TLS}/ext.cnf"
+  install -m 0644 "$${TMP_TLS}/server.crt" /etc/tachyk/pki/server.crt
+  install -m 0600 "$${TMP_TLS}/server.key" /etc/tachyk/pki/server.key
+  rm -rf "$${TMP_TLS}"
+fi
+
+# Probe CLI flags supported by the installed binary so v0.3.0 and v0.4.0+ both boot cleanly.
+SERVE_HELP="$(/usr/local/bin/tachyk serve --help 2>&1 || true)"
+AGENT_HELP="$(/usr/local/bin/tachyk agent --help 2>&1 || true)"
+
+MTLS_SUPPORTED="false"
+if has_flag "$${SERVE_HELP}" "--k8s-tls-client-ca"; then
+  MTLS_SUPPORTED="true"
+fi
+
+%{ if role == "control-plane" ~}
+K8S_TOKEN=""
+if [ "$${MTLS_SUPPORTED}" != "true" ]; then
+  if [ ! -f /etc/tachyk/k8s-token ]; then
+    openssl rand -hex 32 >/etc/tachyk/k8s-token
+    chmod 0600 /etc/tachyk/k8s-token
+  fi
+  K8S_TOKEN="$(cat /etc/tachyk/k8s-token)"
+fi
+
+SERVE_GLOBAL_FLAGS="--data-dir /var/lib/tachyk"
+SERVE_CMD_FLAGS="--listen 0.0.0.0:$${NATIVE_API_PORT} --k8s-http 0.0.0.0:$${K8S_API_PORT} --scheduler"
+
+if [ "$${MTLS_SUPPORTED}" = "true" ]; then
+  SERVE_GLOBAL_FLAGS="$${SERVE_GLOBAL_FLAGS} --tls-cert /etc/tachyk/pki/server.crt --tls-key /etc/tachyk/pki/server.key"
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --k8s-tls-client-ca /etc/tachyk/pki/ca.crt --tls-client-ca /etc/tachyk/pki/ca.crt"
+  if [ "$${ENABLE_RBAC}" = "true" ] && has_flag "$${SERVE_HELP}" "--rbac"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --rbac"
+  fi
+else
+  if has_flag "$${SERVE_HELP}" "--k8s-token" && [ -n "$${K8S_TOKEN}" ]; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --k8s-token $${K8S_TOKEN}=admin"
+  fi
+fi
+
+if has_flag "$${SERVE_HELP}" "--cluster-cidr"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --cluster-cidr $${CLUSTER_CIDR}"
+fi
+if has_flag "$${SERVE_HELP}" "--node-cidr-mask-size"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --node-cidr-mask-size $${NODE_CIDR_MASK_SIZE}"
+fi
+if [ "$${ENABLE_AUDIT_LOG}" = "true" ] && has_flag "$${SERVE_HELP}" "--audit-log"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --audit-log /var/log/tachyk/audit.jsonl"
+fi
+%{ if control_plane_count > 1 ~}
+SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --node-id ${node_id} --raft-addr ${raft_addr}"
+%{ if raft_peers != "" ~}
+SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --peers ${raft_peers}"
+%{ endif ~}
+%{ endif ~}
+if [ -n "$${EXTRA_SERVE_ARGS}" ]; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} $${EXTRA_SERVE_ARGS}"
+fi
+
+cat >/etc/systemd/system/tachyk-serve.service <<UNIT_EOF
+[Unit]
+Description=tachyk Control Plane Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+LimitNOFILE=1048576
+LimitMEMLOCK=infinity
+Restart=always
+RestartSec=2s
+ExecStart=/usr/local/bin/tachyk $${SERVE_GLOBAL_FLAGS} serve $${SERVE_CMD_FLAGS}
+
+[Install]
+WantedBy=multi-user.target
+UNIT_EOF
+
+# Generate /etc/tachyk/kubeconfig pointing to the Cloud Load Balancer endpoint (or fallback IP).
+KUBE_HOST="$${KUBECONFIG_ENDPOINT_HOST}"
+if [ -z "$${KUBE_HOST}" ] && [ -n "$${API_ENDPOINT_HOST}" ] && [ "$${API_ENDPOINT_HOST}" != "127.0.0.1" ]; then
+  KUBE_HOST="$${API_ENDPOINT_HOST}"
+fi
+if [ -z "$${KUBE_HOST}" ]; then
+  KUBE_HOST="$(hostname -I 2>/dev/null | awk '{print $1}')"
+fi
+if [ -z "$${KUBE_HOST}" ]; then
+  KUBE_HOST="127.0.0.1"
+fi
+
+if [ "$${MTLS_SUPPORTED}" = "true" ]; then
+  CA_B64="$(base64 -w0 /etc/tachyk/pki/ca.crt)"
+  CLIENT_CRT="/etc/tachyk/pki/admin.crt"
+  CLIENT_KEY="/etc/tachyk/pki/admin.key"
+  [ -f "$${CLIENT_CRT}" ] || CLIENT_CRT="/etc/tachyk/pki/client.crt"
+  [ -f "$${CLIENT_KEY}" ] || CLIENT_KEY="/etc/tachyk/pki/client.key"
+  CRT_B64="$(base64 -w0 "$${CLIENT_CRT}")"
+  KEY_B64="$(base64 -w0 "$${CLIENT_KEY}")"
+  cat >/etc/tachyk/kubeconfig <<KUBE_EOF
+apiVersion: v1
+kind: Config
+clusters:
+- name: $${CLUSTER_NAME}
+  cluster:
+    server: https://$${KUBE_HOST}:$${K8S_API_PORT}
+    certificate-authority-data: $${CA_B64}
+contexts:
+- name: $${CLUSTER_NAME}
+  context:
+    cluster: $${CLUSTER_NAME}
+    user: admin
+current-context: $${CLUSTER_NAME}
+users:
+- name: admin
+  user:
+    client-certificate-data: $${CRT_B64}
+    client-key-data: $${KEY_B64}
+KUBE_EOF
+else
+  cat >/etc/tachyk/kubeconfig <<KUBE_EOF
+apiVersion: v1
+kind: Config
+clusters:
+- name: $${CLUSTER_NAME}
+  cluster:
+    server: http://$${KUBE_HOST}:$${K8S_API_PORT}
+contexts:
+- name: $${CLUSTER_NAME}
+  context:
+    cluster: $${CLUSTER_NAME}
+    user: admin
+current-context: $${CLUSTER_NAME}
+users:
+- name: admin
+  user:
+    token: $${K8S_TOKEN}
+KUBE_EOF
+fi
+chmod 0600 /etc/tachyk/kubeconfig
+%{ endif ~}
+
+# Control-plane agents talk to their local tachyk-serve; workers talk to api_endpoint_host.
+%{ if role == "control-plane" ~}
+AGENT_ENDPOINT="127.0.0.1:$${NATIVE_API_PORT}"
+%{ else ~}
+AGENT_ENDPOINT="$${API_ENDPOINT_HOST}:$${NATIVE_API_PORT}"
+%{ endif ~}
+
+CLIENT_TLS_FLAGS=""
+if [ "$${MTLS_SUPPORTED}" = "true" ]; then
+  CLIENT_TLS_FLAGS="--tls-ca /etc/tachyk/pki/ca.crt --tls-cert /etc/tachyk/pki/client.crt --tls-key /etc/tachyk/pki/client.key"
+fi
+
+AGENT_CMD_FLAGS="--runtime auto"
+if has_flag "$${AGENT_HELP}" "--overlay-mode"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --overlay-mode ${overlay_mode}"
+fi
+if has_flag "$${AGENT_HELP}" "--overlay-port"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --overlay-port $${OVERLAY_PORT}"
+fi
+if [ -n "$${EXTRA_AGENT_ARGS}" ]; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} $${EXTRA_AGENT_ARGS}"
+fi
+
+NODE_NAME="$(hostname -f)"
+cat >/etc/systemd/system/tachyk-agent.service <<UNIT_EOF
+[Unit]
+Description=tachyk Node Agent
+After=network-online.target%{ if role == "control-plane" ~} tachyk-serve.service%{ endif ~}
+Wants=network-online.target
+
+[Service]
+Type=simple
+LimitNOFILE=1048576
+Restart=always
+RestartSec=2s
+ExecStart=/usr/local/bin/tachyk --addr $${AGENT_ENDPOINT} $${CLIENT_TLS_FLAGS} agent --node $${NODE_NAME} $${AGENT_CMD_FLAGS}
+
+[Install]
+WantedBy=multi-user.target
+UNIT_EOF
+
+cat >/etc/systemd/system/tachyk-net.service <<UNIT_EOF
+[Unit]
+Description=tachyk Networking Daemon
+After=network-online.target tachyk-agent.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+LimitNOFILE=1048576
+Restart=always
+RestartSec=2s
+ExecStart=/usr/local/bin/tachyk --addr $${AGENT_ENDPOINT} $${CLIENT_TLS_FLAGS} net --dns-bind 127.0.0.1:5353
+
+[Install]
+WantedBy=multi-user.target
+UNIT_EOF
 
 systemctl daemon-reload
 %{ if role == "control-plane" ~}
