@@ -1,0 +1,100 @@
+# terraform-null-tachyk
+
+Official Terraform and OpenTofu modules for deploying [tachyk](https://github.com/tachyk/tachyk) Kubernetes-compatible clusters across public clouds, private clouds, and bare metal.
+
+Compatible with **Terraform >= 1.5** and **OpenTofu >= 1.6**.
+
+## Architecture
+
+- **Root module (`tachyk/tachyk/null`)**: Provider-agnostic cloud-init generator for single-node and Raft HA (3/5-node) `tachyk` clusters. Installs the official release binary with `SHA256SUMS` verification, writes systemd units for `tachyk serve` (mTLS on `:6443` and `:7443`, RBAC, audit logging, Raft consensus on `:7501`), `tachyk agent` (VXLAN/WireGuard overlay), and `tachyk net`.
+- **Cloud submodules (`modules/<cloud>`)**: 18 ready-to-use cloud modules (12 public clouds + 6 private/on-premises environments) that provision networking, firewalls, load balancers, and compute nodes using the shared root bootstrap module.
+
+## Supported Clouds
+
+### Public Clouds
+
+| Cloud | Submodule Path | Provider |
+| --- | --- | --- |
+| AWS | `modules/aws` | `hashicorp/aws` |
+| Google Cloud | `modules/gcp` | `hashicorp/google` |
+| Microsoft Azure | `modules/azure` | `hashicorp/azurerm` |
+| Hetzner Cloud | `modules/hcloud` | `hetznercloud/hcloud` |
+| Scaleway | `modules/scaleway` | `scaleway/scaleway` |
+| DigitalOcean | `modules/digitalocean` | `digitalocean/digitalocean` |
+| Oracle Cloud (OCI) | `modules/oci` | `oracle/oci` |
+| Akamai / Linode | `modules/linode` | `linode/linode` |
+| Vultr | `modules/vultr` | `vultr/vultr` |
+| OVHcloud Public Cloud | `modules/ovh` | `terraform-provider-openstack/openstack` |
+| Alibaba Cloud | `modules/alicloud` | `aliyun/alicloud` |
+| Exoscale | `modules/exoscale` | `exoscale/exoscale` |
+
+### Private Clouds & On-Premises
+
+| Platform | Submodule Path | Provider |
+| --- | --- | --- |
+| Proxmox VE | `modules/proxmox` | `bpg/proxmox` |
+| VMware vSphere | `modules/vsphere` | `hashicorp/vsphere` |
+| Private OpenStack | `modules/openstack` | `terraform-provider-openstack/openstack` |
+| Nutanix AHV | `modules/nutanix` | `nutanix/nutanix` |
+| KVM / Libvirt | `modules/libvirt` | `dmacvicar/libvirt` |
+| Bare Metal / Linux SSH | `modules/bare-metal` | `hashicorp/null` |
+
+## Quick Start
+
+### Using a Cloud Submodule (Registry)
+
+```hcl
+module "tachyk" {
+  source  = "tachyk/tachyk/null//modules/hcloud"
+  version = "~> 0.1"
+
+  cluster_name        = "prod-eu"
+  tachyk_version      = "0.3.0"
+  location            = "fsn1"
+  control_plane_count = 3
+  worker_count        = 2
+  ssh_public_key      = file("~/.ssh/id_ed25519.pub")
+}
+
+output "api_endpoint" {
+  value = module.tachyk.api_endpoint
+}
+```
+
+### Using the Root Bootstrap Module Directly
+
+```hcl
+module "bootstrap" {
+  source  = "tachyk/tachyk/null"
+  version = "~> 0.1"
+
+  cluster_name              = "prod-eu"
+  tachyk_version            = "0.3.0"
+  control_plane_count       = 3
+  control_plane_private_ips = ["10.0.1.10", "10.0.1.11", "10.0.1.12"]
+  api_endpoint_host         = "10.0.1.5"
+}
+```
+
+## Required Ports
+
+| Port | Protocol | Purpose |
+| --- | --- | --- |
+| `6443` | TCP | Kubernetes API compatibility listener (mTLS) |
+| `7443` | TCP | tachyk native binary RPC API (internal) |
+| `7501` | TCP | Raft peer-to-peer consensus (internal) |
+| `4789` | UDP | VXLAN pod overlay (or `51820/udp` for WireGuard) |
+| `30000-32767` | TCP | Kubernetes NodePort services |
+| `22` | TCP | SSH administration (disabled by default unless `ssh_allowed_cidrs` is set) |
+
+## Validation & Testing
+
+```bash
+tofu fmt -check -recursive
+tofu init -backend=false && tofu validate
+tofu test
+```
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
