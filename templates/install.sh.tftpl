@@ -316,7 +316,7 @@ NODE_NAME="$(hostname -f)"
 cat >/etc/systemd/system/tachyk-agent.service <<UNIT_EOF
 [Unit]
 Description=tachyk Node Agent
-After=network-online.target%{ if role == "control-plane" ~} tachyk-serve.service%{ endif ~}
+After=network-online.target%{ if role == "control-plane" } tachyk-serve.service%{ endif }
 Wants=network-online.target
 
 [Service]
