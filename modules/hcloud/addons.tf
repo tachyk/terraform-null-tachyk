@@ -244,9 +244,9 @@ locals {
             priorityClassName  = "system-cluster-critical"
             containers = [
               {
-                name  = "hcloud-csi-driver"
-                image = "docker.io/hetznercloud/hcloud-csi-driver:v2.11.0"
-                args  = ["-controller"]
+                name    = "hcloud-csi-driver"
+                image   = "docker.io/hetznercloud/hcloud-csi-driver:v2.11.0"
+                command = ["/bin/hcloud-csi-driver-controller"]
                 env = [
                   { name = "CSI_ENDPOINT", value = "unix:///run/csi/socket" },
                   {
@@ -324,9 +324,9 @@ locals {
                 ]
               },
               {
-                name  = "hcloud-csi-driver"
-                image = "docker.io/hetznercloud/hcloud-csi-driver:v2.11.0"
-                args  = ["-node"]
+                name    = "hcloud-csi-driver"
+                image   = "docker.io/hetznercloud/hcloud-csi-driver:v2.11.0"
+                command = ["/bin/hcloud-csi-driver-node"]
                 env = [
                   { name = "CSI_ENDPOINT", value = "unix:///csi/socket" },
                 ]
