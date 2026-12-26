@@ -94,3 +94,27 @@ run "single_node_no_raft" {
     error_message = "Single-node cluster should not pass --node-id."
   }
 }
+
+run "agent_unit_directives_on_separate_lines" {
+  command = plan
+
+  variables {
+    cluster_name        = "unit-check"
+    control_plane_count = 1
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "After=network-online.target tachyk-serve.service\n    Wants=network-online.target\n")
+    error_message = "Control-plane tachyk-agent.service must keep After= and Wants= on separate lines."
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "After=network-online.target\n    Wants=network-online.target\n")
+    error_message = "Worker tachyk-agent.service must keep After= and Wants= on separate lines."
+  }
+
+  assert {
+    condition     = !strcontains(output.control_plane_user_data[0], "targetWants=") && !strcontains(output.worker_user_data, "targetWants=") && !strcontains(output.control_plane_user_data[0], "targettachyk-serve")
+    error_message = "Rendered systemd units must not concatenate directives."
+  }
+}
