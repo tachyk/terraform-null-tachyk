@@ -1,0 +1,39 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [v0.1.2] - 2026-12-26
+
+### Added
+
+- Opt-in Cloud Controller Manager, CSI driver, and Cluster Autoscaler add-ons for the Hetzner Cloud and Scaleway modules through the `enable_ccm`, `enable_csi`, and `enable_cluster_autoscaler` variables. All three are disabled by default.
+- `addon_manifests` input on the root bootstrap module. Manifests are written to `/etc/tachyk/manifests` on the first control-plane node with mode `0600`. The bootstrap script passes `--manifests-dir` when the installed tachyk release supports it and otherwise applies the directory with `kubectl` once the Kubernetes API is ready.
+- `worker_min_count` and `worker_max_count` variables for the Cluster Autoscaler node group.
+- Dependabot configuration for GitHub Actions and Terraform providers, and a pull request template.
+
+### Fixed
+
+- The Hetzner CSI controller Deployment and node DaemonSet now start `/bin/hcloud-csi-driver-controller` and `/bin/hcloud-csi-driver-node`. The `hcloud-csi-driver` image does not accept the `-controller` and `-node` arguments used before.
+
+### Changed
+
+- The validate workflow now runs with read-only `contents` permissions, cancels superseded runs for the same ref, and can be started manually with `workflow_dispatch`.
+
+## [v0.1.1] - 2026-12-25
+
+### Fixed
+
+- Extract nested release tarballs after verifying `SHA256SUMS`.
+- Detect supported CLI flags through `tachyk serve --help` and `tachyk agent --help` for compatibility with v0.3.0 and later releases.
+- Generate `/etc/tachyk/kubeconfig` pointing at the cloud load balancer, with server certificate SANs covering the load balancer, public, and private IPs.
+- Configure the Hetzner private network interface and assign static worker private IPs.
+- Install the runtime packages required by the node agent.
+- Fix the Scaleway API endpoint host, the load balancer `ip_ids` attribute, and the kubeconfig command.
+
+## [v0.1.0] - 2026-12-25
+
+### Added
+
+- Initial release: provider-agnostic root bootstrap module and cloud submodules for public clouds, private clouds, and bare metal.
