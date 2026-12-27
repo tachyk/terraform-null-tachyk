@@ -327,3 +327,25 @@ run "net_dns_upstreams_rejects_invalid_address" {
 
   expect_failures = [var.dns_upstreams]
 }
+
+run "ebpf_lb_and_policy_flags_render" {
+  command = plan
+
+  variables {
+    cluster_name        = "test-ebpf"
+    api_endpoint_host   = "10.0.1.10"
+    control_plane_count = 1
+    enable_ebpf_lb      = true
+    enable_ebpf_policy  = true
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "ENABLE_EBPF_LB=\"true\"") && strcontains(output.control_plane_user_data[0], "ENABLE_EBPF_POLICY=\"true\"")
+    error_message = "Expected ENABLE_EBPF_LB=true and ENABLE_EBPF_POLICY=true in control-plane bootstrap script."
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "--ebpf-lb") && strcontains(output.worker_user_data, "--ebpf-policy")
+    error_message = "Expected --ebpf-lb and --ebpf-policy wiring in worker bootstrap script."
+  }
+}
