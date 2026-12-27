@@ -37,6 +37,8 @@ ACME_EMAIL="${acme_email}"
 ACME_DIRECTORY="${acme_directory}"
 ACME_STAGING="${acme_staging}"
 ACME_DOMAINS="${acme_domains}"
+ENCRYPTION_PROVIDER_CONFIG="${encryption_provider_config}"
+SECRETS_ENCRYPTION_KEY_FILE="${secrets_encryption_key_file}"
 AGENT_RUNTIME="${agent_runtime}"
 IMAGE_STORE="${image_store}"
 OVERLAY_INTERFACE="${overlay_interface}"
@@ -208,6 +210,12 @@ if [ "$${ACME_STAGING}" = "true" ] && has_flag "$${SERVE_HELP}" "--acme-staging"
 fi
 if [ -n "$${ACME_DOMAINS}" ] && has_flag "$${SERVE_HELP}" "--acme-domains"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --acme-domains $${ACME_DOMAINS}"
+fi
+if [ -n "$${ENCRYPTION_PROVIDER_CONFIG}" ] && has_flag "$${SERVE_HELP}" "--encryption-provider-config"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --encryption-provider-config $${ENCRYPTION_PROVIDER_CONFIG}"
+fi
+if [ -n "$${SECRETS_ENCRYPTION_KEY_FILE}" ] && has_flag "$${SERVE_HELP}" "--secrets-encryption-key-file"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --secrets-encryption-key-file $${SECRETS_ENCRYPTION_KEY_FILE}"
 fi
 
 if [ "$${MTLS_SUPPORTED}" = "true" ]; then

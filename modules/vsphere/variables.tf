@@ -372,3 +372,25 @@ variable "acme_domains" {
     error_message = "Every entry in acme_domains must be a valid DNS hostname such as app.example.com."
   }
 }
+
+variable "encryption_provider_config" {
+  description = "Optional path to a Kubernetes EncryptionConfiguration YAML/JSON file for Secrets encryption at rest passed as tachyk serve --encryption-provider-config."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.encryption_provider_config == "" || can(regex("^[A-Za-z0-9._/@:+-]+$", var.encryption_provider_config))
+    error_message = "encryption_provider_config must be empty or a valid file path without whitespace or shell metacharacters."
+  }
+}
+
+variable "secrets_encryption_key_file" {
+  description = "Optional path to a 256-bit local KEK file for envelope encryption of Kubernetes Secrets at rest passed as tachyk serve --secrets-encryption-key-file."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.secrets_encryption_key_file == "" || can(regex("^[A-Za-z0-9._/@:+-]+$", var.secrets_encryption_key_file))
+    error_message = "secrets_encryption_key_file must be empty or a valid file path without whitespace or shell metacharacters."
+  }
+}
