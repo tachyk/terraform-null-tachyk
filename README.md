@@ -163,3 +163,27 @@ module "tachyk" {
   wg_relay_addr       = "0.0.0.0:51821"
 }
 ```
+
+## Built-in OCI Registry Mirror & Air-Gap Bundles
+
+The root module and all 18 provider modules expose optional variables for the built-in OCI Distribution v2 pull-through cache / registry mirror. They default to disabled, matching `tachyk`'s defaults:
+
+- `enable_registry_mirror` — runs `tachyk registry serve` as `tachyk-registry.service` on control-plane nodes (default `false`).
+- `registry_mirror_bind` — TCP listen address passed as `--bind` (default `0.0.0.0:5000`).
+- `registry_mirror_cache_dir` — content-addressed SHA-256 blob and manifest cache directory passed as `--cache-dir` (default `/var/lib/tachyk/registry-cache`).
+- `registry_mirror_max_cache_bytes` — maximum disk cache size passed as `--max-cache-bytes` (default `10737418240`; `0` disables LRU eviction).
+- `registry_mirror_upstreams` — list of `<host>=<http(s)://upstream>` rewrite rules passed as repeatable `--mirror` flags.
+- `registry_mirror_offline` — runs the mirror in strict air-gap `--offline` mode with no outbound network calls (default `false`). Use `tachyk image export` / `tachyk image import` to preload OCI Image Layout bundles.
+- `registry_mirror` — optional mirror URL (e.g. `http://10.0.0.10:5000`) passed as `--registry-mirror` to `tachyk agent` and, through `modules/cloud-init-worker-join`, to `tachyk join`.
+
+Each flag is only passed when the installed `tachyk` binary lists it in `--help`, so older releases still boot.
+
+```hcl
+module "tachyk" {
+  source = "github.com/tachyk/terraform-null-tachyk"
+
+  enable_registry_mirror    = true
+  registry_mirror_upstreams = ["docker.io=https://registry-1.docker.io"]
+  registry_mirror           = "http://10.0.0.10:5000"
+}
+```
