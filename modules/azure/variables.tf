@@ -283,6 +283,29 @@ variable "image_store" {
   }
 }
 
+variable "enable_wg_auto_mesh" {
+  description = "Enable optional node-to-node WireGuard auto-mesh key exchange and peer discovery (--wg-auto-mesh). Off by default."
+  type        = bool
+  default     = false
+}
+
+variable "enable_wg_relay" {
+  description = "Enable optional control-plane UDP relay fallback for NAT-traversed WireGuard mesh peers (--wg-relay). Off by default."
+  type        = bool
+  default     = false
+}
+
+variable "wg_relay_addr" {
+  description = "Optional UDP bind or endpoint address for the WireGuard mesh relay (--wg-relay-addr, e.g. 0.0.0.0:51821 or 203.0.113.10:51821). Leave empty to use the CLI default."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.wg_relay_addr == "" || can(regex("^[a-zA-Z0-9._:\\[\\]-]+$", var.wg_relay_addr))
+    error_message = "wg_relay_addr must be empty or a valid host:port address without whitespace or shell metacharacters."
+  }
+}
+
 variable "gateway_bind" {
   description = "Optional built-in Gateway API L7 HTTP reverse proxy listen address (host:port, e.g. 0.0.0.0:80) passed as tachyk serve --gateway-bind. Empty disables the HTTP gateway listener."
   type        = string
@@ -329,9 +352,6 @@ variable "acme_directory" {
 
 variable "acme_staging" {
   description = "Use Let's Encrypt staging ACME v2 directory for testing automatic TLS issuance (--acme-staging)."
-
-variable "enable_wg_auto_mesh" {
-  description = "Enable optional node-to-node WireGuard auto-mesh key exchange and peer discovery (--wg-auto-mesh). Off by default."
   type        = bool
   default     = false
 }
@@ -344,20 +364,5 @@ variable "acme_domains" {
   validation {
     condition     = alltrue([for d in var.acme_domains : can(regex("^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$", d))])
     error_message = "Every entry in acme_domains must be a valid DNS hostname such as app.example.com."
-
-variable "enable_wg_relay" {
-  description = "Enable optional control-plane UDP relay fallback for NAT-traversed WireGuard mesh peers (--wg-relay). Off by default."
-  type        = bool
-  default     = false
-}
-
-variable "wg_relay_addr" {
-  description = "Optional UDP bind or endpoint address for the WireGuard mesh relay (--wg-relay-addr, e.g. 0.0.0.0:51821 or 203.0.113.10:51821). Leave empty to use the CLI default."
-  type        = string
-  default     = ""
-
-  validation {
-    condition     = var.wg_relay_addr == "" || can(regex("^[a-zA-Z0-9._:\\[\\]-]+$", var.wg_relay_addr))
-    error_message = "wg_relay_addr must be empty or a valid host:port address without whitespace or shell metacharacters."
   }
 }
