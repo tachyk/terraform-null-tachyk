@@ -25,6 +25,8 @@ ENABLE_WORKLOAD_SECCOMP="${enable_workload_seccomp}"
 DISABLE_IO_URING="${disable_io_uring}"
 ENABLE_DURABLE_BINDINGS="${enable_durable_bindings}"
 ENABLE_SOCKMAP="${enable_sockmap}"
+PROXY_BIND="${proxy_bind}"
+PROXY_SERVICE="${proxy_service}"
 AGENT_RUNTIME="${agent_runtime}"
 OVERLAY_INTERFACE="${overlay_interface}"
 OVERLAY_WG_KEY_FILE="${overlay_wg_key_file}"
@@ -393,6 +395,12 @@ UNIT_EOF
 NET_CMD_FLAGS="--dns-bind 127.0.0.1:5353"
 if [ "$${ENABLE_SOCKMAP}" = "true" ] && has_flag "$${NET_HELP}" "--sockmap"; then
   NET_CMD_FLAGS="$${NET_CMD_FLAGS} --sockmap"
+fi
+if [ -n "$${PROXY_BIND}" ] && has_flag "$${NET_HELP}" "--proxy-bind"; then
+  NET_CMD_FLAGS="$${NET_CMD_FLAGS} --proxy-bind $${PROXY_BIND}"
+fi
+if [ -n "$${PROXY_SERVICE}" ] && has_flag "$${NET_HELP}" "--proxy-service"; then
+  NET_CMD_FLAGS="$${NET_CMD_FLAGS} --proxy-service $${PROXY_SERVICE}"
 fi
 
 cat >/etc/systemd/system/tachyk-net.service <<UNIT_EOF

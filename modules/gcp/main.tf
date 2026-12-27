@@ -94,6 +94,8 @@ module "bootstrap" {
   disable_io_uring          = var.disable_io_uring
   enable_durable_bindings   = var.enable_durable_bindings
   enable_sockmap            = var.enable_sockmap
+  proxy_bind                = var.proxy_bind
+  proxy_service             = var.proxy_service
   agent_runtime             = var.agent_runtime
   overlay_interface         = var.overlay_interface
   overlay_wg_key_file       = var.overlay_wg_key_file
