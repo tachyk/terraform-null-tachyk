@@ -87,6 +87,9 @@ module "bootstrap" {
   agent_runtime           = var.agent_runtime
   overlay_interface       = var.overlay_interface
   overlay_wg_key_file     = var.overlay_wg_key_file
+  enable_wg_auto_mesh     = var.enable_wg_auto_mesh
+  enable_wg_relay         = var.enable_wg_relay
+  wg_relay_addr           = var.wg_relay_addr
   extra_serve_args        = var.extra_serve_args
   extra_agent_args        = var.extra_agent_args
 }

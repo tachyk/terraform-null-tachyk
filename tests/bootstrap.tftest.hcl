@@ -393,3 +393,58 @@ run "ebpf_lb_and_policy_flags_render" {
     error_message = "Expected --ebpf-lb and --ebpf-policy wiring in worker bootstrap script."
   }
 }
+
+run "wg_auto_mesh_disabled_by_default" {
+  command = plan
+
+  variables {
+    cluster_name        = "wg-mesh-default"
+    api_endpoint_host   = "10.0.1.10"
+    control_plane_count = 1
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "ENABLE_WG_AUTO_MESH=\"false\"") && strcontains(output.control_plane_user_data[0], "ENABLE_WG_RELAY=\"false\"") && strcontains(output.control_plane_user_data[0], "WG_RELAY_ADDR=\"\"")
+    error_message = "WireGuard auto-mesh and relay must be disabled by default on control-plane bootstrap."
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "ENABLE_WG_AUTO_MESH=\"false\"") && strcontains(output.worker_user_data, "ENABLE_WG_RELAY=\"false\"") && strcontains(output.worker_user_data, "WG_RELAY_ADDR=\"\"")
+    error_message = "WireGuard auto-mesh and relay must be disabled by default on worker bootstrap."
+  }
+}
+
+run "wg_auto_mesh_and_relay_opt_in" {
+  command = plan
+
+  variables {
+    cluster_name        = "wg-mesh-opt-in"
+    api_endpoint_host   = "10.0.1.10"
+    control_plane_count = 1
+    enable_wg_auto_mesh = true
+    enable_wg_relay     = true
+    wg_relay_addr       = "0.0.0.0:51821"
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "ENABLE_WG_AUTO_MESH=\"true\"") && strcontains(output.control_plane_user_data[0], "ENABLE_WG_RELAY=\"true\"") && strcontains(output.control_plane_user_data[0], "WG_RELAY_ADDR=\"0.0.0.0:51821\"")
+    error_message = "Control-plane bootstrap must wire enable_wg_auto_mesh, enable_wg_relay, and wg_relay_addr."
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "ENABLE_WG_AUTO_MESH=\"true\"") && strcontains(output.worker_user_data, "ENABLE_WG_RELAY=\"true\"") && strcontains(output.worker_user_data, "WG_RELAY_ADDR=\"0.0.0.0:51821\"")
+    error_message = "Worker bootstrap must wire enable_wg_auto_mesh, enable_wg_relay, and wg_relay_addr."
+  }
+}
+
+run "wg_relay_addr_rejects_shell_metacharacters" {
+  command = plan
+
+  variables {
+    cluster_name      = "wg-mesh-invalid"
+    api_endpoint_host = "10.0.1.10"
+    wg_relay_addr     = "0.0.0.0:51821; id"
+  }
+
+  expect_failures = [var.wg_relay_addr]
+}

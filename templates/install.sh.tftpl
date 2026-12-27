@@ -41,6 +41,9 @@ AGENT_RUNTIME="${agent_runtime}"
 IMAGE_STORE="${image_store}"
 OVERLAY_INTERFACE="${overlay_interface}"
 OVERLAY_WG_KEY_FILE="${overlay_wg_key_file}"
+ENABLE_WG_AUTO_MESH="${enable_wg_auto_mesh}"
+ENABLE_WG_RELAY="${enable_wg_relay}"
+WG_RELAY_ADDR="${wg_relay_addr}"
 CNI_MODE="${cni_mode}"
 CNI_CONF_DIR="${cni_conf_dir}"
 CNI_BIN_DIR="${cni_bin_dir}"
@@ -261,6 +264,15 @@ SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --node-id ${node_id} --raft-addr ${raft_add
 SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --peers ${raft_peers}"
 %{ endif ~}
 %{ endif ~}
+if [ "$${ENABLE_WG_AUTO_MESH}" = "true" ] && has_flag "$${SERVE_HELP}" "--wg-auto-mesh"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --wg-auto-mesh"
+fi
+if [ "$${ENABLE_WG_RELAY}" = "true" ] && has_flag "$${SERVE_HELP}" "--wg-relay"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --wg-relay"
+fi
+if [ -n "$${WG_RELAY_ADDR}" ] && has_flag "$${SERVE_HELP}" "--wg-relay-addr"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --wg-relay-addr $${WG_RELAY_ADDR}"
+fi
 if [ -n "$${EXTRA_SERVE_ARGS}" ]; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} $${EXTRA_SERVE_ARGS}"
 fi
@@ -401,6 +413,15 @@ if [ -n "$${CNI_CONF_DIR}" ] && has_flag "$${AGENT_HELP}" "--cni-conf-dir"; then
 fi
 if [ -n "$${CNI_BIN_DIR}" ] && has_flag "$${AGENT_HELP}" "--cni-bin-dir"; then
   AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --cni-bin-dir $${CNI_BIN_DIR}"
+fi
+if [ "$${ENABLE_WG_AUTO_MESH}" = "true" ] && has_flag "$${AGENT_HELP}" "--wg-auto-mesh"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --wg-auto-mesh"
+fi
+if [ "$${ENABLE_WG_RELAY}" = "true" ] && has_flag "$${AGENT_HELP}" "--wg-relay"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --wg-relay"
+fi
+if [ -n "$${WG_RELAY_ADDR}" ] && has_flag "$${AGENT_HELP}" "--wg-relay-addr"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --wg-relay-addr $${WG_RELAY_ADDR}"
 fi
 if [ -n "$${EXTRA_AGENT_ARGS}" ]; then
   AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} $${EXTRA_AGENT_ARGS}"

@@ -22,3 +22,7 @@ module "worker_join" {
 ## In-Memory Cluster DNS
 
 `dns_upstreams` (`--dns-upstream <host:port>`, repeatable, default `[]`) and `dns_cache_size` (`--dns-cache-size <N>`, default `4096`) configure upstream forwarding and LRU+TTL caching for `tachyk-net.service`.
+
+## Optional WireGuard Auto-Mesh & NAT Relay
+
+`enable_wg_auto_mesh` (`--wg-auto-mesh`, default `false`), `enable_wg_relay` (`--wg-relay`, default `false`), and `wg_relay_addr` (`--wg-relay-addr`, default `""`) opt joining workers into automatic local X25519 key exchange, control-plane peer discovery, and optional UDP NAT relay fallback. Each flag is passed to `tachyk join` only when enabled and supported by the installed binary.
