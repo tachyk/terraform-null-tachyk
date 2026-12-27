@@ -59,17 +59,30 @@ resource "exoscale_nlb" "api" {
 module "bootstrap" {
   source = "../.."
 
-  cluster_name        = var.cluster_name
-  tachyk_version      = var.tachyk_version
-  control_plane_count = var.control_plane_count
-  api_endpoint_host   = exoscale_nlb.api.ip_address
-  cluster_cidr        = var.cluster_cidr
-  overlay_mode        = var.overlay_mode
-  tls_ca_pem          = var.tls_ca_pem
-  tls_server_cert_pem = var.tls_server_cert_pem
-  tls_server_key_pem  = var.tls_server_key_pem
-  tls_client_cert_pem = var.tls_client_cert_pem
-  tls_client_key_pem  = var.tls_client_key_pem
+  cluster_name            = var.cluster_name
+  tachyk_version          = var.tachyk_version
+  control_plane_count     = var.control_plane_count
+  api_endpoint_host       = exoscale_nlb.api.ip_address
+  cluster_cidr            = var.cluster_cidr
+  overlay_mode            = var.overlay_mode
+  tls_ca_pem              = var.tls_ca_pem
+  tls_server_cert_pem     = var.tls_server_cert_pem
+  tls_server_key_pem      = var.tls_server_key_pem
+  tls_client_cert_pem     = var.tls_client_cert_pem
+  tls_client_key_pem      = var.tls_client_key_pem
+  enable_pin_cores        = var.enable_pin_cores
+  enable_mlock            = var.enable_mlock
+  enable_landlock         = var.enable_landlock
+  enable_seccomp          = var.enable_seccomp
+  enable_workload_seccomp = var.enable_workload_seccomp
+  disable_io_uring        = var.disable_io_uring
+  enable_durable_bindings = var.enable_durable_bindings
+  enable_sockmap          = var.enable_sockmap
+  agent_runtime           = var.agent_runtime
+  overlay_interface       = var.overlay_interface
+  overlay_wg_key_file     = var.overlay_wg_key_file
+  extra_serve_args        = var.extra_serve_args
+  extra_agent_args        = var.extra_agent_args
 }
 
 resource "exoscale_compute_instance" "control_plane" {

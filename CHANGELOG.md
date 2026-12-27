@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- First-class Kernel Phase 1-4, workload isolation, and eBPF variables in the root module and all 18 cloud/infra provider modules: `enable_pin_cores`, `enable_mlock`, `enable_landlock`, `enable_seccomp`, `enable_workload_seccomp`, `disable_io_uring`, `enable_durable_bindings`, `enable_sockmap`, `agent_runtime`, `overlay_interface`, `overlay_wg_key_file`, plus `extra_serve_args` and `extra_agent_args`.
+- `modules/cloud-init-worker-join`: standalone cloud-init module to bootstrap blank Linux VMs and join them automatically via `tachyk join --url ... --token ...`.
+- `modules/kernel-hardening`: reusable module emitting Kernel Phase 1-4 CLI flag lists, `sysctl` tuning, and cgroup v2 systemd delegation drop-ins.
+- `feature-manifest.json` and `.github/workflows/feature-sync.yml`: automated CI drift detection and PR creation triggered by `tachyk/tachyk` via `repository_dispatch` (`tachyk-feature-sync`).
+
 All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).

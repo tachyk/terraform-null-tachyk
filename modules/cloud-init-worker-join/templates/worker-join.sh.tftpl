@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+VERSION="${tachyk_version}"
+ARCH="${arch}"
+TARBALL="tachyk-v$${VERSION}-linux-$${ARCH}.tar.gz"
+BASE_URL="https://github.com/tachyk/tachyk/releases/download/v$${VERSION}"
+
+CONTROL_PLANE_URL="${control_plane_url}"
+JOIN_TOKEN="${join_token}"
+NODE_NAME_OVERRIDE="${node_name}"
+RUNTIME="${runtime}"
+OVERLAY_MODE="${overlay_mode}"
+OVERLAY_INTERFACE="${overlay_interface}"
+OVERLAY_PORT="${overlay_port}"
+OVERLAY_WG_KEY_FILE="${overlay_wg_key_file}"
+ENABLE_SOCKMAP="${enable_sockmap}"
+EXTRA_JOIN_ARGS="${extra_join_args}"
+
+has_flag() {
+  printf '%s\n' "$1" | grep -Fq -- "$2"
+}
+
+# Install minimal container runtime and networking dependencies on a blank Linux VM.
+if command -v apt-get >/dev/null 2>&1; then
+  MISSING_PKGS=""
+  for pkg in curl tar ca-certificates crun iproute2 iptables conntrack socat jq; do
+    if ! dpkg -s "$${pkg}" >/dev/null 2>&1; then
+      MISSING_PKGS="$${MISSING_PKGS} $${pkg}"
+    fi
+  done
+  if [ -n "$${MISSING_PKGS}" ]; then
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update -qq
+    # shellcheck disable=SC2086
+    apt-get install -y -qq $${MISSING_PKGS}
+  fi
+fi
+
+mkdir -p /etc/tachyk/pki /var/lib/tachyk /tmp/tachyk-join/extracted
+chmod 0700 /etc/tachyk/pki /var/lib/tachyk
+
+cd /tmp/tachyk-join
+curl -fsSL "$${BASE_URL}/$${TARBALL}" -o "$${TARBALL}"
+curl -fsSL "$${BASE_URL}/SHA256SUMS" -o SHA256SUMS
+grep -Fq "$${TARBALL}" SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS
+
+tar -xzf "$${TARBALL}" -C /tmp/tachyk-join/extracted
+BIN_PATH="$(find /tmp/tachyk-join/extracted -maxdepth 2 -type f -name tachyk | head -n 1)"
+if [ -z "$${BIN_PATH}" ]; then
+  echo "ERROR: tachyk binary not found inside $${TARBALL}" >&2
+  exit 1
+fi
+install -m 0755 "$${BIN_PATH}" /usr/local/bin/tachyk
+rm -rf /tmp/tachyk-join
+
+JOIN_HELP="$(/usr/local/bin/tachyk join --help 2>&1 || true)"
+NET_HELP="$(/usr/local/bin/tachyk net --help 2>&1 || true)"
+
+CLIENT_TLS_FLAGS=""
+if [ -f /etc/tachyk/pki/ca.crt ] && [ -f /etc/tachyk/pki/client.crt ] && [ -f /etc/tachyk/pki/client.key ]; then
+  CLIENT_TLS_FLAGS="--tls-ca /etc/tachyk/pki/ca.crt --tls-cert /etc/tachyk/pki/client.crt --tls-key /etc/tachyk/pki/client.key"
+fi
+
+NODE_NAME="$${NODE_NAME_OVERRIDE}"
+if [ -z "$${NODE_NAME}" ]; then
+  NODE_NAME="$(hostname -f)"
+fi
+
+JOIN_FLAGS="--url $${CONTROL_PLANE_URL} --node-name $${NODE_NAME} --runtime $${RUNTIME}"
+if [ -n "$${JOIN_TOKEN}" ] && has_flag "$${JOIN_HELP}" "--token"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --token $${JOIN_TOKEN}"
+fi
+if has_flag "$${JOIN_HELP}" "--overlay-mode"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --overlay-mode $${OVERLAY_MODE}"
+fi
+if has_flag "$${JOIN_HELP}" "--overlay-port"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --overlay-port $${OVERLAY_PORT}"
+fi
+if [ -n "$${OVERLAY_INTERFACE}" ] && has_flag "$${JOIN_HELP}" "--overlay-interface"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --overlay-interface $${OVERLAY_INTERFACE}"
+fi
+if [ -n "$${OVERLAY_WG_KEY_FILE}" ] && has_flag "$${JOIN_HELP}" "--overlay-wg-key-file"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --overlay-wg-key-file $${OVERLAY_WG_KEY_FILE}"
+fi
+if [ -n "$${EXTRA_JOIN_ARGS}" ]; then
+  JOIN_FLAGS="$${JOIN_FLAGS} $${EXTRA_JOIN_ARGS}"
+fi
+
+cat >/etc/systemd/system/tachyk-join.service <<UNIT_EOF
+[Unit]
+Description=tachyk Worker Node Join & Agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+LimitNOFILE=1048576
+Restart=always
+RestartSec=2s
+ExecStart=/usr/local/bin/tachyk $${CLIENT_TLS_FLAGS} join $${JOIN_FLAGS}
+
+[Install]
+WantedBy=multi-user.target
+UNIT_EOF
+
+NET_FLAGS="--dns-bind 127.0.0.1:5353"
+if [ "$${ENABLE_SOCKMAP}" = "true" ] && has_flag "$${NET_HELP}" "--sockmap"; then
+  NET_FLAGS="$${NET_FLAGS} --sockmap"
+fi
+
+cat >/etc/systemd/system/tachyk-net.service <<UNIT_EOF
+[Unit]
+Description=tachyk Networking Daemon
+After=network-online.target tachyk-join.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+LimitNOFILE=1048576
+Restart=always
+RestartSec=2s
+ExecStart=/usr/local/bin/tachyk --addr $${CONTROL_PLANE_URL} $${CLIENT_TLS_FLAGS} net $${NET_FLAGS}
+
+[Install]
+WantedBy=multi-user.target
+UNIT_EOF
+
+systemctl daemon-reload
+systemctl enable --now tachyk-join.service
+systemctl enable --now tachyk-net.service

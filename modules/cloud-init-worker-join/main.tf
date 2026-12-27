@@ -1,0 +1,64 @@
+locals {
+  runtime_packages = [
+    "curl",
+    "tar",
+    "ca-certificates",
+    "crun",
+    "iproute2",
+    "iptables",
+    "conntrack",
+    "socat",
+    "jq",
+  ]
+
+  pki_files = concat(
+    var.tls_ca_pem != "" ? [{
+      path        = "/etc/tachyk/pki/ca.crt"
+      permissions = "0644"
+      content     = var.tls_ca_pem
+    }] : [],
+    var.tls_client_cert_pem != "" ? [{
+      path        = "/etc/tachyk/pki/client.crt"
+      permissions = "0644"
+      content     = var.tls_client_cert_pem
+    }] : [],
+    var.tls_client_key_pem != "" ? [{
+      path        = "/etc/tachyk/pki/client.key"
+      permissions = "0600"
+      content     = var.tls_client_key_pem
+    }] : [],
+  )
+
+  rendered_script = templatefile("${path.module}/templates/worker-join.sh.tftpl", {
+    tachyk_version      = var.tachyk_version
+    arch                = var.arch
+    control_plane_url   = var.control_plane_url
+    join_token          = var.join_token
+    node_name           = var.node_name
+    runtime             = var.runtime
+    overlay_mode        = var.overlay_mode
+    overlay_interface   = var.overlay_interface
+    overlay_port        = var.overlay_port
+    overlay_wg_key_file = var.overlay_wg_key_file
+    enable_sockmap      = var.enable_sockmap ? "true" : "false"
+    extra_join_args     = join(" ", var.extra_join_args)
+  })
+
+  user_data = "#cloud-config\n${yamlencode(merge(
+    {
+      package_update = true
+      packages       = local.runtime_packages
+      write_files = concat(local.pki_files, [
+        {
+          path        = "/usr/local/sbin/tachyk-worker-join.sh"
+          permissions = "0755"
+          content     = local.rendered_script
+        },
+      ])
+      runcmd = [
+        ["/usr/local/sbin/tachyk-worker-join.sh"]
+      ]
+    },
+    var.ssh_public_key != "" ? { ssh_authorized_keys = [var.ssh_public_key] } : {}
+  ))}"
+}
