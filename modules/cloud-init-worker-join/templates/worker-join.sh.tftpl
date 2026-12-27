@@ -18,6 +18,8 @@ CNI_MODE="${cni_mode}"
 CNI_CONF_DIR="${cni_conf_dir}"
 CNI_BIN_DIR="${cni_bin_dir}"
 ENABLE_SOCKMAP="${enable_sockmap}"
+PROXY_BIND="${proxy_bind}"
+PROXY_SERVICE="${proxy_service}"
 ENABLE_SECCOMP="${enable_seccomp}"
 ENABLE_LANDLOCK="${enable_landlock}"
 NODE_LABEL_ARGS="${node_label_args}"
@@ -132,6 +134,12 @@ UNIT_EOF
 NET_FLAGS="--dns-bind 127.0.0.1:5353"
 if [ "$${ENABLE_SOCKMAP}" = "true" ] && has_flag "$${NET_HELP}" "--sockmap"; then
   NET_FLAGS="$${NET_FLAGS} --sockmap"
+fi
+if [ -n "$${PROXY_BIND}" ] && has_flag "$${NET_HELP}" "--proxy-bind"; then
+  NET_FLAGS="$${NET_FLAGS} --proxy-bind $${PROXY_BIND}"
+fi
+if [ -n "$${PROXY_SERVICE}" ] && has_flag "$${NET_HELP}" "--proxy-service"; then
+  NET_FLAGS="$${NET_FLAGS} --proxy-service $${PROXY_SERVICE}"
 fi
 
 cat >/etc/systemd/system/tachyk-net.service <<UNIT_EOF

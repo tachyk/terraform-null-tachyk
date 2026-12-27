@@ -178,3 +178,85 @@ run "byo_cni_external_flags_render" {
     error_message = "Worker bootstrap must wire --cni, --cni-conf-dir, and --cni-bin-dir flags."
   }
 }
+
+run "net_proxy_disabled_by_default" {
+  command = plan
+
+  variables {
+    cluster_name        = "proxy-default"
+    api_endpoint_host   = "10.0.1.10"
+    control_plane_count = 1
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "PROXY_BIND=\"\"") && strcontains(output.control_plane_user_data[0], "PROXY_SERVICE=\"\"") && strcontains(output.worker_user_data, "PROXY_BIND=\"\"") && strcontains(output.worker_user_data, "PROXY_SERVICE=\"\"")
+    error_message = "Default bootstrap must leave the tachyk net L4 proxy disabled (empty proxy_bind and proxy_service)."
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "--proxy-bind $${PROXY_BIND}") && strcontains(output.worker_user_data, "--proxy-service $${PROXY_SERVICE}")
+    error_message = "Bootstrap must guard optional --proxy-bind and --proxy-service flags behind non-empty checks."
+  }
+}
+
+run "net_proxy_bind_and_service_render" {
+  command = plan
+
+  variables {
+    cluster_name        = "proxy-enabled"
+    api_endpoint_host   = "10.0.1.10"
+    control_plane_count = 1
+    proxy_bind          = "127.0.0.1:8080"
+    proxy_service       = "default/web"
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "PROXY_BIND=\"127.0.0.1:8080\"") && strcontains(output.control_plane_user_data[0], "PROXY_SERVICE=\"default/web\"")
+    error_message = "Control-plane bootstrap must wire proxy_bind and proxy_service into tachyk-net.service."
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "PROXY_BIND=\"127.0.0.1:8080\"") && strcontains(output.worker_user_data, "PROXY_SERVICE=\"default/web\"")
+    error_message = "Worker bootstrap must wire proxy_bind and proxy_service into tachyk-net.service."
+  }
+}
+
+run "net_proxy_service_only_render" {
+  command = plan
+
+  variables {
+    cluster_name        = "proxy-service-only"
+    api_endpoint_host   = "10.0.1.10"
+    control_plane_count = 1
+    proxy_service       = "kube-system/api"
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "PROXY_BIND=\"\"") && strcontains(output.worker_user_data, "PROXY_SERVICE=\"kube-system/api\"")
+    error_message = "Setting only proxy_service must not force a proxy_bind value; tachyk net defaults the bind to 127.0.0.1:8080."
+  }
+}
+
+run "net_proxy_bind_rejects_invalid_address" {
+  command = plan
+
+  variables {
+    cluster_name      = "proxy-invalid"
+    api_endpoint_host = "10.0.1.10"
+    proxy_bind        = "127.0.0.1; rm -rf /"
+  }
+
+  expect_failures = [var.proxy_bind]
+}
+
+run "net_proxy_service_rejects_invalid_target" {
+  command = plan
+
+  variables {
+    cluster_name      = "proxy-invalid"
+    api_endpoint_host = "10.0.1.10"
+    proxy_service     = "default web"
+  }
+
+  expect_failures = [var.proxy_service]
+}

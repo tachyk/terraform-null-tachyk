@@ -115,6 +115,26 @@ In addition to the 18 cloud and infrastructure provider modules, this repository
 
 Every provider module also exposes those flags directly as first-class variables alongside `extra_serve_args` and `extra_agent_args`.
 
+## Optional `tachyk net` L4 Proxy
+
+Since `tachyk/tachyk` commit `8787b79`, `tachyk net` no longer binds the L4 service proxy on port 8080 by default. The proxy stays disabled unless `--proxy-bind` is set or `--proxy-service` is provided; when only `--proxy-service` is set, `tachyk net` binds `127.0.0.1:8080`.
+
+The root module, all 18 provider modules, and `modules/cloud-init-worker-join` expose two optional string variables that default to `""`, which keeps the product default (proxy disabled):
+
+- `proxy_bind` — TCP bind address (`host:port`) passed as `tachyk net --proxy-bind <addr>`.
+- `proxy_service` — target service (`<namespace>/<name>`) passed as `tachyk net --proxy-service <ns>/<name>`.
+
+Each flag is appended to the generated `tachyk-net.service` `ExecStart` only when its variable is non-empty and `tachyk net --help` lists the flag, so older binaries that do not support these flags still boot.
+
+```hcl
+module "cluster" {
+  source = "github.com/tachyk/terraform-null-tachyk"
+
+  proxy_bind    = "127.0.0.1:8080"
+  proxy_service = "default/web"
+}
+```
+
 ### Automated Synchronization with `tachyk/tachyk`
 
 `feature-manifest.json` tracks coverage of `tachyk` CLI flags across modules. Whenever CLI or feature changes merge into `tachyk/tachyk` `main`, its `terraform-module-sync.yml` workflow runs `cargo xtask terraform-manifest` and dispatches a `tachyk-feature-sync` event to this repository, which automatically opens a pull request listing any newly introduced flags.
