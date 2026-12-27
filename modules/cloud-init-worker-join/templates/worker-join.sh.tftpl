@@ -15,6 +15,9 @@ OVERLAY_INTERFACE="${overlay_interface}"
 OVERLAY_PORT="${overlay_port}"
 OVERLAY_WG_KEY_FILE="${overlay_wg_key_file}"
 ENABLE_SOCKMAP="${enable_sockmap}"
+ENABLE_SECCOMP="${enable_seccomp}"
+ENABLE_LANDLOCK="${enable_landlock}"
+NODE_LABEL_ARGS="${node_label_args}"
 EXTRA_JOIN_ARGS="${extra_join_args}"
 
 has_flag() {
@@ -83,6 +86,15 @@ if [ -n "$${OVERLAY_INTERFACE}" ] && has_flag "$${JOIN_HELP}" "--overlay-interfa
 fi
 if [ -n "$${OVERLAY_WG_KEY_FILE}" ] && has_flag "$${JOIN_HELP}" "--overlay-wg-key-file"; then
   JOIN_FLAGS="$${JOIN_FLAGS} --overlay-wg-key-file $${OVERLAY_WG_KEY_FILE}"
+fi
+if [ "$${ENABLE_SECCOMP}" = "true" ] && has_flag "$${JOIN_HELP}" "--seccomp"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --seccomp"
+fi
+if [ "$${ENABLE_LANDLOCK}" = "true" ] && has_flag "$${JOIN_HELP}" "--landlock"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --landlock"
+fi
+if [ -n "$${NODE_LABEL_ARGS}" ] && has_flag "$${JOIN_HELP}" "--label"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} $${NODE_LABEL_ARGS}"
 fi
 if [ -n "$${EXTRA_JOIN_ARGS}" ]; then
   JOIN_FLAGS="$${JOIN_FLAGS} $${EXTRA_JOIN_ARGS}"
