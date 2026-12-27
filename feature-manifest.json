@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "tachyk_source_repo": "tachyk/tachyk",
-  "tachyk_synced_commit": "76ddabe",
+  "tachyk_synced_commit": "339d642",
   "features": [
     {
       "id": "kernel_pin_cores",
@@ -332,6 +332,42 @@
       ],
       "provider_modules_covered": true,
       "variable": "enable_ebpf_policy",
+      "status": "covered"
+    },
+    {
+      "id": "wg_auto_mesh",
+      "command": "serve",
+      "flag": "--wg-auto-mesh",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_wg_auto_mesh",
+      "status": "covered"
+    },
+    {
+      "id": "wg_relay",
+      "command": "serve",
+      "flag": "--wg-relay",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_wg_relay",
+      "status": "covered"
+    },
+    {
+      "id": "wg_relay_addr",
+      "command": "serve",
+      "flag": "--wg-relay-addr",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "wg_relay_addr",
       "status": "covered"
     }
   ]

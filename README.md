@@ -145,3 +145,21 @@ The root module, all 18 provider modules, and `modules/cloud-init-worker-join` e
 ### Automated Synchronization with `tachyk/tachyk`
 
 `feature-manifest.json` tracks coverage of `tachyk` CLI flags across modules. Whenever CLI or feature changes merge into `tachyk/tachyk` `main`, its `terraform-module-sync.yml` workflow runs `cargo xtask terraform-manifest` and dispatches a `tachyk-feature-sync` event to this repository, which automatically opens a pull request listing any newly introduced flags.
+
+### Optional Node-to-Node WireGuard Auto-Mesh & NAT Relay
+
+The root module, all 18 provider modules, and `modules/cloud-init-worker-join` expose three optional variables that default to disabled (`false` / `""`), matching `tachyk`'s defaults:
+
+- `enable_wg_auto_mesh` — enables automatic local X25519 key generation and control-plane peer discovery (`--wg-auto-mesh`).
+- `enable_wg_relay` — enables optional control-plane UDP NAT relay fallback (`--wg-relay`, requires `enable_wg_auto_mesh = true`).
+- `wg_relay_addr` — optional UDP bind or relay endpoint address (`--wg-relay-addr`, e.g. `0.0.0.0:51821` or `203.0.113.10:51821`).
+
+```hcl
+module "tachyk" {
+  source = "github.com/tachyk/terraform-null-tachyk"
+
+  enable_wg_auto_mesh = true
+  enable_wg_relay     = true
+  wg_relay_addr       = "0.0.0.0:51821"
+}
+```
