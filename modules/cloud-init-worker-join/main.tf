@@ -51,6 +51,8 @@ locals {
     enable_sockmap      = var.enable_sockmap ? "true" : "false"
     proxy_bind          = var.proxy_bind
     proxy_service       = var.proxy_service
+    dns_upstreams       = join(" ", var.dns_upstreams)
+    dns_cache_size      = tostring(var.dns_cache_size)
     enable_seccomp      = var.enable_seccomp ? "true" : "false"
     enable_landlock     = var.enable_landlock ? "true" : "false"
     node_label_args     = local.node_label_args

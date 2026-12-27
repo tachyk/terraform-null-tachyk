@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "tachyk_source_repo": "tachyk/tachyk",
-  "tachyk_synced_commit": "8787b79",
+  "tachyk_synced_commit": "0f118a3",
   "features": [
     {
       "id": "kernel_pin_cores",
@@ -284,6 +284,30 @@
       ],
       "provider_modules_covered": true,
       "variable": "image_store",
+      "status": "covered"
+    },
+    {
+      "id": "net_dns_upstream",
+      "command": "net",
+      "flag": "--dns-upstream",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "dns_upstreams",
+      "status": "covered"
+    },
+    {
+      "id": "net_dns_cache_size",
+      "command": "net",
+      "flag": "--dns-cache-size",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "dns_cache_size",
       "status": "covered"
     }
   ]

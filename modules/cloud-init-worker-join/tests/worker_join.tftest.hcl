@@ -85,3 +85,19 @@ run "image_store_composefs_sets_join_flag" {
     error_message = "Expected IMAGE_STORE=composefs and --image-store in rendered worker-join script."
   }
 }
+
+run "worker_join_net_dns_flags" {
+  command = plan
+
+  variables {
+    control_plane_url = "10.0.1.10:7443"
+    join_token        = "test-join-token"
+    dns_upstreams     = ["1.1.1.1:53", "[2606:4700:4700::1111]:53"]
+    dns_cache_size    = 2048
+  }
+
+  assert {
+    condition     = strcontains(output.bootstrap_script, "DNS_UPSTREAMS=\"1.1.1.1:53 [2606:4700:4700::1111]:53\"") && strcontains(output.bootstrap_script, "DNS_CACHE_SIZE=\"2048\"")
+    error_message = "Worker join script must wire dns_upstreams and dns_cache_size."
+  }
+}
