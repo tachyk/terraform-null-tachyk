@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Added
+- Added `modules/node-autoscaler` submodule rendering `node-pools.yaml`, `tachyk-autoscaler.service`, and `#cloud-config` user-data for the pure-Rust `tachyk autoscaler run` controller.
+- Exposed `enable_seccomp` (`--seccomp`), `enable_landlock` (`--landlock`), and `node_labels` (`--label KEY=VALUE`) in `modules/cloud-init-worker-join`.
+- Synced `feature-manifest.json` to `tachyk/tachyk` commit `1db42d6a8d55721d2c69f648367405f32528b014`.
+
+### Added
 - First-class Kernel Phase 1-4, workload isolation, and eBPF variables in the root module and all 18 cloud/infra provider modules: `enable_pin_cores`, `enable_mlock`, `enable_landlock`, `enable_seccomp`, `enable_workload_seccomp`, `disable_io_uring`, `enable_durable_bindings`, `enable_sockmap`, `agent_runtime`, `overlay_interface`, `overlay_wg_key_file`, plus `extra_serve_args` and `extra_agent_args`.
 - `modules/cloud-init-worker-join`: standalone cloud-init module to bootstrap blank Linux VMs and join them automatically via `tachyk join --url ... --token ...`.
 - `modules/kernel-hardening`: reusable module emitting Kernel Phase 1-4 CLI flag lists, `sysctl` tuning, and cgroup v2 systemd delegation drop-ins.
