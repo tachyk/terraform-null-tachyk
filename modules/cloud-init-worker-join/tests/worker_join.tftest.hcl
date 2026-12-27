@@ -121,3 +121,25 @@ run "ebpf_lb_and_policy_enabled" {
     error_message = "Expected --ebpf-lb and --ebpf-policy flag wiring in rendered worker-join script."
   }
 }
+
+run "worker_join_wg_auto_mesh_flags" {
+  command = plan
+
+  variables {
+    control_plane_url   = "10.0.1.10:7443"
+    join_token          = "test-join-token"
+    enable_wg_auto_mesh = true
+    enable_wg_relay     = true
+    wg_relay_addr       = "203.0.113.10:51821"
+  }
+
+  assert {
+    condition     = strcontains(output.bootstrap_script, "ENABLE_WG_AUTO_MESH=\"true\"") && strcontains(output.bootstrap_script, "ENABLE_WG_RELAY=\"true\"") && strcontains(output.bootstrap_script, "WG_RELAY_ADDR=\"203.0.113.10:51821\"")
+    error_message = "Worker join script must wire WireGuard auto-mesh and relay variables."
+  }
+
+  assert {
+    condition     = strcontains(output.bootstrap_script, "has_flag \"$${JOIN_HELP}\" \"--wg-auto-mesh\"") && strcontains(output.bootstrap_script, "has_flag \"$${JOIN_HELP}\" \"--wg-relay\"") && strcontains(output.bootstrap_script, "has_flag \"$${JOIN_HELP}\" \"--wg-relay-addr\"")
+    error_message = "Worker join script must guard WireGuard auto-mesh flags with has_flag."
+  }
+}
