@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Expose `dns_upstreams` (`--dns-upstream`) and `dns_cache_size` (`--dns-cache-size`) across the root module, all 18 provider modules, and `modules/cloud-init-worker-join`, and sync `feature-manifest.json` to `tachyk/tachyk` `0f118a3`.
+
 ### Added
 - Added `image_store` (`auto` | `composefs` | `overlayfs`, default `auto`) across the root module, all 18 provider modules, and `modules/cloud-init-worker-join` to configure `--image-store` for the `composefs`/`EROFS` content-addressed image store.
 - Added optional `proxy_bind` (`tachyk net --proxy-bind`) and `proxy_service` (`tachyk net --proxy-service`) variables, defaulting to `""` so the L4 proxy stays disabled unless requested, to the root module, all 18 provider modules, and `modules/cloud-init-worker-join`. The generated `tachyk-net.service` receives each flag only when the value is non-empty and the installed binary supports it. Synced `feature-manifest.json` to `tachyk/tachyk` commit `8787b79`.

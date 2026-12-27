@@ -293,3 +293,37 @@ run "image_store_rejects_invalid_driver" {
 
   expect_failures = [var.image_store]
 }
+
+run "net_dns_upstreams_and_cache_size_render" {
+  command = plan
+
+  variables {
+    cluster_name        = "dns-custom"
+    api_endpoint_host   = "10.0.1.10"
+    control_plane_count = 1
+    dns_upstreams       = ["1.1.1.1:53", "8.8.8.8:53"]
+    dns_cache_size      = 8192
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "DNS_UPSTREAMS=\"1.1.1.1:53 8.8.8.8:53\"") && strcontains(output.control_plane_user_data[0], "DNS_CACHE_SIZE=\"8192\"")
+    error_message = "Control-plane bootstrap must wire dns_upstreams and dns_cache_size into tachyk-net.service."
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "DNS_UPSTREAMS=\"1.1.1.1:53 8.8.8.8:53\"") && strcontains(output.worker_user_data, "--dns-upstream") && strcontains(output.worker_user_data, "--dns-cache-size")
+    error_message = "Worker bootstrap must wire --dns-upstream and --dns-cache-size flags."
+  }
+}
+
+run "net_dns_upstreams_rejects_invalid_address" {
+  command = plan
+
+  variables {
+    cluster_name      = "dns-invalid"
+    api_endpoint_host = "10.0.1.10"
+    dns_upstreams     = ["1.1.1.1; rm -rf /"]
+  }
+
+  expect_failures = [var.dns_upstreams]
+}

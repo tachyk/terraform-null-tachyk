@@ -135,6 +135,13 @@ module "cluster" {
 }
 ```
 
+## In-Memory Cluster DNS (`tachyk net`)
+
+The root module, all 18 provider modules, and `modules/cloud-init-worker-join` expose optional variables for the CoreDNS / Kubernetes DNS 1.1.0 compatible in-memory DNS server:
+
+- `dns_upstreams` — list of upstream DNS resolver socket addresses (`host:port`) passed as repeatable `tachyk net --dns-upstream` flags. Empty (`[]`) discovers all nameservers from host `/etc/resolv.conf`.
+- `dns_cache_size` — maximum entries in the bounded sharded LRU+TTL upstream cache passed as `tachyk net --dns-cache-size` (default `4096`; `0` disables caching).
+
 ### Automated Synchronization with `tachyk/tachyk`
 
 `feature-manifest.json` tracks coverage of `tachyk` CLI flags across modules. Whenever CLI or feature changes merge into `tachyk/tachyk` `main`, its `terraform-module-sync.yml` workflow runs `cargo xtask terraform-manifest` and dispatches a `tachyk-feature-sync` event to this repository, which automatically opens a pull request listing any newly introduced flags.

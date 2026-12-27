@@ -21,6 +21,8 @@ CNI_BIN_DIR="${cni_bin_dir}"
 ENABLE_SOCKMAP="${enable_sockmap}"
 PROXY_BIND="${proxy_bind}"
 PROXY_SERVICE="${proxy_service}"
+DNS_UPSTREAMS="${dns_upstreams}"
+DNS_CACHE_SIZE="${dns_cache_size}"
 ENABLE_SECCOMP="${enable_seccomp}"
 ENABLE_LANDLOCK="${enable_landlock}"
 NODE_LABEL_ARGS="${node_label_args}"
@@ -144,6 +146,14 @@ if [ -n "$${PROXY_BIND}" ] && has_flag "$${NET_HELP}" "--proxy-bind"; then
 fi
 if [ -n "$${PROXY_SERVICE}" ] && has_flag "$${NET_HELP}" "--proxy-service"; then
   NET_FLAGS="$${NET_FLAGS} --proxy-service $${PROXY_SERVICE}"
+fi
+if [ -n "$${DNS_UPSTREAMS}" ] && has_flag "$${NET_HELP}" "--dns-upstream"; then
+  for up in $${DNS_UPSTREAMS}; do
+    NET_FLAGS="$${NET_FLAGS} --dns-upstream $${up}"
+  done
+fi
+if [ -n "$${DNS_CACHE_SIZE}" ] && [ "$${DNS_CACHE_SIZE}" != "4096" ] && has_flag "$${NET_HELP}" "--dns-cache-size"; then
+  NET_FLAGS="$${NET_FLAGS} --dns-cache-size $${DNS_CACHE_SIZE}"
 fi
 
 cat >/etc/systemd/system/tachyk-net.service <<UNIT_EOF

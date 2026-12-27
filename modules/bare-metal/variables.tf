@@ -168,6 +168,28 @@ variable "proxy_service" {
   }
 }
 
+variable "dns_upstreams" {
+  description = "Optional list of upstream DNS resolver socket addresses (host:port) passed as repeatable tachyk net --dns-upstream flags. Empty defaults to all nameservers in host /etc/resolv.conf."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for u in var.dns_upstreams : can(regex("^\\[?[0-9A-Fa-f:.]+\\]?:[0-9]{1,5}$", u))])
+    error_message = "Every entry in dns_upstreams must be a host:port socket address such as 1.1.1.1:53 or [2606:4700:4700::1111]:53."
+  }
+}
+
+variable "dns_cache_size" {
+  description = "Maximum entries in the in-memory upstream DNS TTL cache passed as tachyk net --dns-cache-size (0 disables caching, default 4096)."
+  type        = number
+  default     = 4096
+
+  validation {
+    condition     = var.dns_cache_size >= 0 && floor(var.dns_cache_size) == var.dns_cache_size
+    error_message = "dns_cache_size must be a non-negative integer."
+  }
+}
+
 variable "agent_runtime" {
   description = "Container isolation backend passed to tachyk agent --runtime: auto, oci, linux-ns, or sandbox."
   type        = string
