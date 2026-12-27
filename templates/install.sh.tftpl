@@ -28,6 +28,7 @@ ENABLE_SOCKMAP="${enable_sockmap}"
 PROXY_BIND="${proxy_bind}"
 PROXY_SERVICE="${proxy_service}"
 AGENT_RUNTIME="${agent_runtime}"
+IMAGE_STORE="${image_store}"
 OVERLAY_INTERFACE="${overlay_interface}"
 OVERLAY_WG_KEY_FILE="${overlay_wg_key_file}"
 CNI_MODE="${cni_mode}"
@@ -346,6 +347,9 @@ if [ "$${MTLS_SUPPORTED}" = "true" ]; then
 fi
 
 AGENT_CMD_FLAGS="--runtime $${AGENT_RUNTIME}"
+if [ -n "$${IMAGE_STORE}" ] && has_flag "$${AGENT_HELP}" "--image-store"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --image-store $${IMAGE_STORE}"
+fi
 if [ "$${ENABLE_WORKLOAD_SECCOMP}" = "true" ] && has_flag "$${AGENT_HELP}" "--seccomp"; then
   AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --seccomp"
 fi

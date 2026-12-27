@@ -94,6 +94,7 @@ module "bootstrap_cp" {
   enable_sockmap          = var.enable_sockmap
   proxy_bind              = var.proxy_bind
   proxy_service           = var.proxy_service
+  image_store             = var.image_store
   agent_runtime           = var.agent_runtime
   overlay_interface       = var.overlay_interface
   overlay_wg_key_file     = var.overlay_wg_key_file
@@ -161,6 +162,7 @@ module "bootstrap_worker" {
   enable_sockmap          = var.enable_sockmap
   proxy_bind              = var.proxy_bind
   proxy_service           = var.proxy_service
+  image_store             = var.image_store
   agent_runtime           = var.agent_runtime
   overlay_interface       = var.overlay_interface
   overlay_wg_key_file     = var.overlay_wg_key_file

@@ -263,6 +263,28 @@
       "provider_modules_covered": false,
       "variable": "cni_mode",
       "status": "covered"
+    },
+    {
+      "id": "agent_image_store",
+      "command": "agent",
+      "flag": "--image-store",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "image_store",
+      "status": "covered"
+    },
+    {
+      "id": "join_image_store",
+      "command": "join",
+      "flag": "--image-store",
+      "modules": [
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "image_store",
+      "status": "covered"
     }
   ]
 }
