@@ -49,6 +49,13 @@ WG_RELAY_ADDR="${wg_relay_addr}"
 CNI_MODE="${cni_mode}"
 CNI_CONF_DIR="${cni_conf_dir}"
 CNI_BIN_DIR="${cni_bin_dir}"
+OIDC_ISSUER_URL="${oidc_issuer_url}"
+OIDC_CLIENT_ID="${oidc_client_id}"
+OIDC_USERNAME_CLAIM="${oidc_username_claim}"
+OIDC_USERNAME_PREFIX="${oidc_username_prefix}"
+OIDC_GROUPS_CLAIM="${oidc_groups_claim}"
+OIDC_GROUPS_PREFIX="${oidc_groups_prefix}"
+OIDC_CA_FILE="${oidc_ca_file}"
 EXTRA_SERVE_ARGS="${extra_serve_args}"
 EXTRA_AGENT_ARGS="${extra_agent_args}"
 
@@ -280,6 +287,32 @@ if [ "$${ENABLE_WG_RELAY}" = "true" ] && has_flag "$${SERVE_HELP}" "--wg-relay";
 fi
 if [ -n "$${WG_RELAY_ADDR}" ] && has_flag "$${SERVE_HELP}" "--wg-relay-addr"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --wg-relay-addr $${WG_RELAY_ADDR}"
+fi
+if [ -n "$${OIDC_ISSUER_URL}" ] && has_flag "$${SERVE_HELP}" "--oidc-issuer-url"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --oidc-issuer-url $${OIDC_ISSUER_URL}"
+  if [ -n "$${OIDC_CLIENT_ID}" ] && has_flag "$${SERVE_HELP}" "--oidc-client-id"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --oidc-client-id $${OIDC_CLIENT_ID}"
+  fi
+  if [ -n "$${OIDC_USERNAME_CLAIM}" ] && has_flag "$${SERVE_HELP}" "--oidc-username-claim"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --oidc-username-claim $${OIDC_USERNAME_CLAIM}"
+  fi
+  if [ -n "$${OIDC_USERNAME_PREFIX}" ] && has_flag "$${SERVE_HELP}" "--oidc-username-prefix"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --oidc-username-prefix $${OIDC_USERNAME_PREFIX}"
+  fi
+  if [ -n "$${OIDC_GROUPS_CLAIM}" ] && has_flag "$${SERVE_HELP}" "--oidc-groups-claim"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --oidc-groups-claim $${OIDC_GROUPS_CLAIM}"
+  fi
+  if [ -n "$${OIDC_GROUPS_PREFIX}" ] && has_flag "$${SERVE_HELP}" "--oidc-groups-prefix"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --oidc-groups-prefix $${OIDC_GROUPS_PREFIX}"
+  fi
+  if [ -n "$${OIDC_CA_FILE}" ] && has_flag "$${SERVE_HELP}" "--oidc-ca-file"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --oidc-ca-file $${OIDC_CA_FILE}"
+  fi
+%{ for claim in oidc_required_claims ~}
+  if has_flag "$${SERVE_HELP}" "--oidc-required-claim"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --oidc-required-claim ${claim}"
+  fi
+%{ endfor ~}
 fi
 if [ -n "$${EXTRA_SERVE_ARGS}" ]; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} $${EXTRA_SERVE_ARGS}"
