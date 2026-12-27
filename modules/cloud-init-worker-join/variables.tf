@@ -247,3 +247,14 @@ variable "wg_relay_addr" {
     error_message = "wg_relay_addr must be empty or a valid host:port address without whitespace or shell metacharacters."
   }
 }
+
+variable "registry_mirror" {
+  description = "Optional OCI image registry mirror URL (e.g. http://10.0.0.10:5000) passed to tachyk join via --registry-mirror."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.registry_mirror == "" || can(regex("^https?://[A-Za-z0-9._:\\[\\]-]+$", var.registry_mirror))
+    error_message = "registry_mirror must be empty or a valid http:// or https:// URL without spaces."
+  }
+}
