@@ -41,6 +41,13 @@ ENCRYPTION_PROVIDER_CONFIG="${encryption_provider_config}"
 SECRETS_ENCRYPTION_KEY_FILE="${secrets_encryption_key_file}"
 AGENT_RUNTIME="${agent_runtime}"
 IMAGE_STORE="${image_store}"
+REGISTRY_MIRROR="${registry_mirror}"
+ENABLE_REGISTRY_MIRROR="${enable_registry_mirror}"
+REGISTRY_MIRROR_BIND="${registry_mirror_bind}"
+REGISTRY_MIRROR_CACHE_DIR="${registry_mirror_cache_dir}"
+REGISTRY_MIRROR_MAX_CACHE_BYTES="${registry_mirror_max_cache_bytes}"
+REGISTRY_MIRROR_UPSTREAMS="${registry_mirror_upstreams}"
+REGISTRY_MIRROR_OFFLINE="${registry_mirror_offline}"
 OVERLAY_INTERFACE="${overlay_interface}"
 OVERLAY_WG_KEY_FILE="${overlay_wg_key_file}"
 ENABLE_WG_AUTO_MESH="${enable_wg_auto_mesh}"
@@ -431,6 +438,9 @@ AGENT_CMD_FLAGS="--runtime $${AGENT_RUNTIME}"
 if [ -n "$${IMAGE_STORE}" ] && has_flag "$${AGENT_HELP}" "--image-store"; then
   AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --image-store $${IMAGE_STORE}"
 fi
+if [ -n "$${REGISTRY_MIRROR}" ] && has_flag "$${AGENT_HELP}" "--registry-mirror"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --registry-mirror $${REGISTRY_MIRROR}"
+fi
 if [ "$${ENABLE_WORKLOAD_SECCOMP}" = "true" ] && has_flag "$${AGENT_HELP}" "--seccomp"; then
   AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --seccomp"
 fi
@@ -528,9 +538,46 @@ ExecStart=/usr/local/bin/tachyk --addr $${AGENT_ENDPOINT} $${CLIENT_TLS_FLAGS} n
 WantedBy=multi-user.target
 UNIT_EOF
 
+%{ if role == "control-plane" ~}
+if [ "$${ENABLE_REGISTRY_MIRROR}" = "true" ]; then
+  REGISTRY_HELP="$(/usr/local/bin/tachyk registry serve --help 2>&1 || true)"
+  if has_flag "$${REGISTRY_HELP}" "--bind"; then
+    REGISTRY_CMD_FLAGS="--bind $${REGISTRY_MIRROR_BIND} --cache-dir $${REGISTRY_MIRROR_CACHE_DIR} --max-cache-bytes $${REGISTRY_MIRROR_MAX_CACHE_BYTES}"
+    if [ -n "$${REGISTRY_MIRROR_UPSTREAMS}" ] && has_flag "$${REGISTRY_HELP}" "--mirror"; then
+      for m in $${REGISTRY_MIRROR_UPSTREAMS}; do
+        REGISTRY_CMD_FLAGS="$${REGISTRY_CMD_FLAGS} --mirror $${m}"
+      done
+    fi
+    if [ "$${REGISTRY_MIRROR_OFFLINE}" = "true" ] && has_flag "$${REGISTRY_HELP}" "--offline"; then
+      REGISTRY_CMD_FLAGS="$${REGISTRY_CMD_FLAGS} --offline"
+    fi
+    mkdir -p "$${REGISTRY_MIRROR_CACHE_DIR}"
+    cat >/etc/systemd/system/tachyk-registry.service <<UNIT_EOF
+[Unit]
+Description=tachyk Built-in OCI Registry Mirror
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+LimitNOFILE=1048576
+Restart=always
+RestartSec=2s
+ExecStart=/usr/local/bin/tachyk registry serve $${REGISTRY_CMD_FLAGS}
+
+[Install]
+WantedBy=multi-user.target
+UNIT_EOF
+  fi
+fi
+%{ endif ~}
+
 systemctl daemon-reload
 %{ if role == "control-plane" ~}
 systemctl enable --now tachyk-serve.service
+if [ "$${ENABLE_REGISTRY_MIRROR}" = "true" ] && [ -f /etc/systemd/system/tachyk-registry.service ]; then
+  systemctl enable --now tachyk-registry.service
+fi
 %{ if schedule_on_control_plane ~}
 systemctl enable --now tachyk-agent.service
 systemctl enable --now tachyk-net.service
