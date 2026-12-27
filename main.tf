@@ -98,6 +98,7 @@ locals {
               proxy_bind                = var.proxy_bind
               proxy_service             = var.proxy_service
               agent_runtime             = var.agent_runtime
+              image_store               = var.image_store
               overlay_interface         = var.overlay_interface
               overlay_wg_key_file       = var.overlay_wg_key_file
               cni_mode                  = var.cni_mode
@@ -158,6 +159,7 @@ locals {
             proxy_bind                = var.proxy_bind
             proxy_service             = var.proxy_service
             agent_runtime             = var.agent_runtime
+            image_store               = var.image_store
             overlay_interface         = var.overlay_interface
             overlay_wg_key_file       = var.overlay_wg_key_file
             cni_mode                  = var.cni_mode
