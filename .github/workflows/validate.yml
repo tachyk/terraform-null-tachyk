@@ -31,6 +31,16 @@ jobs:
       - name: Format Check
         run: tofu fmt -check -recursive
 
+      - name: Validate Feature Manifest
+        run: |
+          jq -e '.schema_version == 1 and (.features | length > 0)' feature-manifest.json >/dev/null
+          for mod in $(jq -r '.features[].modules[]' feature-manifest.json | sort -u); do
+            if [ ! -d "$mod" ]; then
+              echo "ERROR: module path $mod referenced in feature-manifest.json does not exist" >&2
+              exit 1
+            fi
+          done
+
       - name: Validate & Test Root Module
         run: |
           tofu init -backend=false
@@ -60,6 +70,17 @@ jobs:
             overlay_port              = 4789
             enable_rbac               = "true"
             enable_audit_log          = "true"
+            enable_pin_cores          = "true"
+            enable_mlock              = "true"
+            enable_landlock           = "true"
+            enable_seccomp            = "true"
+            enable_workload_seccomp   = "true"
+            disable_io_uring          = "false"
+            enable_durable_bindings   = "true"
+            enable_sockmap            = "true"
+            agent_runtime             = "auto"
+            overlay_interface         = ""
+            overlay_wg_key_file       = ""
             extra_serve_args          = ""
             extra_agent_args          = ""
           }))
@@ -85,6 +106,17 @@ jobs:
             overlay_port              = 4789
             enable_rbac               = "true"
             enable_audit_log          = "true"
+            enable_pin_cores          = "false"
+            enable_mlock              = "false"
+            enable_landlock           = "false"
+            enable_seccomp            = "false"
+            enable_workload_seccomp   = "true"
+            disable_io_uring          = "false"
+            enable_durable_bindings   = "false"
+            enable_sockmap            = "true"
+            agent_runtime             = "auto"
+            overlay_interface         = ""
+            overlay_wg_key_file       = ""
             extra_serve_args          = ""
             extra_agent_args          = ""
           }))
@@ -96,11 +128,15 @@ jobs:
           fi
           rm -f /tmp/ci-bootstrap-cp.sh /tmp/ci-bootstrap-worker.sh
 
-      - name: Validate All Cloud Submodules
+      - name: Validate All Submodules
         run: |
           for dir in modules/*; do
             echo "=== Validating $dir ==="
             (cd "$dir" && tofu init -backend=false && tofu validate && tflint)
+            if [ -d "$dir/tests" ]; then
+              echo "=== Testing $dir ==="
+              (cd "$dir" && tofu test)
+            fi
           done
 
       - name: Validate All Examples

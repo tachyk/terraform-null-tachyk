@@ -132,3 +132,86 @@ variable "image_id" {
   type        = string
   default     = "ubuntu_24_04_x64_20G_alibase_20240812.vhd"
 }
+
+variable "enable_pin_cores" {
+  description = "Enable best-effort CPU core pinning for the dedicated WAL writer thread (--pin-cores)."
+  type        = bool
+  default     = false
+}
+
+variable "enable_mlock" {
+  description = "Enable best-effort mlockall() to lock control-plane memory in RAM (--mlock)."
+  type        = bool
+  default     = false
+}
+
+variable "enable_landlock" {
+  description = "Enable Linux Landlock LSM self-sandboxing and PR_SET_NO_NEW_PRIVS on tachyk serve (--landlock)."
+  type        = bool
+  default     = false
+}
+
+variable "enable_seccomp" {
+  description = "Enable Linux Seccomp-BPF syscall filtering on tachyk serve (--seccomp)."
+  type        = bool
+  default     = false
+}
+
+variable "enable_workload_seccomp" {
+  description = "Enable Linux Seccomp-BPF syscall filtering for spawned pod workloads in tachyk agent (--seccomp)."
+  type        = bool
+  default     = false
+}
+
+variable "disable_io_uring" {
+  description = "Disable Linux io_uring WAL backend and force pwrite+fdatasync (--disable-io-uring)."
+  type        = bool
+  default     = false
+}
+
+variable "enable_durable_bindings" {
+  description = "Wait for fdatasync durability on every scheduler binding batch (--durable-bindings)."
+  type        = bool
+  default     = false
+}
+
+variable "enable_sockmap" {
+  description = "Enable opt-in eBPF SOCKMAP/SK_MSG socket redirection in tachyk net (--sockmap)."
+  type        = bool
+  default     = false
+}
+
+variable "agent_runtime" {
+  description = "Container isolation backend passed to tachyk agent --runtime: auto, oci, linux-ns, or sandbox."
+  type        = string
+  default     = "auto"
+
+  validation {
+    condition     = contains(["auto", "oci", "linux-ns", "sandbox"], var.agent_runtime)
+    error_message = "agent_runtime must be one of: auto, oci, linux-ns, sandbox."
+  }
+}
+
+variable "overlay_interface" {
+  description = "Optional underlay parent network interface for VXLAN overlay (--overlay-interface)."
+  type        = string
+  default     = ""
+}
+
+variable "overlay_wg_key_file" {
+  description = "Optional path to the local WireGuard private key file (--overlay-wg-key-file)."
+  type        = string
+  default     = ""
+}
+
+variable "extra_serve_args" {
+  description = "Additional CLI arguments appended to tachyk serve."
+  type        = list(string)
+  default     = []
+}
+
+variable "extra_agent_args" {
+  description = "Additional CLI arguments appended to tachyk agent."
+  type        = list(string)
+  default     = []
+}
