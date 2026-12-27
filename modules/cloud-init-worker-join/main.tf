@@ -29,6 +29,10 @@ locals {
     }] : [],
   )
 
+  node_label_args = join(" ", [
+    for k in sort(keys(var.node_labels)) : "--label ${k}=${var.node_labels[k]}"
+  ])
+
   rendered_script = templatefile("${path.module}/templates/worker-join.sh.tftpl", {
     tachyk_version      = var.tachyk_version
     arch                = var.arch
@@ -41,6 +45,9 @@ locals {
     overlay_port        = var.overlay_port
     overlay_wg_key_file = var.overlay_wg_key_file
     enable_sockmap      = var.enable_sockmap ? "true" : "false"
+    enable_seccomp      = var.enable_seccomp ? "true" : "false"
+    enable_landlock     = var.enable_landlock ? "true" : "false"
+    node_label_args     = local.node_label_args
     extra_join_args     = join(" ", var.extra_join_args)
   })
 

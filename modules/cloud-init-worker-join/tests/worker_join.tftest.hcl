@@ -8,6 +8,12 @@ run "blank_os_worker_join" {
     overlay_mode      = "wireguard"
     overlay_port      = 51820
     enable_sockmap    = true
+    enable_seccomp    = true
+    enable_landlock   = true
+    node_labels = {
+      "tachyk.dev/node-pool" = "workers-fsn1"
+      "tier"                 = "compute"
+    }
   }
 
   assert {
@@ -23,5 +29,10 @@ run "blank_os_worker_join" {
   assert {
     condition     = strcontains(output.bootstrap_script, "ENABLE_SOCKMAP=\"true\"") && strcontains(output.bootstrap_script, "RUNTIME=\"oci\"")
     error_message = "Worker join script must wire runtime and eBPF sockmap flags."
+  }
+
+  assert {
+    condition     = strcontains(output.bootstrap_script, "ENABLE_SECCOMP=\"true\"") && strcontains(output.bootstrap_script, "ENABLE_LANDLOCK=\"true\"") && strcontains(output.bootstrap_script, "--label tachyk.dev/node-pool=workers-fsn1 --label tier=compute")
+    error_message = "Worker join script must wire --seccomp, --landlock, and --label flags."
   }
 }

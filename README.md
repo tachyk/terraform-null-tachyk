@@ -7,6 +7,7 @@ Compatible with **Terraform >= 1.5** and **OpenTofu >= 1.6**.
 ## Architecture
 
 - **Root module (`tachyk/tachyk/null`)**: Provider-agnostic cloud-init generator for single-node and Raft HA (3/5-node) `tachyk` clusters. Installs the official release binary with `SHA256SUMS` verification, writes systemd units for `tachyk serve` (mTLS on `:6443` and `:7443`, RBAC, audit logging, Raft consensus on `:7501`), `tachyk agent` (VXLAN/WireGuard overlay), and `tachyk net`.
+- **Node Autoscaler submodule (`modules/node-autoscaler`)**: Renders `node-pools.yaml`, `tachyk-autoscaler.service`, and `#cloud-config` user-data for the pure-Rust `tachyk autoscaler` controller (with blank-OS Cloud-Init bootstrapping and Hetzner Cloud provisioning).
 - **Cloud submodules (`modules/<cloud>`)**: 18 ready-to-use cloud modules (12 public clouds + 6 private/on-premises environments) that provision networking, firewalls, load balancers, and compute nodes using the shared root bootstrap module.
 
 ## Supported Clouds
