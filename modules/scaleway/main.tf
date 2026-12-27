@@ -93,6 +93,19 @@ module "bootstrap" {
   tls_server_key_pem       = var.tls_server_key_pem
   tls_client_cert_pem      = var.tls_client_cert_pem
   tls_client_key_pem       = var.tls_client_key_pem
+  enable_pin_cores         = var.enable_pin_cores
+  enable_mlock             = var.enable_mlock
+  enable_landlock          = var.enable_landlock
+  enable_seccomp           = var.enable_seccomp
+  enable_workload_seccomp  = var.enable_workload_seccomp
+  disable_io_uring         = var.disable_io_uring
+  enable_durable_bindings  = var.enable_durable_bindings
+  enable_sockmap           = var.enable_sockmap
+  agent_runtime            = var.agent_runtime
+  overlay_interface        = var.overlay_interface
+  overlay_wg_key_file      = var.overlay_wg_key_file
+  extra_serve_args         = var.extra_serve_args
+  extra_agent_args         = var.extra_agent_args
 }
 
 resource "scaleway_instance_server" "control_plane" {

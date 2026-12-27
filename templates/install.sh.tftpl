@@ -17,6 +17,17 @@ OVERLAY_MODE="${overlay_mode}"
 OVERLAY_PORT="${overlay_port}"
 ENABLE_RBAC="${enable_rbac}"
 ENABLE_AUDIT_LOG="${enable_audit_log}"
+ENABLE_PIN_CORES="${enable_pin_cores}"
+ENABLE_MLOCK="${enable_mlock}"
+ENABLE_LANDLOCK="${enable_landlock}"
+ENABLE_SECCOMP="${enable_seccomp}"
+ENABLE_WORKLOAD_SECCOMP="${enable_workload_seccomp}"
+DISABLE_IO_URING="${disable_io_uring}"
+ENABLE_DURABLE_BINDINGS="${enable_durable_bindings}"
+ENABLE_SOCKMAP="${enable_sockmap}"
+AGENT_RUNTIME="${agent_runtime}"
+OVERLAY_INTERFACE="${overlay_interface}"
+OVERLAY_WG_KEY_FILE="${overlay_wg_key_file}"
 EXTRA_SERVE_ARGS="${extra_serve_args}"
 EXTRA_AGENT_ARGS="${extra_agent_args}"
 
@@ -142,6 +153,7 @@ fi
 # Probe CLI flags supported by the installed binary so v0.3.0 and v0.4.0+ both boot cleanly.
 SERVE_HELP="$(/usr/local/bin/tachyk serve --help 2>&1 || true)"
 AGENT_HELP="$(/usr/local/bin/tachyk agent --help 2>&1 || true)"
+NET_HELP="$(/usr/local/bin/tachyk net --help 2>&1 || true)"
 
 MTLS_SUPPORTED="false"
 if has_flag "$${SERVE_HELP}" "--k8s-tls-client-ca"; then
@@ -181,6 +193,24 @@ if has_flag "$${SERVE_HELP}" "--node-cidr-mask-size"; then
 fi
 if [ "$${ENABLE_AUDIT_LOG}" = "true" ] && has_flag "$${SERVE_HELP}" "--audit-log"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --audit-log /var/log/tachyk/audit.jsonl"
+fi
+if [ "$${ENABLE_PIN_CORES}" = "true" ] && has_flag "$${SERVE_HELP}" "--pin-cores"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --pin-cores"
+fi
+if [ "$${ENABLE_MLOCK}" = "true" ] && has_flag "$${SERVE_HELP}" "--mlock"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --mlock"
+fi
+if [ "$${ENABLE_LANDLOCK}" = "true" ] && has_flag "$${SERVE_HELP}" "--landlock"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --landlock"
+fi
+if [ "$${ENABLE_SECCOMP}" = "true" ] && has_flag "$${SERVE_HELP}" "--seccomp"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --seccomp"
+fi
+if [ "$${DISABLE_IO_URING}" = "true" ] && has_flag "$${SERVE_HELP}" "--disable-io-uring"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --disable-io-uring"
+fi
+if [ "$${ENABLE_DURABLE_BINDINGS}" = "true" ] && has_flag "$${SERVE_HELP}" "--durable-bindings"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --durable-bindings"
 fi
 %{ if control_plane_count > 1 ~}
 SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --node-id ${node_id} --raft-addr ${raft_addr}"
@@ -301,12 +331,21 @@ if [ "$${MTLS_SUPPORTED}" = "true" ]; then
   CLIENT_TLS_FLAGS="--tls-ca /etc/tachyk/pki/ca.crt --tls-cert /etc/tachyk/pki/client.crt --tls-key /etc/tachyk/pki/client.key"
 fi
 
-AGENT_CMD_FLAGS="--runtime auto"
+AGENT_CMD_FLAGS="--runtime $${AGENT_RUNTIME}"
+if [ "$${ENABLE_WORKLOAD_SECCOMP}" = "true" ] && has_flag "$${AGENT_HELP}" "--seccomp"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --seccomp"
+fi
 if has_flag "$${AGENT_HELP}" "--overlay-mode"; then
   AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --overlay-mode ${overlay_mode}"
 fi
 if has_flag "$${AGENT_HELP}" "--overlay-port"; then
   AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --overlay-port $${OVERLAY_PORT}"
+fi
+if [ -n "$${OVERLAY_INTERFACE}" ] && has_flag "$${AGENT_HELP}" "--overlay-interface"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --overlay-interface $${OVERLAY_INTERFACE}"
+fi
+if [ -n "$${OVERLAY_WG_KEY_FILE}" ] && has_flag "$${AGENT_HELP}" "--overlay-wg-key-file"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --overlay-wg-key-file $${OVERLAY_WG_KEY_FILE}"
 fi
 if [ -n "$${EXTRA_AGENT_ARGS}" ]; then
   AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} $${EXTRA_AGENT_ARGS}"
@@ -330,6 +369,11 @@ ExecStart=/usr/local/bin/tachyk --addr $${AGENT_ENDPOINT} $${CLIENT_TLS_FLAGS} a
 WantedBy=multi-user.target
 UNIT_EOF
 
+NET_CMD_FLAGS="--dns-bind 127.0.0.1:5353"
+if [ "$${ENABLE_SOCKMAP}" = "true" ] && has_flag "$${NET_HELP}" "--sockmap"; then
+  NET_CMD_FLAGS="$${NET_CMD_FLAGS} --sockmap"
+fi
+
 cat >/etc/systemd/system/tachyk-net.service <<UNIT_EOF
 [Unit]
 Description=tachyk Networking Daemon
@@ -341,7 +385,7 @@ Type=simple
 LimitNOFILE=1048576
 Restart=always
 RestartSec=2s
-ExecStart=/usr/local/bin/tachyk --addr $${AGENT_ENDPOINT} $${CLIENT_TLS_FLAGS} net --dns-bind 127.0.0.1:5353
+ExecStart=/usr/local/bin/tachyk --addr $${AGENT_ENDPOINT} $${CLIENT_TLS_FLAGS} net $${NET_CMD_FLAGS}
 
 [Install]
 WantedBy=multi-user.target

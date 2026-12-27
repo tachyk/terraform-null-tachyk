@@ -1,0 +1,118 @@
+variable "control_plane_url" {
+  description = "Control-plane native API endpoint for tachyk join --url (e.g. 10.0.1.10:7443)."
+  type        = string
+
+  validation {
+    condition     = length(trimspace(var.control_plane_url)) > 0
+    error_message = "control_plane_url must not be empty."
+  }
+}
+
+variable "join_token" {
+  description = "Optional cluster join token passed to tachyk join --token."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "tachyk_version" {
+  description = "Release version of tachyk to download and SHA256-verify (without leading v)."
+  type        = string
+  default     = "0.3.0"
+}
+
+variable "arch" {
+  description = "Target CPU architecture: x86_64 or aarch64."
+  type        = string
+  default     = "x86_64"
+
+  validation {
+    condition     = contains(["x86_64", "aarch64"], var.arch)
+    error_message = "arch must be x86_64 or aarch64."
+  }
+}
+
+variable "node_name" {
+  description = "Optional worker node name override (defaults to host FQDN at boot)."
+  type        = string
+  default     = ""
+}
+
+variable "runtime" {
+  description = "Container isolation backend: auto, oci, linux-ns, or sandbox."
+  type        = string
+  default     = "auto"
+
+  validation {
+    condition     = contains(["auto", "oci", "linux-ns", "sandbox"], var.runtime)
+    error_message = "runtime must be one of: auto, oci, linux-ns, sandbox."
+  }
+}
+
+variable "overlay_mode" {
+  description = "Pod network overlay mode: none, vxlan, or wireguard."
+  type        = string
+  default     = "vxlan"
+
+  validation {
+    condition     = contains(["none", "vxlan", "wireguard"], var.overlay_mode)
+    error_message = "overlay_mode must be none, vxlan, or wireguard."
+  }
+}
+
+variable "overlay_interface" {
+  description = "Optional underlay parent interface for VXLAN overlay (--overlay-interface)."
+  type        = string
+  default     = ""
+}
+
+variable "overlay_port" {
+  description = "Overlay UDP port (VXLAN: 4789/8472; WireGuard: 51820)."
+  type        = number
+  default     = 4789
+}
+
+variable "overlay_wg_key_file" {
+  description = "Path to the WireGuard private key file on the worker node."
+  type        = string
+  default     = ""
+}
+
+variable "enable_sockmap" {
+  description = "Enable opt-in eBPF SOCKMAP/SK_MSG socket redirection in tachyk net (--sockmap)."
+  type        = bool
+  default     = false
+}
+
+variable "tls_ca_pem" {
+  description = "Optional PEM-encoded cluster CA certificate for mTLS."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "tls_client_cert_pem" {
+  description = "Optional PEM-encoded client certificate for mTLS."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "tls_client_key_pem" {
+  description = "Optional PEM-encoded client private key for mTLS."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "ssh_public_key" {
+  description = "Optional SSH public key injected into cloud-init."
+  type        = string
+  default     = ""
+}
+
+variable "extra_join_args" {
+  description = "Additional CLI arguments appended to tachyk join."
+  type        = list(string)
+  default     = []
+}

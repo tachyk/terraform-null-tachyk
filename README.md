@@ -104,3 +104,16 @@ Apache-2.0. See [LICENSE](LICENSE).
 The root bootstrap module accepts an optional `addon_manifests` map (`map(string)`, default `{}`). Each entry is written to `/etc/tachyk/manifests/<name>` on the first control-plane node with mode `0600`. The bootstrap script checks `tachyk server --help` and `tachyk serve --help` for `--manifests-dir` and passes `--manifests-dir /etc/tachyk/manifests` when the installed release supports it. On releases without that flag, such as v0.3.0, it waits for the Kubernetes API to become ready and runs `kubectl apply -f /etc/tachyk/manifests/`, installing `kubectl` with checksum verification if it is missing.
 
 The Hetzner Cloud and Scaleway modules use this mechanism for their opt-in Cloud Controller Manager, CSI driver, and Cluster Autoscaler add-ons.
+
+## Feature Modules & Automated CI Sync
+
+In addition to the 18 cloud and infrastructure provider modules, this repository includes composable feature modules:
+
+- `modules/cloud-init-worker-join` — Bootstrap blank Linux VMs (Auto Scaling Groups, Hetzner/Scaleway Cloud-Init, bare metal) and automatically join them to a control plane via `tachyk join --url ... --token ...`.
+- `modules/kernel-hardening` — Reusable Kernel Phase 1-4 hardening profile (`--pin-cores`, `--mlock`, `--landlock`, `--seccomp`, workload `--seccomp`, `--disable-io-uring`, `--durable-bindings`, eBPF `--sockmap`, plus `sysctl` and cgroup v2 systemd delegation drop-ins).
+
+Every provider module also exposes those flags directly as first-class variables alongside `extra_serve_args` and `extra_agent_args`.
+
+### Automated Synchronization with `tachyk/tachyk`
+
+`feature-manifest.json` tracks coverage of `tachyk` CLI flags across modules. Whenever CLI or feature changes merge into `tachyk/tachyk` `main`, its `terraform-module-sync.yml` workflow runs `cargo xtask terraform-manifest` and dispatches a `tachyk-feature-sync` event to this repository, which automatically opens a pull request listing any newly introduced flags.

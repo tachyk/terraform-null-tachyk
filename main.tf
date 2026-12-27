@@ -87,6 +87,17 @@ locals {
               overlay_port              = var.overlay_port
               enable_rbac               = var.enable_rbac ? "true" : "false"
               enable_audit_log          = var.enable_audit_log ? "true" : "false"
+              enable_pin_cores          = var.enable_pin_cores ? "true" : "false"
+              enable_mlock              = var.enable_mlock ? "true" : "false"
+              enable_landlock           = var.enable_landlock ? "true" : "false"
+              enable_seccomp            = var.enable_seccomp ? "true" : "false"
+              enable_workload_seccomp   = var.enable_workload_seccomp ? "true" : "false"
+              disable_io_uring          = var.disable_io_uring ? "true" : "false"
+              enable_durable_bindings   = var.enable_durable_bindings ? "true" : "false"
+              enable_sockmap            = var.enable_sockmap ? "true" : "false"
+              agent_runtime             = var.agent_runtime
+              overlay_interface         = var.overlay_interface
+              overlay_wg_key_file       = var.overlay_wg_key_file
               extra_serve_args          = join(" ", var.extra_serve_args)
               extra_agent_args          = join(" ", var.extra_agent_args)
             })
@@ -128,6 +139,17 @@ locals {
             overlay_port              = var.overlay_port
             enable_rbac               = var.enable_rbac ? "true" : "false"
             enable_audit_log          = var.enable_audit_log ? "true" : "false"
+            enable_pin_cores          = var.enable_pin_cores ? "true" : "false"
+            enable_mlock              = var.enable_mlock ? "true" : "false"
+            enable_landlock           = var.enable_landlock ? "true" : "false"
+            enable_seccomp            = var.enable_seccomp ? "true" : "false"
+            enable_workload_seccomp   = var.enable_workload_seccomp ? "true" : "false"
+            disable_io_uring          = var.disable_io_uring ? "true" : "false"
+            enable_durable_bindings   = var.enable_durable_bindings ? "true" : "false"
+            enable_sockmap            = var.enable_sockmap ? "true" : "false"
+            agent_runtime             = var.agent_runtime
+            overlay_interface         = var.overlay_interface
+            overlay_wg_key_file       = var.overlay_wg_key_file
             extra_serve_args          = join(" ", var.extra_serve_args)
             extra_agent_args          = join(" ", var.extra_agent_args)
           })
