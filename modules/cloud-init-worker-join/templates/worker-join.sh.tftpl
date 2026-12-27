@@ -15,6 +15,9 @@ OVERLAY_MODE="${overlay_mode}"
 OVERLAY_INTERFACE="${overlay_interface}"
 OVERLAY_PORT="${overlay_port}"
 OVERLAY_WG_KEY_FILE="${overlay_wg_key_file}"
+ENABLE_WG_AUTO_MESH="${enable_wg_auto_mesh}"
+ENABLE_WG_RELAY="${enable_wg_relay}"
+WG_RELAY_ADDR="${wg_relay_addr}"
 CNI_MODE="${cni_mode}"
 CNI_CONF_DIR="${cni_conf_dir}"
 CNI_BIN_DIR="${cni_bin_dir}"
@@ -117,6 +120,15 @@ if [ "$${ENABLE_LANDLOCK}" = "true" ] && has_flag "$${JOIN_HELP}" "--landlock"; 
 fi
 if [ -n "$${NODE_LABEL_ARGS}" ] && has_flag "$${JOIN_HELP}" "--label"; then
   JOIN_FLAGS="$${JOIN_FLAGS} $${NODE_LABEL_ARGS}"
+fi
+if [ "$${ENABLE_WG_AUTO_MESH}" = "true" ] && has_flag "$${JOIN_HELP}" "--wg-auto-mesh"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --wg-auto-mesh"
+fi
+if [ "$${ENABLE_WG_RELAY}" = "true" ] && has_flag "$${JOIN_HELP}" "--wg-relay"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --wg-relay"
+fi
+if [ -n "$${WG_RELAY_ADDR}" ] && has_flag "$${JOIN_HELP}" "--wg-relay-addr"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --wg-relay-addr $${WG_RELAY_ADDR}"
 fi
 if [ -n "$${EXTRA_JOIN_ARGS}" ]; then
   JOIN_FLAGS="$${JOIN_FLAGS} $${EXTRA_JOIN_ARGS}"
