@@ -448,3 +448,32 @@ run "wg_relay_addr_rejects_shell_metacharacters" {
 
   expect_failures = [var.wg_relay_addr]
 }
+
+run "secrets_encryption_flags_render" {
+  command = plan
+
+  variables {
+    cluster_name                = "sec-enc"
+    api_endpoint_host           = "10.0.1.10"
+    control_plane_count         = 1
+    encryption_provider_config  = "/etc/tachyk/encryption-config.yaml"
+    secrets_encryption_key_file = "/etc/tachyk/secrets-kek-v1.key"
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "ENCRYPTION_PROVIDER_CONFIG=\"/etc/tachyk/encryption-config.yaml\"") && strcontains(output.control_plane_user_data[0], "SECRETS_ENCRYPTION_KEY_FILE=\"/etc/tachyk/secrets-kek-v1.key\"") && strcontains(output.control_plane_user_data[0], "--encryption-provider-config") && strcontains(output.control_plane_user_data[0], "--secrets-encryption-key-file")
+    error_message = "Control-plane bootstrap must wire Secrets encryption flags into tachyk serve."
+  }
+}
+
+run "secrets_encryption_config_rejects_shell_metacharacters" {
+  command = plan
+
+  variables {
+    cluster_name               = "sec-enc-invalid"
+    api_endpoint_host          = "10.0.1.10"
+    encryption_provider_config = "/etc/tachyk/enc.yaml; id"
+  }
+
+  expect_failures = [var.encryption_provider_config]
+}
