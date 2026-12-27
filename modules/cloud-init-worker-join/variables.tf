@@ -134,3 +134,26 @@ variable "extra_join_args" {
   type        = list(string)
   default     = []
 }
+
+variable "cni_mode" {
+  description = "Pod CNI provider mode: builtin (tachyk-net) or external (Bring-Your-Own-CNI for Cilium, Calico/BGP, Flannel, Multus)."
+  type        = string
+  default     = "builtin"
+
+  validation {
+    condition     = contains(["builtin", "external"], var.cni_mode)
+    error_message = "cni_mode must be builtin or external."
+  }
+}
+
+variable "cni_conf_dir" {
+  description = "Directory containing external CNI configuration files (.conflist/.conf/.json) passed to --cni-conf-dir."
+  type        = string
+  default     = "/etc/cni/net.d"
+}
+
+variable "cni_bin_dir" {
+  description = "Directory containing external CNI plugin binaries (CNI_PATH) passed to --cni-bin-dir."
+  type        = string
+  default     = "/opt/cni/bin"
+}

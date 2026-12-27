@@ -44,6 +44,9 @@ locals {
     overlay_interface   = var.overlay_interface
     overlay_port        = var.overlay_port
     overlay_wg_key_file = var.overlay_wg_key_file
+    cni_mode            = var.cni_mode
+    cni_conf_dir        = var.cni_conf_dir
+    cni_bin_dir         = var.cni_bin_dir
     enable_sockmap      = var.enable_sockmap ? "true" : "false"
     enable_seccomp      = var.enable_seccomp ? "true" : "false"
     enable_landlock     = var.enable_landlock ? "true" : "false"

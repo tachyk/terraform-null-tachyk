@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "tachyk_source_repo": "tachyk/tachyk",
-  "tachyk_synced_commit": "1db42d6a8d55721d2c69f648367405f32528b014",
+  "tachyk_synced_commit": "5d15355",
   "features": [
     {
       "id": "kernel_pin_cores",
@@ -226,6 +226,18 @@
       ],
       "provider_modules_covered": false,
       "variable": "pools",
+      "status": "covered"
+    },
+    {
+      "id": "byo_cni",
+      "command": "agent",
+      "flag": "--cni",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": false,
+      "variable": "cni_mode",
       "status": "covered"
     }
   ]
