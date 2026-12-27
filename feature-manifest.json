@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "tachyk_source_repo": "tachyk/tachyk",
-  "tachyk_synced_commit": "5d15355",
+  "tachyk_synced_commit": "8787b79",
   "features": [
     {
       "id": "kernel_pin_cores",
@@ -168,6 +168,30 @@
       ],
       "provider_modules_covered": true,
       "variable": "enable_sockmap",
+      "status": "covered"
+    },
+    {
+      "id": "net_proxy_bind",
+      "command": "net",
+      "flag": "--proxy-bind",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "proxy_bind",
+      "status": "covered"
+    },
+    {
+      "id": "net_proxy_service",
+      "command": "net",
+      "flag": "--proxy-service",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "proxy_service",
       "status": "covered"
     },
     {
