@@ -71,3 +71,17 @@ run "worker_join_net_proxy_flags" {
     error_message = "Worker join script must append --proxy-bind/--proxy-service only when set and supported by the binary."
   }
 }
+
+run "image_store_composefs_sets_join_flag" {
+  command = plan
+
+  variables {
+    control_plane_url = "10.0.1.10:7443"
+    image_store       = "composefs"
+  }
+
+  assert {
+    condition     = strcontains(output.bootstrap_script, "IMAGE_STORE=\"composefs\"") && strcontains(output.bootstrap_script, "--image-store")
+    error_message = "Expected IMAGE_STORE=composefs and --image-store in rendered worker-join script."
+  }
+}
