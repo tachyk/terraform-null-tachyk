@@ -49,6 +49,8 @@ locals {
     cni_conf_dir        = var.cni_conf_dir
     cni_bin_dir         = var.cni_bin_dir
     enable_sockmap      = var.enable_sockmap ? "true" : "false"
+    enable_ebpf_lb      = var.enable_ebpf_lb ? "true" : "false"
+    enable_ebpf_policy  = var.enable_ebpf_policy ? "true" : "false"
     proxy_bind          = var.proxy_bind
     proxy_service       = var.proxy_service
     dns_upstreams       = join(" ", var.dns_upstreams)
