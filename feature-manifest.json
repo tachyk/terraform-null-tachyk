@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "tachyk_source_repo": "tachyk/tachyk",
+  "tachyk_synced_commit": "4851c37e9e8a3c27a144f18fe850a0d80ec13839",
+  "features": [
+    {
+      "id": "kernel_pin_cores",
+      "command": "serve",
+      "flag": "--pin-cores",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_pin_cores",
+      "status": "covered"
+    },
+    {
+      "id": "kernel_mlock",
+      "command": "serve",
+      "flag": "--mlock",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_mlock",
+      "status": "covered"
+    },
+    {
+      "id": "kernel_landlock",
+      "command": "serve",
+      "flag": "--landlock",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_landlock",
+      "status": "covered"
+    },
+    {
+      "id": "kernel_seccomp_serve",
+      "command": "serve",
+      "flag": "--seccomp",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_seccomp",
+      "status": "covered"
+    },
+    {
+      "id": "kernel_disable_io_uring",
+      "command": "serve",
+      "flag": "--disable-io-uring",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "disable_io_uring",
+      "status": "covered"
+    },
+    {
+      "id": "scheduler_durable_bindings",
+      "command": "serve",
+      "flag": "--durable-bindings",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_durable_bindings",
+      "status": "covered"
+    },
+    {
+      "id": "raft_ha_cluster",
+      "command": "serve",
+      "flag": "--raft-addr",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "control_plane_count",
+      "status": "covered"
+    },
+    {
+      "id": "security_mtls_rbac_audit",
+      "command": "serve",
+      "flag": "--rbac",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_rbac",
+      "status": "covered"
+    },
+    {
+      "id": "workload_seccomp_agent",
+      "command": "agent",
+      "flag": "--seccomp",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_workload_seccomp",
+      "status": "covered"
+    },
+    {
+      "id": "agent_runtime_selection",
+      "command": "agent",
+      "flag": "--runtime",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "agent_runtime",
+      "status": "covered"
+    },
+    {
+      "id": "cni_overlay_vxlan_wireguard",
+      "command": "agent",
+      "flag": "--overlay-mode",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "overlay_mode",
+      "status": "covered"
+    },
+    {
+      "id": "cni_overlay_interface",
+      "command": "agent",
+      "flag": "--overlay-interface",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "overlay_interface",
+      "status": "covered"
+    },
+    {
+      "id": "cni_overlay_wg_key_file",
+      "command": "agent",
+      "flag": "--overlay-wg-key-file",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "overlay_wg_key_file",
+      "status": "covered"
+    },
+    {
+      "id": "ebpf_sockmap",
+      "command": "net",
+      "flag": "--sockmap",
+      "modules": [
+        ".",
+        "modules/kernel-hardening",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_sockmap",
+      "status": "covered"
+    },
+    {
+      "id": "blank_os_worker_join",
+      "command": "join",
+      "flag": "--url",
+      "modules": [
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": false,
+      "variable": "control_plane_url",
+      "status": "covered"
+    }
+  ]
+}

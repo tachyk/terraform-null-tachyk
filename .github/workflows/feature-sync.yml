@@ -1,0 +1,106 @@
+name: Sync Features from tachyk/tachyk
+
+on:
+  repository_dispatch:
+    types: [tachyk-feature-sync]
+  workflow_dispatch:
+    inputs:
+      tachyk_commit:
+        description: "Commit SHA in tachyk/tachyk"
+        required: false
+        default: "manual"
+      manifest_json:
+        description: "JSON payload from cargo xtask terraform-manifest"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: tachyk-feature-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: [self-hosted, linux, x64, hetzner]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup OpenTofu
+        uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_wrapper: false
+
+      - name: Compute Feature Drift and Update Manifest
+        id: drift
+        env:
+          DISPATCH_COMMIT: ${{ github.event.client_payload.commit || inputs.tachyk_commit || 'unknown' }}
+          DISPATCH_MANIFEST: ${{ toJSON(github.event.client_payload.manifest) }}
+          INPUT_MANIFEST: ${{ inputs.manifest_json }}
+        run: |
+          set -euo pipefail
+          if [ -n "$INPUT_MANIFEST" ]; then
+            printf '%s' "$INPUT_MANIFEST" >/tmp/incoming-manifest.json
+          elif [ "$DISPATCH_MANIFEST" != "null" ] && [ -n "$DISPATCH_MANIFEST" ]; then
+            printf '%s' "$DISPATCH_MANIFEST" >/tmp/incoming-manifest.json
+          else
+            echo "No incoming manifest payload; fetching docs/terraform-feature-manifest.json from tachyk/tachyk main."
+            curl -fsSL "https://raw.githubusercontent.com/tachyk/tachyk/main/docs/terraform-feature-manifest.json" -o /tmp/incoming-manifest.json
+          fi
+
+          # Compare incoming serve/agent/net/join flags against feature-manifest.json
+          jq --arg commit "$DISPATCH_COMMIT" --slurpfile incoming /tmp/incoming-manifest.json '
+            ($incoming[0].commands // []) as $cmds |
+            (.features | map("(.command):(.flag)")) as $known |
+            [
+              $cmds[]
+              | select(.name == "serve" or .name == "agent" or .name == "net" or .name == "join")
+              | .name as $cmd
+              | .flags[]
+              | select(("($cmd):(.flag)") as $k | ($known | index($k)) == null)
+              | {
+                  id: "($cmd)_(.flag | ltrimstr("--") | gsub("-"; "_"))",
+                  command: $cmd,
+                  flag: .flag,
+                  modules: ["."],
+                  provider_modules_covered: false,
+                  variable: ("enable_" + (.flag | ltrimstr("--") | gsub("-"; "_"))),
+                  status: "pending_module_wiring"
+                }
+            ] as $new_items |
+            .tachyk_synced_commit = $commit |
+            .features = (.features + $new_items)
+          ' feature-manifest.json >/tmp/updated-feature-manifest.json
+
+          NEW_COUNT="$(jq --slurpfile old feature-manifest.json '(.features | length) - ($old[0].features | length)' /tmp/updated-feature-manifest.json)"
+          echo "new_count=$NEW_COUNT" >> "$GITHUB_OUTPUT"
+          mv /tmp/updated-feature-manifest.json feature-manifest.json
+          tofu fmt -recursive
+
+      - name: Open Sync Pull Request
+        if: steps.drift.outputs.new_count != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ github.event.client_payload.commit || inputs.tachyk_commit || 'main' }}
+        run: |
+          set -euo pipefail
+          SHORT_SHA="${COMMIT_SHA:0:7}"
+          BRANCH="sync/tachyk-features-${SHORT_SHA}"
+          git config user.name "tachyk Contributors"
+          git config user.email "maintainers@tachyk.dev"
+          git checkout -B "$BRANCH"
+          git add feature-manifest.json
+          git commit -m "chore(sync): track ${{ steps.drift.outputs.new_count }} new tachyk CLI feature(s) from ${SHORT_SHA}"
+          git push -u origin "$BRANCH" --force-with-lease
+
+          EXISTING_PR="$(gh pr list --head "$BRANCH" --json number --jq '.[0].number // empty')"
+          if [ -z "$EXISTING_PR" ]; then
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore(sync): add ${{ steps.drift.outputs.new_count }} new tachyk feature(s) (${SHORT_SHA})" \
+              --body "Automated feature sync triggered by `tachyk/tachyk` commit `${COMMIT_SHA}`.\n\nNew CLI flags were recorded in `feature-manifest.json` with status `pending_module_wiring`. Wire the corresponding variables/modules and update their status to `covered` before merging."
+          fi

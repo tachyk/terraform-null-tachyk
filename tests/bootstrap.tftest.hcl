@@ -118,3 +118,40 @@ run "agent_unit_directives_on_separate_lines" {
     error_message = "Rendered systemd units must not concatenate directives."
   }
 }
+
+run "kernel_hardening_and_ebpf_flags" {
+  command = plan
+
+  variables {
+    cluster_name            = "hardened-ha"
+    control_plane_count     = 1
+    enable_pin_cores        = true
+    enable_mlock            = true
+    enable_landlock         = true
+    enable_seccomp          = true
+    enable_workload_seccomp = true
+    disable_io_uring        = true
+    enable_durable_bindings = true
+    enable_sockmap          = true
+    agent_runtime           = "linux-ns"
+    overlay_mode            = "wireguard"
+    overlay_port            = 51820
+    overlay_interface       = "eth0"
+    overlay_wg_key_file     = "/etc/tachyk/wg.key"
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "ENABLE_PIN_CORES=\"true\"") && strcontains(output.control_plane_user_data[0], "ENABLE_LANDLOCK=\"true\"") && strcontains(output.control_plane_user_data[0], "ENABLE_SECCOMP=\"true\"")
+    error_message = "Control-plane bootstrap must wire Kernel Phase 1-4 hardening flags."
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "ENABLE_WORKLOAD_SECCOMP=\"true\"") && strcontains(output.worker_user_data, "ENABLE_SOCKMAP=\"true\"") && strcontains(output.worker_user_data, "AGENT_RUNTIME=\"linux-ns\"")
+    error_message = "Worker bootstrap must wire workload seccomp, eBPF sockmap, and agent runtime flags."
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "OVERLAY_WG_KEY_FILE=\"/etc/tachyk/wg.key\"") && strcontains(output.worker_user_data, "OVERLAY_INTERFACE=\"eth0\"")
+    error_message = "Worker bootstrap must wire overlay interface and WireGuard key file flags."
+  }
+}
