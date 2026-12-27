@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "tachyk_source_repo": "tachyk/tachyk",
-  "tachyk_synced_commit": "8c46dff",
+  "tachyk_synced_commit": "b5a3c77",
   "features": [
     {
       "id": "kernel_pin_cores",
@@ -522,6 +522,28 @@
       ],
       "provider_modules_covered": true,
       "variable": "oidc_ca_file",
+      "status": "covered"
+    },
+    {
+      "id": "serve_encryption_provider_config",
+      "command": "serve",
+      "flag": "--encryption-provider-config",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "encryption_provider_config",
+      "status": "covered"
+    },
+    {
+      "id": "serve_secrets_encryption_key_file",
+      "command": "serve",
+      "flag": "--secrets-encryption-key-file",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "secrets_encryption_key_file",
       "status": "covered"
     }
   ]
