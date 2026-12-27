@@ -509,3 +509,42 @@ run "oidc_sso_rbac_flags_render" {
     error_message = "Control-plane bootstrap must wire all OIDC / SSO CLI flags."
   }
 }
+
+run "registry_mirror_flags_render" {
+  command = plan
+
+  variables {
+    cluster_name                    = "registry-mirror-test"
+    api_endpoint_host               = "10.0.1.10"
+    control_plane_count             = 1
+    registry_mirror                 = "http://10.0.1.10:5000"
+    enable_registry_mirror          = true
+    registry_mirror_bind            = "0.0.0.0:5000"
+    registry_mirror_cache_dir       = "/var/lib/tachyk/registry-cache"
+    registry_mirror_max_cache_bytes = 21474836480
+    registry_mirror_upstreams       = ["docker.io=https://registry-1.docker.io", "ghcr.io=https://ghcr.io"]
+    registry_mirror_offline         = true
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "ENABLE_REGISTRY_MIRROR=\"true\"") && strcontains(output.control_plane_user_data[0], "tachyk-registry.service") && strcontains(output.control_plane_user_data[0], "REGISTRY_MIRROR_OFFLINE=\"true\"")
+    error_message = "Control-plane bootstrap must wire tachyk-registry.service and registry mirror flags."
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "REGISTRY_MIRROR=\"http://10.0.1.10:5000\"") && strcontains(output.worker_user_data, "--registry-mirror")
+    error_message = "Worker bootstrap must wire --registry-mirror into tachyk-agent.service."
+  }
+}
+
+run "registry_mirror_rejects_invalid_url" {
+  command = plan
+
+  variables {
+    cluster_name      = "registry-mirror-invalid"
+    api_endpoint_host = "10.0.1.10"
+    registry_mirror   = "ftp://bad-scheme:5000"
+  }
+
+  expect_failures = [var.registry_mirror]
+}

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "tachyk_source_repo": "tachyk/tachyk",
-  "tachyk_synced_commit": "b5a3c77",
+  "tachyk_synced_commit": "e13d074",
   "features": [
     {
       "id": "kernel_pin_cores",
@@ -544,6 +544,84 @@
       ],
       "provider_modules_covered": true,
       "variable": "secrets_encryption_key_file",
+      "status": "covered"
+    },
+    {
+      "id": "registry_mirror",
+      "command": "agent",
+      "flag": "--registry-mirror",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "registry_mirror",
+      "status": "covered"
+    },
+    {
+      "id": "enable_registry_mirror",
+      "command": "registry serve",
+      "flag": "--bind",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_registry_mirror",
+      "status": "covered"
+    },
+    {
+      "id": "registry_mirror_bind",
+      "command": "registry serve",
+      "flag": "--bind",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "registry_mirror_bind",
+      "status": "covered"
+    },
+    {
+      "id": "registry_mirror_cache_dir",
+      "command": "registry serve",
+      "flag": "--cache-dir",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "registry_mirror_cache_dir",
+      "status": "covered"
+    },
+    {
+      "id": "registry_mirror_max_cache_bytes",
+      "command": "registry serve",
+      "flag": "--max-cache-bytes",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "registry_mirror_max_cache_bytes",
+      "status": "covered"
+    },
+    {
+      "id": "registry_mirror_upstreams",
+      "command": "registry serve",
+      "flag": "--mirror",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "registry_mirror_upstreams",
+      "status": "covered"
+    },
+    {
+      "id": "registry_mirror_offline",
+      "command": "registry serve",
+      "flag": "--offline",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "registry_mirror_offline",
       "status": "covered"
     }
   ]
