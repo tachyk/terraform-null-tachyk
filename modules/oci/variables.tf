@@ -291,3 +291,64 @@ variable "image_store" {
     error_message = "image_store must be one of: auto, composefs, overlayfs."
   }
 }
+
+variable "gateway_bind" {
+  description = "Optional built-in Gateway API L7 HTTP reverse proxy listen address (host:port, e.g. 0.0.0.0:80) passed as tachyk serve --gateway-bind. Empty disables the HTTP gateway listener."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.gateway_bind == "" || can(regex("^\[?[0-9A-Fa-f:.]+\]?:[0-9]{1,5}$", var.gateway_bind))
+    error_message = "gateway_bind must be empty or a host:port socket address such as 0.0.0.0:80."
+  }
+}
+
+variable "gateway_https_bind" {
+  description = "Optional built-in Gateway API L7 HTTPS (TLS SNI) reverse proxy listen address (host:port, e.g. 0.0.0.0:443) passed as tachyk serve --gateway-https-bind. Empty disables the HTTPS gateway listener."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.gateway_https_bind == "" || can(regex("^\[?[0-9A-Fa-f:.]+\]?:[0-9]{1,5}$", var.gateway_https_bind))
+    error_message = "gateway_https_bind must be empty or a host:port socket address such as 0.0.0.0:443."
+  }
+}
+
+variable "acme_email" {
+  description = "Optional contact email for automatic ACME / Let's Encrypt TLS certificate registration passed as tachyk serve --acme-email."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.acme_email == "" || can(regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$", var.acme_email))
+    error_message = "acme_email must be empty or a valid email address."
+  }
+}
+
+variable "acme_directory" {
+  description = "Optional custom ACME v2 directory URL passed as tachyk serve --acme-directory (defaults to Let's Encrypt production, or staging when acme_staging is true)."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.acme_directory == "" || can(regex("^https?://[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=-]+$", var.acme_directory))
+    error_message = "acme_directory must be empty or a valid http(s):// URL without whitespace."
+  }
+}
+
+variable "acme_staging" {
+  description = "Use Let's Encrypt staging ACME v2 directory for testing automatic TLS issuance (--acme-staging)."
+  type        = bool
+  default     = false
+}
+
+variable "acme_domains" {
+  description = "Optional list of domain names for automatic ACME TLS provisioning passed as tachyk serve --acme-domains (in addition to Gateway HTTPS listener hostnames)."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for d in var.acme_domains : can(regex("^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$", d))])
+    error_message = "Every entry in acme_domains must be a valid DNS hostname such as app.example.com."
+  }
+}

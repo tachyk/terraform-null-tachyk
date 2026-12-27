@@ -29,6 +29,12 @@ PROXY_BIND="${proxy_bind}"
 PROXY_SERVICE="${proxy_service}"
 DNS_UPSTREAMS="${dns_upstreams}"
 DNS_CACHE_SIZE="${dns_cache_size}"
+GATEWAY_BIND="${gateway_bind}"
+GATEWAY_HTTPS_BIND="${gateway_https_bind}"
+ACME_EMAIL="${acme_email}"
+ACME_DIRECTORY="${acme_directory}"
+ACME_STAGING="${acme_staging}"
+ACME_DOMAINS="${acme_domains}"
 AGENT_RUNTIME="${agent_runtime}"
 IMAGE_STORE="${image_store}"
 OVERLAY_INTERFACE="${overlay_interface}"
@@ -179,7 +185,25 @@ if [ "$${MTLS_SUPPORTED}" != "true" ]; then
 fi
 
 SERVE_GLOBAL_FLAGS="--data-dir /var/lib/tachyk"
-SERVE_CMD_FLAGS="--listen 0.0.0.0:$${NATIVE_API_PORT} --k8s-http 0.0.0.0:$${K8S_API_PORT} --scheduler"
+SERVE_CMD_FLAGS="--listen 0.0.0.0:${NATIVE_API_PORT} --k8s-http 0.0.0.0:${K8S_API_PORT} --scheduler"
+if [ -n "${GATEWAY_BIND}" ] && has_flag "${SERVE_HELP}" "--gateway-bind"; then
+  SERVE_CMD_FLAGS="${SERVE_CMD_FLAGS} --gateway-bind ${GATEWAY_BIND}"
+fi
+if [ -n "${GATEWAY_HTTPS_BIND}" ] && has_flag "${SERVE_HELP}" "--gateway-https-bind"; then
+  SERVE_CMD_FLAGS="${SERVE_CMD_FLAGS} --gateway-https-bind ${GATEWAY_HTTPS_BIND}"
+fi
+if [ -n "${ACME_EMAIL}" ] && has_flag "${SERVE_HELP}" "--acme-email"; then
+  SERVE_CMD_FLAGS="${SERVE_CMD_FLAGS} --acme-email ${ACME_EMAIL}"
+fi
+if [ -n "${ACME_DIRECTORY}" ] && has_flag "${SERVE_HELP}" "--acme-directory"; then
+  SERVE_CMD_FLAGS="${SERVE_CMD_FLAGS} --acme-directory ${ACME_DIRECTORY}"
+fi
+if [ "${ACME_STAGING}" = "true" ] && has_flag "${SERVE_HELP}" "--acme-staging"; then
+  SERVE_CMD_FLAGS="${SERVE_CMD_FLAGS} --acme-staging"
+fi
+if [ -n "${ACME_DOMAINS}" ] && has_flag "${SERVE_HELP}" "--acme-domains"; then
+  SERVE_CMD_FLAGS="${SERVE_CMD_FLAGS} --acme-domains ${ACME_DOMAINS}"
+fi
 
 if [ "$${MTLS_SUPPORTED}" = "true" ]; then
   SERVE_GLOBAL_FLAGS="$${SERVE_GLOBAL_FLAGS} --tls-cert /etc/tachyk/pki/server.crt --tls-key /etc/tachyk/pki/server.key"

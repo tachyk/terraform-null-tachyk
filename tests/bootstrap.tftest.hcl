@@ -327,3 +327,47 @@ run "net_dns_upstreams_rejects_invalid_address" {
 
   expect_failures = [var.dns_upstreams]
 }
+
+run "gateway_api_and_acme_tls_flags_render" {
+  command = plan
+
+  variables {
+    cluster_name        = "gw-acme"
+    api_endpoint_host   = "10.0.1.10"
+    control_plane_count = 1
+    gateway_bind        = "0.0.0.0:80"
+    gateway_https_bind  = "0.0.0.0:443"
+    acme_email          = "ops@example.com"
+    acme_staging        = true
+    acme_domains        = ["app.example.com", "api.example.com"]
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "GATEWAY_BIND=\"0.0.0.0:80\"") && strcontains(output.control_plane_user_data[0], "GATEWAY_HTTPS_BIND=\"0.0.0.0:443\"") && strcontains(output.control_plane_user_data[0], "ACME_EMAIL=\"ops@example.com\"") && strcontains(output.control_plane_user_data[0], "ACME_STAGING=\"true\"") && strcontains(output.control_plane_user_data[0], "ACME_DOMAINS=\"app.example.com,api.example.com\"") && strcontains(output.control_plane_user_data[0], "--gateway-bind") && strcontains(output.control_plane_user_data[0], "--gateway-https-bind") && strcontains(output.control_plane_user_data[0], "--acme-staging")
+    error_message = "Control-plane bootstrap must wire Gateway API and ACME TLS flags into tachyk serve."
+  }
+}
+
+run "gateway_bind_rejects_invalid_address" {
+  command = plan
+
+  variables {
+    cluster_name      = "gw-invalid"
+    api_endpoint_host = "10.0.1.10"
+    gateway_bind      = "0.0.0.0:80; id"
+  }
+
+  expect_failures = [var.gateway_bind]
+}
+
+run "acme_domains_rejects_invalid_hostname" {
+  command = plan
+
+  variables {
+    cluster_name      = "acme-invalid"
+    api_endpoint_host = "10.0.1.10"
+    acme_domains      = ["not a valid domain"]
+  }
+
+  expect_failures = [var.acme_domains]
+}
