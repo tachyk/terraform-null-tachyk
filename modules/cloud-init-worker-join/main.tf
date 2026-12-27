@@ -48,6 +48,8 @@ locals {
     cni_conf_dir        = var.cni_conf_dir
     cni_bin_dir         = var.cni_bin_dir
     enable_sockmap      = var.enable_sockmap ? "true" : "false"
+    proxy_bind          = var.proxy_bind
+    proxy_service       = var.proxy_service
     enable_seccomp      = var.enable_seccomp ? "true" : "false"
     enable_landlock     = var.enable_landlock ? "true" : "false"
     node_label_args     = local.node_label_args

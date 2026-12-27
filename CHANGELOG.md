@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Added
+- Added optional `proxy_bind` (`tachyk net --proxy-bind`) and `proxy_service` (`tachyk net --proxy-service`) variables, defaulting to `""` so the L4 proxy stays disabled unless requested, to the root module, all 18 provider modules, and `modules/cloud-init-worker-join`. The generated `tachyk-net.service` receives each flag only when the value is non-empty and the installed binary supports it. Synced `feature-manifest.json` to `tachyk/tachyk` commit `8787b79`.
+- Fixed the `Validate Rendered Bootstrap Script` CI step, which silently skipped rendering because its `templatefile` inputs lacked the `cni_mode`, `cni_conf_dir`, and `cni_bin_dir` keys.
+
 - Added Bring-Your-Own-CNI (`cni_mode`, `cni_conf_dir`, `cni_bin_dir`) variables and `--cni` / `--cni-conf-dir` / `--cni-bin-dir` flag wiring to the root module and `modules/cloud-init-worker-join`, updated `feature-manifest.json`, and added OpenTofu test coverage.
 - Added `modules/node-autoscaler` submodule rendering `node-pools.yaml`, `tachyk-autoscaler.service`, and `#cloud-config` user-data for the pure-Rust `tachyk autoscaler run` controller.
 - Exposed `enable_seccomp` (`--seccomp`), `enable_landlock` (`--landlock`), and `node_labels` (`--label KEY=VALUE`) in `modules/cloud-init-worker-join`.

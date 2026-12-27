@@ -81,6 +81,11 @@ jobs:
             agent_runtime             = "auto"
             overlay_interface         = ""
             overlay_wg_key_file       = ""
+            cni_mode                  = "builtin"
+            cni_conf_dir              = ""
+            cni_bin_dir               = ""
+            proxy_bind                = ""
+            proxy_service             = ""
             extra_serve_args          = ""
             extra_agent_args          = ""
           }))
@@ -117,6 +122,11 @@ jobs:
             agent_runtime             = "auto"
             overlay_interface         = ""
             overlay_wg_key_file       = ""
+            cni_mode                  = "builtin"
+            cni_conf_dir              = ""
+            cni_bin_dir               = ""
+            proxy_bind                = ""
+            proxy_service             = ""
             extra_serve_args          = ""
             extra_agent_args          = ""
           }))

@@ -245,6 +245,28 @@ variable "enable_sockmap" {
   default     = false
 }
 
+variable "proxy_bind" {
+  description = "Optional TCP bind address (host:port) for the tachyk net L4 service proxy (--proxy-bind). Empty keeps the proxy disabled unless proxy_service is set; when only proxy_service is set, tachyk net binds 127.0.0.1:8080."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.proxy_bind == "" || can(regex("^\\[?[0-9A-Fa-f:.]+\\]?:[0-9]{1,5}$", var.proxy_bind))
+    error_message = "proxy_bind must be empty or a host:port socket address such as 127.0.0.1:8080 or [::1]:8080."
+  }
+}
+
+variable "proxy_service" {
+  description = "Optional target service (<namespace>/<name>) that the tachyk net L4 service proxy routes traffic to (--proxy-service). Empty leaves the proxy target unset."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.proxy_service == "" || can(regex("^[a-z0-9]([-a-z0-9.]*[a-z0-9])?/[a-z0-9]([-a-z0-9.]*[a-z0-9])?$", var.proxy_service))
+    error_message = "proxy_service must be empty or <namespace>/<name> using lowercase DNS-label characters."
+  }
+}
+
 variable "agent_runtime" {
   description = "Container isolation backend passed to tachyk agent --runtime: auto, oci, linux-ns, or sandbox."
   type        = string

@@ -36,3 +36,38 @@ run "blank_os_worker_join" {
     error_message = "Worker join script must wire --seccomp, --landlock, and --label flags."
   }
 }
+
+run "worker_join_net_proxy_disabled_by_default" {
+  command = plan
+
+  variables {
+    control_plane_url = "10.0.1.10:7443"
+    join_token        = "test-join-token"
+  }
+
+  assert {
+    condition     = strcontains(output.bootstrap_script, "PROXY_BIND=\"\"") && strcontains(output.bootstrap_script, "PROXY_SERVICE=\"\"")
+    error_message = "Default worker join script must leave the tachyk net L4 proxy disabled."
+  }
+}
+
+run "worker_join_net_proxy_flags" {
+  command = plan
+
+  variables {
+    control_plane_url = "10.0.1.10:7443"
+    join_token        = "test-join-token"
+    proxy_bind        = "[::1]:8080"
+    proxy_service     = "default/web"
+  }
+
+  assert {
+    condition     = strcontains(output.bootstrap_script, "PROXY_BIND=\"[::1]:8080\"") && strcontains(output.bootstrap_script, "PROXY_SERVICE=\"default/web\"")
+    error_message = "Worker join script must wire proxy_bind and proxy_service."
+  }
+
+  assert {
+    condition     = strcontains(output.bootstrap_script, "--proxy-bind $${PROXY_BIND}") && strcontains(output.bootstrap_script, "--proxy-service $${PROXY_SERVICE}") && strcontains(output.bootstrap_script, "has_flag \"$${NET_HELP}\" \"--proxy-bind\"")
+    error_message = "Worker join script must append --proxy-bind/--proxy-service only when set and supported by the binary."
+  }
+}
