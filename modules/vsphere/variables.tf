@@ -283,7 +283,7 @@ variable "gateway_bind" {
   default     = ""
 
   validation {
-    condition     = var.gateway_bind == "" || can(regex("^\[?[0-9A-Fa-f:.]+\]?:[0-9]{1,5}$", var.gateway_bind))
+    condition     = var.gateway_bind == "" || can(regex("^\\[?[0-9A-Fa-f:.]+\\]?:[0-9]{1,5}$", var.gateway_bind))
     error_message = "gateway_bind must be empty or a host:port socket address such as 0.0.0.0:80."
   }
 }
@@ -294,7 +294,7 @@ variable "gateway_https_bind" {
   default     = ""
 
   validation {
-    condition     = var.gateway_https_bind == "" || can(regex("^\[?[0-9A-Fa-f:.]+\]?:[0-9]{1,5}$", var.gateway_https_bind))
+    condition     = var.gateway_https_bind == "" || can(regex("^\\[?[0-9A-Fa-f:.]+\\]?:[0-9]{1,5}$", var.gateway_https_bind))
     error_message = "gateway_https_bind must be empty or a host:port socket address such as 0.0.0.0:443."
   }
 }
@@ -305,7 +305,7 @@ variable "acme_email" {
   default     = ""
 
   validation {
-    condition     = var.acme_email == "" || can(regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$", var.acme_email))
+    condition     = var.acme_email == "" || can(regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$", var.acme_email))
     error_message = "acme_email must be empty or a valid email address."
   }
 }
@@ -316,7 +316,7 @@ variable "acme_directory" {
   default     = ""
 
   validation {
-    condition     = var.acme_directory == "" || can(regex("^https?://[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=-]+$", var.acme_directory))
+    condition     = var.acme_directory == "" || can(regex("^https?://[A-Za-z0-9._~:/?#@!can(regex("^https?://[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=-]+$", var.acme_directory))'()*+,;=-]+$", var.acme_directory))
     error_message = "acme_directory must be empty or a valid http(s):// URL without whitespace."
   }
 }
@@ -333,7 +333,7 @@ variable "acme_domains" {
   default     = []
 
   validation {
-    condition     = alltrue([for d in var.acme_domains : can(regex("^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$", d))])
+    condition     = alltrue([for d in var.acme_domains : can(regex("^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$", d))])
     error_message = "Every entry in acme_domains must be a valid DNS hostname such as app.example.com."
   }
 }
