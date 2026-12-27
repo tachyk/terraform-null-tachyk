@@ -84,6 +84,24 @@ variable "enable_sockmap" {
   default     = false
 }
 
+variable "enable_seccomp" {
+  description = "Enable Linux Seccomp-BPF syscall filtering for spawned pod workloads in tachyk join (--seccomp)."
+  type        = bool
+  default     = false
+}
+
+variable "enable_landlock" {
+  description = "Enable Linux Landlock LSM filesystem confinement for spawned pod workloads in tachyk join (--landlock)."
+  type        = bool
+  default     = false
+}
+
+variable "node_labels" {
+  description = "Extra Kubernetes node labels passed to tachyk join as repeatable --label KEY=VALUE flags."
+  type        = map(string)
+  default     = {}
+}
+
 variable "tls_ca_pem" {
   description = "Optional PEM-encoded cluster CA certificate for mTLS."
   type        = string
