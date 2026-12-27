@@ -14,6 +14,9 @@ OVERLAY_MODE="${overlay_mode}"
 OVERLAY_INTERFACE="${overlay_interface}"
 OVERLAY_PORT="${overlay_port}"
 OVERLAY_WG_KEY_FILE="${overlay_wg_key_file}"
+CNI_MODE="${cni_mode}"
+CNI_CONF_DIR="${cni_conf_dir}"
+CNI_BIN_DIR="${cni_bin_dir}"
 ENABLE_SOCKMAP="${enable_sockmap}"
 ENABLE_SECCOMP="${enable_seccomp}"
 ENABLE_LANDLOCK="${enable_landlock}"
@@ -86,6 +89,15 @@ if [ -n "$${OVERLAY_INTERFACE}" ] && has_flag "$${JOIN_HELP}" "--overlay-interfa
 fi
 if [ -n "$${OVERLAY_WG_KEY_FILE}" ] && has_flag "$${JOIN_HELP}" "--overlay-wg-key-file"; then
   JOIN_FLAGS="$${JOIN_FLAGS} --overlay-wg-key-file $${OVERLAY_WG_KEY_FILE}"
+fi
+if has_flag "$${JOIN_HELP}" "--cni"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --cni $${CNI_MODE}"
+fi
+if [ -n "$${CNI_CONF_DIR}" ] && has_flag "$${JOIN_HELP}" "--cni-conf-dir"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --cni-conf-dir $${CNI_CONF_DIR}"
+fi
+if [ -n "$${CNI_BIN_DIR}" ] && has_flag "$${JOIN_HELP}" "--cni-bin-dir"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --cni-bin-dir $${CNI_BIN_DIR}"
 fi
 if [ "$${ENABLE_SECCOMP}" = "true" ] && has_flag "$${JOIN_HELP}" "--seccomp"; then
   JOIN_FLAGS="$${JOIN_FLAGS} --seccomp"
