@@ -260,3 +260,36 @@ run "net_proxy_service_rejects_invalid_target" {
 
   expect_failures = [var.proxy_service]
 }
+
+run "image_store_composefs_sets_flag" {
+  command = plan
+
+  variables {
+    cluster_name        = "image-store-test"
+    api_endpoint_host   = "10.0.1.10"
+    control_plane_count = 1
+    image_store         = "composefs"
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "IMAGE_STORE=\"composefs\"") && strcontains(output.control_plane_user_data[0], "--image-store")
+    error_message = "Control-plane bootstrap must wire image_store into tachyk-agent.service."
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "IMAGE_STORE=\"composefs\"") && strcontains(output.worker_user_data, "--image-store")
+    error_message = "Worker bootstrap must wire image_store into tachyk-agent.service."
+  }
+}
+
+run "image_store_rejects_invalid_driver" {
+  command = plan
+
+  variables {
+    cluster_name      = "image-store-invalid"
+    api_endpoint_host = "10.0.1.10"
+    image_store       = "zfs"
+  }
+
+  expect_failures = [var.image_store]
+}

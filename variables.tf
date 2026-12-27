@@ -304,3 +304,14 @@ variable "cni_bin_dir" {
   type        = string
   default     = "/opt/cni/bin"
 }
+
+variable "image_store" {
+  description = "Container image rootfs storage driver passed to --image-store: auto (composefs/EROFS with overlayfs fallback), composefs, or overlayfs."
+  type        = string
+  default     = "auto"
+
+  validation {
+    condition     = contains(["auto", "composefs", "overlayfs"], var.image_store)
+    error_message = "image_store must be one of: auto, composefs, overlayfs."
+  }
+}
