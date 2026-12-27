@@ -101,6 +101,12 @@ locals {
               proxy_service             = var.proxy_service
               dns_upstreams             = join(" ", var.dns_upstreams)
               dns_cache_size            = tostring(var.dns_cache_size)
+              gateway_bind              = var.gateway_bind
+              gateway_https_bind        = var.gateway_https_bind
+              acme_email                = var.acme_email
+              acme_directory            = var.acme_directory
+              acme_staging              = var.acme_staging ? "true" : "false"
+              acme_domains              = join(",", var.acme_domains)
               agent_runtime             = var.agent_runtime
               image_store               = var.image_store
               overlay_interface         = var.overlay_interface
@@ -169,6 +175,12 @@ locals {
             proxy_service             = var.proxy_service
             dns_upstreams             = join(" ", var.dns_upstreams)
             dns_cache_size            = tostring(var.dns_cache_size)
+            gateway_bind              = ""
+            gateway_https_bind        = ""
+            acme_email                = ""
+            acme_directory            = ""
+            acme_staging              = "false"
+            acme_domains              = ""
             agent_runtime             = var.agent_runtime
             image_store               = var.image_store
             overlay_interface         = var.overlay_interface

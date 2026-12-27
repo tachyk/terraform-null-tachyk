@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "tachyk_source_repo": "tachyk/tachyk",
-  "tachyk_synced_commit": "339d642",
+  "tachyk_synced_commit": "7c8b140",
   "features": [
     {
       "id": "kernel_pin_cores",
@@ -368,6 +368,72 @@
       ],
       "provider_modules_covered": true,
       "variable": "wg_relay_addr",
+      "status": "covered"
+    },
+    {
+      "id": "serve_gateway_bind",
+      "command": "serve",
+      "flag": "--gateway-bind",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "gateway_bind",
+      "status": "covered"
+    },
+    {
+      "id": "serve_gateway_https_bind",
+      "command": "serve",
+      "flag": "--gateway-https-bind",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "gateway_https_bind",
+      "status": "covered"
+    },
+    {
+      "id": "serve_acme_email",
+      "command": "serve",
+      "flag": "--acme-email",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "acme_email",
+      "status": "covered"
+    },
+    {
+      "id": "serve_acme_directory",
+      "command": "serve",
+      "flag": "--acme-directory",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "acme_directory",
+      "status": "covered"
+    },
+    {
+      "id": "serve_acme_staging",
+      "command": "serve",
+      "flag": "--acme-staging",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "acme_staging",
+      "status": "covered"
+    },
+    {
+      "id": "serve_acme_domains",
+      "command": "serve",
+      "flag": "--acme-domains",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "acme_domains",
       "status": "covered"
     }
   ]
