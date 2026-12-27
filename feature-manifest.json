@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "tachyk_source_repo": "tachyk/tachyk",
-  "tachyk_synced_commit": "7c8b140",
+  "tachyk_synced_commit": "8c46dff",
   "features": [
     {
       "id": "kernel_pin_cores",
@@ -434,6 +434,94 @@
       ],
       "provider_modules_covered": true,
       "variable": "acme_domains",
+      "status": "covered"
+    },
+    {
+      "id": "oidc_issuer_url",
+      "command": "serve",
+      "flag": "--oidc-issuer-url",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "oidc_issuer_url",
+      "status": "covered"
+    },
+    {
+      "id": "oidc_client_id",
+      "command": "serve",
+      "flag": "--oidc-client-id",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "oidc_client_id",
+      "status": "covered"
+    },
+    {
+      "id": "oidc_username_claim",
+      "command": "serve",
+      "flag": "--oidc-username-claim",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "oidc_username_claim",
+      "status": "covered"
+    },
+    {
+      "id": "oidc_username_prefix",
+      "command": "serve",
+      "flag": "--oidc-username-prefix",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "oidc_username_prefix",
+      "status": "covered"
+    },
+    {
+      "id": "oidc_groups_claim",
+      "command": "serve",
+      "flag": "--oidc-groups-claim",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "oidc_groups_claim",
+      "status": "covered"
+    },
+    {
+      "id": "oidc_groups_prefix",
+      "command": "serve",
+      "flag": "--oidc-groups-prefix",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "oidc_groups_prefix",
+      "status": "covered"
+    },
+    {
+      "id": "oidc_required_claim",
+      "command": "serve",
+      "flag": "--oidc-required-claim",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "oidc_required_claims",
+      "status": "covered"
+    },
+    {
+      "id": "oidc_ca_file",
+      "command": "serve",
+      "flag": "--oidc-ca-file",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "oidc_ca_file",
       "status": "covered"
     }
   ]

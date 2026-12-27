@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Added OIDC / SSO authentication variables (`oidc_issuer_url`, `oidc_client_id`, `oidc_username_claim`, `oidc_username_prefix`, `oidc_groups_claim`, `oidc_groups_prefix`, `oidc_required_claims`, `oidc_ca_file`) across the root module and all 18 provider modules, wired into `tachyk serve --oidc-*` flags.
+
 - Expose `dns_upstreams` (`--dns-upstream`) and `dns_cache_size` (`--dns-cache-size`) across the root module, all 18 provider modules, and `modules/cloud-init-worker-join`, and sync `feature-manifest.json` to `tachyk/tachyk` `0f118a3`.
 
 ### Added

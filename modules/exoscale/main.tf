@@ -99,6 +99,14 @@ module "bootstrap" {
   enable_wg_auto_mesh         = var.enable_wg_auto_mesh
   enable_wg_relay             = var.enable_wg_relay
   wg_relay_addr               = var.wg_relay_addr
+  oidc_issuer_url             = var.oidc_issuer_url
+  oidc_client_id              = var.oidc_client_id
+  oidc_username_claim         = var.oidc_username_claim
+  oidc_username_prefix        = var.oidc_username_prefix
+  oidc_groups_claim           = var.oidc_groups_claim
+  oidc_groups_prefix          = var.oidc_groups_prefix
+  oidc_required_claims        = var.oidc_required_claims
+  oidc_ca_file                = var.oidc_ca_file
   extra_serve_args            = var.extra_serve_args
   extra_agent_args            = var.extra_agent_args
 }
