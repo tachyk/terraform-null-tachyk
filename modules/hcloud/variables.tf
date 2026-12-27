@@ -452,3 +452,51 @@ variable "secrets_encryption_key_file" {
     error_message = "secrets_encryption_key_file must be empty or a valid file path without whitespace or shell metacharacters."
   }
 }
+
+variable "oidc_issuer_url" {
+  description = "OpenID Connect issuer URL for kubectl/API SSO JWT authentication (passed to --oidc-issuer-url)."
+  type        = string
+  default     = ""
+}
+
+variable "oidc_client_id" {
+  description = "Expected OpenID Connect client ID validated against the JWT aud claim (passed to --oidc-client-id)."
+  type        = string
+  default     = ""
+}
+
+variable "oidc_username_claim" {
+  description = "JWT claim mapped to the Kubernetes username (passed to --oidc-username-claim, default sub)."
+  type        = string
+  default     = "sub"
+}
+
+variable "oidc_username_prefix" {
+  description = "Optional prefix prepended to OIDC usernames (passed to --oidc-username-prefix, e.g. oidc:)."
+  type        = string
+  default     = ""
+}
+
+variable "oidc_groups_claim" {
+  description = "Optional JWT claim mapped to Kubernetes RBAC groups (passed to --oidc-groups-claim)."
+  type        = string
+  default     = ""
+}
+
+variable "oidc_groups_prefix" {
+  description = "Optional prefix prepended to each OIDC group name (passed to --oidc-groups-prefix, e.g. oidc:)."
+  type        = string
+  default     = ""
+}
+
+variable "oidc_required_claims" {
+  description = "List of required JWT claims in key=value format (each passed as --oidc-required-claim)."
+  type        = list(string)
+  default     = []
+}
+
+variable "oidc_ca_file" {
+  description = "Optional PEM CA certificate bundle path for TLS verification against the OIDC provider (passed to --oidc-ca-file)."
+  type        = string
+  default     = ""
+}
