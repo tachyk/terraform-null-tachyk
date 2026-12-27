@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "tachyk_source_repo": "tachyk/tachyk",
-  "tachyk_synced_commit": "0f118a3",
+  "tachyk_synced_commit": "76ddabe",
   "features": [
     {
       "id": "kernel_pin_cores",
@@ -308,6 +308,30 @@
       ],
       "provider_modules_covered": true,
       "variable": "dns_cache_size",
+      "status": "covered"
+    },
+    {
+      "id": "net_ebpf_lb",
+      "command": "net",
+      "flag": "--ebpf-lb",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_ebpf_lb",
+      "status": "covered"
+    },
+    {
+      "id": "net_ebpf_policy",
+      "command": "net",
+      "flag": "--ebpf-policy",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_ebpf_policy",
       "status": "covered"
     }
   ]
