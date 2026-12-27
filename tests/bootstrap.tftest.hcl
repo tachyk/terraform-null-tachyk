@@ -155,3 +155,26 @@ run "kernel_hardening_and_ebpf_flags" {
     error_message = "Worker bootstrap must wire overlay interface and WireGuard key file flags."
   }
 }
+
+run "byo_cni_external_flags_render" {
+  command = plan
+
+  variables {
+    cluster_name        = "byo-cni-test"
+    api_endpoint_host   = "10.0.1.10"
+    control_plane_count = 1
+    cni_mode            = "external"
+    cni_conf_dir        = "/etc/cni/net.d"
+    cni_bin_dir         = "/opt/cni/bin"
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "CNI_MODE=\"external\"") && strcontains(output.control_plane_user_data[0], "--cni $${CNI_MODE}")
+    error_message = "Control-plane bootstrap must wire --cni=external flags."
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "CNI_MODE=\"external\"") && strcontains(output.worker_user_data, "CNI_CONF_DIR=\"/etc/cni/net.d\"") && strcontains(output.worker_user_data, "CNI_BIN_DIR=\"/opt/cni/bin\"")
+    error_message = "Worker bootstrap must wire --cni, --cni-conf-dir, and --cni-bin-dir flags."
+  }
+}
