@@ -98,6 +98,12 @@ locals {
               agent_runtime             = var.agent_runtime
               overlay_interface         = var.overlay_interface
               overlay_wg_key_file       = var.overlay_wg_key_file
+              cni_mode                  = var.cni_mode
+              cni_conf_dir              = var.cni_conf_dir
+              cni_bin_dir               = var.cni_bin_dir
+              cni_mode                  = var.cni_mode
+              cni_conf_dir              = var.cni_conf_dir
+              cni_bin_dir               = var.cni_bin_dir
               extra_serve_args          = join(" ", var.extra_serve_args)
               extra_agent_args          = join(" ", var.extra_agent_args)
             })
@@ -150,6 +156,9 @@ locals {
             agent_runtime             = var.agent_runtime
             overlay_interface         = var.overlay_interface
             overlay_wg_key_file       = var.overlay_wg_key_file
+            cni_mode                  = var.cni_mode
+            cni_conf_dir              = var.cni_conf_dir
+            cni_bin_dir               = var.cni_bin_dir
             extra_serve_args          = join(" ", var.extra_serve_args)
             extra_agent_args          = join(" ", var.extra_agent_args)
           })

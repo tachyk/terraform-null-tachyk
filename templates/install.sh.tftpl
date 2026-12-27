@@ -28,6 +28,9 @@ ENABLE_SOCKMAP="${enable_sockmap}"
 AGENT_RUNTIME="${agent_runtime}"
 OVERLAY_INTERFACE="${overlay_interface}"
 OVERLAY_WG_KEY_FILE="${overlay_wg_key_file}"
+CNI_MODE="${cni_mode}"
+CNI_CONF_DIR="${cni_conf_dir}"
+CNI_BIN_DIR="${cni_bin_dir}"
 EXTRA_SERVE_ARGS="${extra_serve_args}"
 EXTRA_AGENT_ARGS="${extra_agent_args}"
 
@@ -212,6 +215,15 @@ fi
 if [ "$${ENABLE_DURABLE_BINDINGS}" = "true" ] && has_flag "$${SERVE_HELP}" "--durable-bindings"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --durable-bindings"
 fi
+if has_flag "$${SERVE_HELP}" "--cni"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --cni $${CNI_MODE}"
+fi
+if [ -n "$${CNI_CONF_DIR}" ] && has_flag "$${SERVE_HELP}" "--cni-conf-dir"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --cni-conf-dir $${CNI_CONF_DIR}"
+fi
+if [ -n "$${CNI_BIN_DIR}" ] && has_flag "$${SERVE_HELP}" "--cni-bin-dir"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --cni-bin-dir $${CNI_BIN_DIR}"
+fi
 %{ if control_plane_count > 1 ~}
 SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --node-id ${node_id} --raft-addr ${raft_addr}"
 %{ if raft_peers != "" ~}
@@ -346,6 +358,15 @@ if [ -n "$${OVERLAY_INTERFACE}" ] && has_flag "$${AGENT_HELP}" "--overlay-interf
 fi
 if [ -n "$${OVERLAY_WG_KEY_FILE}" ] && has_flag "$${AGENT_HELP}" "--overlay-wg-key-file"; then
   AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --overlay-wg-key-file $${OVERLAY_WG_KEY_FILE}"
+fi
+if has_flag "$${AGENT_HELP}" "--cni"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --cni $${CNI_MODE}"
+fi
+if [ -n "$${CNI_CONF_DIR}" ] && has_flag "$${AGENT_HELP}" "--cni-conf-dir"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --cni-conf-dir $${CNI_CONF_DIR}"
+fi
+if [ -n "$${CNI_BIN_DIR}" ] && has_flag "$${AGENT_HELP}" "--cni-bin-dir"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --cni-bin-dir $${CNI_BIN_DIR}"
 fi
 if [ -n "$${EXTRA_AGENT_ARGS}" ]; then
   AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} $${EXTRA_AGENT_ARGS}"
