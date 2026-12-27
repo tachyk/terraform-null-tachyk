@@ -370,6 +370,8 @@ run "acme_domains_rejects_invalid_hostname" {
   }
 
   expect_failures = [var.acme_domains]
+}
+
 run "ebpf_lb_and_policy_flags_render" {
   command = plan
 
