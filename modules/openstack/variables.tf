@@ -297,7 +297,7 @@ variable "acme_directory" {
   default     = ""
 
   validation {
-    condition     = var.acme_directory == "" || can(regex("^https?://[A-Za-z0-9._~:/?#@!can(regex("^https?://[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=-]+$", var.acme_directory))'()*+,;=-]+$", var.acme_directory))
+    condition     = var.acme_directory == "" || can(regex("^https?://[A-Za-z0-9._~:/?#%+=-]+$", var.acme_directory))
     error_message = "acme_directory must be empty or a valid http(s):// URL without whitespace."
   }
 }
