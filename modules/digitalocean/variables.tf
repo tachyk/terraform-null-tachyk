@@ -424,3 +424,65 @@ variable "oidc_ca_file" {
   type        = string
   default     = ""
 }
+
+variable "registry_mirror" {
+  description = "Optional OCI image registry mirror URL (e.g. http://10.0.0.10:5000) passed to tachyk agent and tachyk join via --registry-mirror."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.registry_mirror == "" || can(regex("^https?://[A-Za-z0-9._:\\[\\]-]+$", var.registry_mirror))
+    error_message = "registry_mirror must be empty or a valid http:// or https:// URL without spaces."
+  }
+}
+
+variable "enable_registry_mirror" {
+  description = "Run the built-in OCI Distribution v2 pull-through cache / registry mirror (tachyk registry serve) on control-plane nodes."
+  type        = bool
+  default     = false
+}
+
+variable "registry_mirror_bind" {
+  description = "TCP listen address passed to tachyk registry serve --bind."
+  type        = string
+  default     = "0.0.0.0:5000"
+
+  validation {
+    condition     = can(regex("^\\[?[0-9A-Fa-f:.]+\\]?:[0-9]{1,5}$", var.registry_mirror_bind))
+    error_message = "registry_mirror_bind must be a host:port socket address such as 0.0.0.0:5000."
+  }
+}
+
+variable "registry_mirror_cache_dir" {
+  description = "Directory for content-addressed SHA-256 blobs and manifest metadata passed to tachyk registry serve --cache-dir."
+  type        = string
+  default     = "/var/lib/tachyk/registry-cache"
+}
+
+variable "registry_mirror_max_cache_bytes" {
+  description = "Maximum disk cache size in bytes passed to tachyk registry serve --max-cache-bytes (0 disables LRU eviction)."
+  type        = number
+  default     = 10737418240
+
+  validation {
+    condition     = var.registry_mirror_max_cache_bytes >= 0 && floor(var.registry_mirror_max_cache_bytes) == var.registry_mirror_max_cache_bytes
+    error_message = "registry_mirror_max_cache_bytes must be a non-negative integer."
+  }
+}
+
+variable "registry_mirror_upstreams" {
+  description = "Repeatable <host>=<http(s)://upstream> rewrite rules passed to tachyk registry serve --mirror."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for m in var.registry_mirror_upstreams : can(regex("^[A-Za-z0-9._:-]+=https?://[A-Za-z0-9._:/\\[\\]-]+$", m))])
+    error_message = "Every entry in registry_mirror_upstreams must be in <host>=<http(s)://upstream> format."
+  }
+}
+
+variable "registry_mirror_offline" {
+  description = "Run tachyk registry serve in strict air-gap --offline mode with zero outbound network calls."
+  type        = bool
+  default     = false
+}

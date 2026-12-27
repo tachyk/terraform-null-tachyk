@@ -11,6 +11,7 @@ JOIN_TOKEN="${join_token}"
 NODE_NAME_OVERRIDE="${node_name}"
 RUNTIME="${runtime}"
 IMAGE_STORE="${image_store}"
+REGISTRY_MIRROR="${registry_mirror}"
 OVERLAY_MODE="${overlay_mode}"
 OVERLAY_INTERFACE="${overlay_interface}"
 OVERLAY_PORT="${overlay_port}"
@@ -87,6 +88,9 @@ fi
 JOIN_FLAGS="--url $${CONTROL_PLANE_URL} --node-name $${NODE_NAME} --runtime $${RUNTIME}"
 if [ -n "$${IMAGE_STORE}" ] && has_flag "$${JOIN_HELP}" "--image-store"; then
   JOIN_FLAGS="$${JOIN_FLAGS} --image-store $${IMAGE_STORE}"
+fi
+if [ -n "$${REGISTRY_MIRROR}" ] && has_flag "$${JOIN_HELP}" "--registry-mirror"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --registry-mirror $${REGISTRY_MIRROR}"
 fi
 if [ -n "$${JOIN_TOKEN}" ] && has_flag "$${JOIN_HELP}" "--token"; then
   JOIN_FLAGS="$${JOIN_FLAGS} --token $${JOIN_TOKEN}"

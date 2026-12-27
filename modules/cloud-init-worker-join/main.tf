@@ -41,6 +41,7 @@ locals {
     node_name           = var.node_name
     runtime             = var.runtime
     image_store         = var.image_store
+    registry_mirror     = var.registry_mirror
     overlay_mode        = var.overlay_mode
     overlay_interface   = var.overlay_interface
     overlay_port        = var.overlay_port
