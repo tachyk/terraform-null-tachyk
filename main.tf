@@ -97,6 +97,8 @@ locals {
               enable_sockmap            = var.enable_sockmap ? "true" : "false"
               proxy_bind                = var.proxy_bind
               proxy_service             = var.proxy_service
+              dns_upstreams             = join(" ", var.dns_upstreams)
+              dns_cache_size            = tostring(var.dns_cache_size)
               agent_runtime             = var.agent_runtime
               image_store               = var.image_store
               overlay_interface         = var.overlay_interface
@@ -158,6 +160,8 @@ locals {
             enable_sockmap            = var.enable_sockmap ? "true" : "false"
             proxy_bind                = var.proxy_bind
             proxy_service             = var.proxy_service
+            dns_upstreams             = join(" ", var.dns_upstreams)
+            dns_cache_size            = tostring(var.dns_cache_size)
             agent_runtime             = var.agent_runtime
             image_store               = var.image_store
             overlay_interface         = var.overlay_interface

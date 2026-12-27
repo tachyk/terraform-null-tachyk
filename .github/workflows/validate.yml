@@ -87,6 +87,8 @@ jobs:
             cni_bin_dir               = ""
             proxy_bind                = ""
             proxy_service             = ""
+            dns_upstreams             = ""
+            dns_cache_size             = "4096"
             extra_serve_args          = ""
             extra_agent_args          = ""
           }))
@@ -129,6 +131,8 @@ jobs:
             cni_bin_dir               = ""
             proxy_bind                = ""
             proxy_service             = ""
+            dns_upstreams             = ""
+            dns_cache_size             = "4096"
             extra_serve_args          = ""
             extra_agent_args          = ""
           }))
