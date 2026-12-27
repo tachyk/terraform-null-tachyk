@@ -105,6 +105,9 @@ locals {
               image_store               = var.image_store
               overlay_interface         = var.overlay_interface
               overlay_wg_key_file       = var.overlay_wg_key_file
+              enable_wg_auto_mesh       = var.enable_wg_auto_mesh ? "true" : "false"
+              enable_wg_relay           = var.enable_wg_relay ? "true" : "false"
+              wg_relay_addr             = var.wg_relay_addr
               cni_mode                  = var.cni_mode
               cni_conf_dir              = var.cni_conf_dir
               cni_bin_dir               = var.cni_bin_dir
@@ -170,6 +173,9 @@ locals {
             image_store               = var.image_store
             overlay_interface         = var.overlay_interface
             overlay_wg_key_file       = var.overlay_wg_key_file
+            enable_wg_auto_mesh       = var.enable_wg_auto_mesh ? "true" : "false"
+            enable_wg_relay           = var.enable_wg_relay ? "true" : "false"
+            wg_relay_addr             = var.wg_relay_addr
             cni_mode                  = var.cni_mode
             cni_conf_dir              = var.cni_conf_dir
             cni_bin_dir               = var.cni_bin_dir
