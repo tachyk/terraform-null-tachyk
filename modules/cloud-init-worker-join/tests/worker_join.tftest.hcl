@@ -101,3 +101,23 @@ run "worker_join_net_dns_flags" {
     error_message = "Worker join script must wire dns_upstreams and dns_cache_size."
   }
 }
+
+run "ebpf_lb_and_policy_enabled" {
+  command = plan
+
+  variables {
+    control_plane_url  = "10.0.1.10:7443"
+    enable_ebpf_lb     = true
+    enable_ebpf_policy = true
+  }
+
+  assert {
+    condition     = strcontains(output.bootstrap_script, "ENABLE_EBPF_LB=\"true\"") && strcontains(output.bootstrap_script, "ENABLE_EBPF_POLICY=\"true\"")
+    error_message = "Expected ENABLE_EBPF_LB=true and ENABLE_EBPF_POLICY=true in rendered worker-join script."
+  }
+
+  assert {
+    condition     = strcontains(output.bootstrap_script, "--ebpf-lb") && strcontains(output.bootstrap_script, "--ebpf-policy")
+    error_message = "Expected --ebpf-lb and --ebpf-policy flag wiring in rendered worker-join script."
+  }
+}

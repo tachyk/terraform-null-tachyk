@@ -245,6 +245,18 @@ variable "enable_sockmap" {
   default     = false
 }
 
+variable "enable_ebpf_lb" {
+  description = "Enable eBPF Service load balancing (cgroup/connect4, connect6, sockops) on tachyk net (--ebpf-lb) with automatic fallback to netlink nf_tables."
+  type        = bool
+  default     = false
+}
+
+variable "enable_ebpf_policy" {
+  description = "Enable eBPF NetworkPolicy enforcement on TCX/TC or cgroup hooks on tachyk net (--ebpf-policy) with automatic fallback."
+  type        = bool
+  default     = false
+}
+
 variable "proxy_bind" {
   description = "Optional TCP bind address (host:port) for the tachyk net L4 service proxy (--proxy-bind). Empty keeps the proxy disabled unless proxy_service is set; when only proxy_service is set, tachyk net binds 127.0.0.1:8080."
   type        = string

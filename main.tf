@@ -95,6 +95,8 @@ locals {
               disable_io_uring          = var.disable_io_uring ? "true" : "false"
               enable_durable_bindings   = var.enable_durable_bindings ? "true" : "false"
               enable_sockmap            = var.enable_sockmap ? "true" : "false"
+              enable_ebpf_lb            = var.enable_ebpf_lb ? "true" : "false"
+              enable_ebpf_policy        = var.enable_ebpf_policy ? "true" : "false"
               proxy_bind                = var.proxy_bind
               proxy_service             = var.proxy_service
               dns_upstreams             = join(" ", var.dns_upstreams)
@@ -170,6 +172,8 @@ locals {
             disable_io_uring          = var.disable_io_uring ? "true" : "false"
             enable_durable_bindings   = var.enable_durable_bindings ? "true" : "false"
             enable_sockmap            = var.enable_sockmap ? "true" : "false"
+            enable_ebpf_lb            = var.enable_ebpf_lb ? "true" : "false"
+            enable_ebpf_policy        = var.enable_ebpf_policy ? "true" : "false"
             proxy_bind                = var.proxy_bind
             proxy_service             = var.proxy_service
             dns_upstreams             = join(" ", var.dns_upstreams)

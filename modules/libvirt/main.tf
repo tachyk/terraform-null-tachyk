@@ -54,6 +54,8 @@ module "bootstrap" {
   disable_io_uring          = var.disable_io_uring
   enable_durable_bindings   = var.enable_durable_bindings
   enable_sockmap            = var.enable_sockmap
+  enable_ebpf_lb            = var.enable_ebpf_lb
+  enable_ebpf_policy        = var.enable_ebpf_policy
   proxy_bind                = var.proxy_bind
   proxy_service             = var.proxy_service
   dns_upstreams             = var.dns_upstreams
