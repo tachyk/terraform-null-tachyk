@@ -119,6 +119,14 @@ locals {
               cni_mode                    = var.cni_mode
               cni_conf_dir                = var.cni_conf_dir
               cni_bin_dir                 = var.cni_bin_dir
+              oidc_issuer_url             = var.oidc_issuer_url
+              oidc_client_id              = var.oidc_client_id
+              oidc_username_claim         = var.oidc_username_claim
+              oidc_username_prefix        = var.oidc_username_prefix
+              oidc_groups_claim           = var.oidc_groups_claim
+              oidc_groups_prefix          = var.oidc_groups_prefix
+              oidc_required_claims        = var.oidc_required_claims
+              oidc_ca_file                = var.oidc_ca_file
               extra_serve_args            = join(" ", var.extra_serve_args)
               extra_agent_args            = join(" ", var.extra_agent_args)
             })
@@ -192,6 +200,14 @@ locals {
             cni_mode                    = var.cni_mode
             cni_conf_dir                = var.cni_conf_dir
             cni_bin_dir                 = var.cni_bin_dir
+            oidc_issuer_url             = var.oidc_issuer_url
+            oidc_client_id              = var.oidc_client_id
+            oidc_username_claim         = var.oidc_username_claim
+            oidc_username_prefix        = var.oidc_username_prefix
+            oidc_groups_claim           = var.oidc_groups_claim
+            oidc_groups_prefix          = var.oidc_groups_prefix
+            oidc_required_claims        = var.oidc_required_claims
+            oidc_ca_file                = var.oidc_ca_file
             extra_serve_args            = join(" ", var.extra_serve_args)
             extra_agent_args            = join(" ", var.extra_agent_args)
           })

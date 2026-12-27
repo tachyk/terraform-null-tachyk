@@ -477,3 +477,35 @@ run "secrets_encryption_config_rejects_shell_metacharacters" {
 
   expect_failures = [var.encryption_provider_config]
 }
+
+run "oidc_sso_rbac_flags_render" {
+  command = plan
+
+  variables {
+    cluster_name         = "oidc-prod"
+    control_plane_count  = 1
+    oidc_issuer_url      = "https://idp.example.com/realms/platform"
+    oidc_client_id       = "tachyk-kubectl"
+    oidc_username_claim  = "email"
+    oidc_username_prefix = "oidc:"
+    oidc_groups_claim    = "groups"
+    oidc_groups_prefix   = "oidc:"
+    oidc_required_claims = ["tenant=acme", "env=prod"]
+    oidc_ca_file         = "/etc/tachyk/idp-ca.pem"
+  }
+
+  assert {
+    condition = (
+      strcontains(output.control_plane_user_data[0], "OIDC_ISSUER_URL=\"https://idp.example.com/realms/platform\"") &&
+      strcontains(output.control_plane_user_data[0], "OIDC_CLIENT_ID=\"tachyk-kubectl\"") &&
+      strcontains(output.control_plane_user_data[0], "OIDC_USERNAME_CLAIM=\"email\"") &&
+      strcontains(output.control_plane_user_data[0], "OIDC_USERNAME_PREFIX=\"oidc:\"") &&
+      strcontains(output.control_plane_user_data[0], "OIDC_GROUPS_CLAIM=\"groups\"") &&
+      strcontains(output.control_plane_user_data[0], "OIDC_GROUPS_PREFIX=\"oidc:\"") &&
+      strcontains(output.control_plane_user_data[0], "OIDC_CA_FILE=\"/etc/tachyk/idp-ca.pem\"") &&
+      strcontains(output.control_plane_user_data[0], "--oidc-required-claim tenant=acme") &&
+      strcontains(output.control_plane_user_data[0], "--oidc-required-claim env=prod")
+    )
+    error_message = "Control-plane bootstrap must wire all OIDC / SSO CLI flags."
+  }
+}
