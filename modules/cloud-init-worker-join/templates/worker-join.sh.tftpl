@@ -14,6 +14,9 @@ IMAGE_STORE="${image_store}"
 ENABLE_LOCAL_CSI="${enable_local_csi}"
 LOCAL_STORAGE_PATH="${local_storage_path}"
 REGISTRY_MIRROR="${registry_mirror}"
+ENABLE_GPU_CDI="${enable_gpu_cdi}"
+GPU_CDI_DIR="${gpu_cdi_dir}"
+GPU_TIME_SLICING_REPLICAS="${gpu_time_slicing_replicas}"
 OVERLAY_MODE="${overlay_mode}"
 OVERLAY_INTERFACE="${overlay_interface}"
 OVERLAY_PORT="${overlay_port}"
@@ -99,6 +102,15 @@ if [ -n "$${LOCAL_STORAGE_PATH}" ] && has_flag "$${JOIN_HELP}" "--local-storage-
 fi
 if [ -n "$${REGISTRY_MIRROR}" ] && has_flag "$${JOIN_HELP}" "--registry-mirror"; then
   JOIN_FLAGS="$${JOIN_FLAGS} --registry-mirror $${REGISTRY_MIRROR}"
+fi
+if [ -n "$${ENABLE_GPU_CDI}" ] && has_flag "$${JOIN_HELP}" "--enable-gpu-cdi"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --enable-gpu-cdi $${ENABLE_GPU_CDI}"
+fi
+if [ -n "$${GPU_CDI_DIR}" ] && has_flag "$${JOIN_HELP}" "--gpu-cdi-dir"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --gpu-cdi-dir $${GPU_CDI_DIR}"
+fi
+if [ -n "$${GPU_TIME_SLICING_REPLICAS}" ] && has_flag "$${JOIN_HELP}" "--gpu-time-slicing-replicas"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --gpu-time-slicing-replicas $${GPU_TIME_SLICING_REPLICAS}"
 fi
 if [ -n "$${JOIN_TOKEN}" ] && has_flag "$${JOIN_HELP}" "--token"; then
   JOIN_FLAGS="$${JOIN_FLAGS} --token $${JOIN_TOKEN}"
