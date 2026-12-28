@@ -47,6 +47,13 @@ S3_BACKUP_INTERVAL="${s3_backup_interval}"
 S3_BACKUP_RETENTION="${s3_backup_retention}"
 S3_BACKUP_ENCRYPTION_KEY_FILE="${s3_backup_encryption_key_file}"
 S3_CREDENTIALS_FILE="${s3_credentials_file}"
+AUDIT_WEBHOOK_URL="${audit_webhook_url}"
+AUDIT_OTLP_ENDPOINT="${audit_otlp_endpoint}"
+AUDIT_S3_BUCKET="${audit_s3_bucket}"
+AUDIT_S3_ENDPOINT="${audit_s3_endpoint}"
+AUDIT_S3_REGION="${audit_s3_region}"
+AUDIT_S3_PREFIX="${audit_s3_prefix}"
+AUDIT_POLICY_FILE="${audit_policy_file}"
 MULTI_TENANCY_ISOLATION="${multi_tenancy_isolation}"
 AGENT_RUNTIME="${agent_runtime}"
 IMAGE_STORE="${image_store}"
@@ -265,6 +272,27 @@ if [ -n "$${S3_BACKUP_BUCKET}" ] && [ -n "$${S3_BACKUP_INTERVAL}" ] && has_flag 
 fi
 if [ "$${MULTI_TENANCY_ISOLATION}" = "true" ] && has_flag "$${SERVE_HELP}" "--multi-tenancy-isolation"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --multi-tenancy-isolation"
+fi
+if [ -n "$${AUDIT_WEBHOOK_URL}" ] && has_flag "$${SERVE_HELP}" "--audit-webhook-url"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --audit-webhook-url $${AUDIT_WEBHOOK_URL}"
+fi
+if [ -n "$${AUDIT_OTLP_ENDPOINT}" ] && has_flag "$${SERVE_HELP}" "--audit-otlp-endpoint"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --audit-otlp-endpoint $${AUDIT_OTLP_ENDPOINT}"
+fi
+if [ -n "$${AUDIT_S3_BUCKET}" ] && has_flag "$${SERVE_HELP}" "--audit-s3-bucket"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --audit-s3-bucket $${AUDIT_S3_BUCKET}"
+  if [ -n "$${AUDIT_S3_ENDPOINT}" ] && has_flag "$${SERVE_HELP}" "--audit-s3-endpoint"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --audit-s3-endpoint $${AUDIT_S3_ENDPOINT}"
+  fi
+  if [ -n "$${AUDIT_S3_REGION}" ] && has_flag "$${SERVE_HELP}" "--audit-s3-region"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --audit-s3-region $${AUDIT_S3_REGION}"
+  fi
+  if [ -n "$${AUDIT_S3_PREFIX}" ] && has_flag "$${SERVE_HELP}" "--audit-s3-prefix"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --audit-s3-prefix $${AUDIT_S3_PREFIX}"
+  fi
+fi
+if [ -n "$${AUDIT_POLICY_FILE}" ] && has_flag "$${SERVE_HELP}" "--audit-policy-file"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --audit-policy-file $${AUDIT_POLICY_FILE}"
 fi
 
 if [ "$${MTLS_SUPPORTED}" = "true" ]; then

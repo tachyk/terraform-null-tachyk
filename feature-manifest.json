@@ -788,6 +788,83 @@
       "provider_modules_covered": true,
       "variable": "local_storage_path",
       "status": "covered"
+    },
+    {
+      "id": "audit_webhook_url",
+      "command": "serve",
+      "flag": "--audit-webhook-url",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "audit_webhook_url",
+      "status": "covered"
+    },
+    {
+      "id": "audit_otlp_endpoint",
+      "command": "serve",
+      "flag": "--audit-otlp-endpoint",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "audit_otlp_endpoint",
+      "status": "covered"
+    },
+    {
+      "id": "audit_s3_bucket",
+      "command": "serve",
+      "flag": "--audit-s3-bucket",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "audit_s3_bucket",
+      "status": "covered"
+    },
+    {
+      "id": "audit_s3_endpoint",
+      "command": "serve",
+      "flag": "--audit-s3-endpoint",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "audit_s3_endpoint",
+      "status": "covered"
+    },
+    {
+      "id": "audit_s3_region",
+      "command": "serve",
+      "flag": "--audit-s3-region",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "audit_s3_region",
+      "status": "covered"
+    },
+    {
+      "id": "audit_s3_prefix",
+      "command": "serve",
+      "flag": "--audit-s3-prefix",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "audit_s3_prefix",
+      "status": "covered"
+    },
+    {
+      "id": "audit_policy_file",
+      "command": "serve",
+      "flag": "--audit-policy-file",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "audit_policy_file",
+      "status": "covered"
     }
   ]
 }
