@@ -36,6 +36,14 @@ module "bootstrap" {
   acme_domains                    = var.acme_domains
   encryption_provider_config      = var.encryption_provider_config
   secrets_encryption_key_file     = var.secrets_encryption_key_file
+  s3_backup_endpoint              = var.s3_backup_endpoint
+  s3_backup_bucket                = var.s3_backup_bucket
+  s3_backup_region                = var.s3_backup_region
+  s3_backup_prefix                = var.s3_backup_prefix
+  s3_backup_interval              = var.s3_backup_interval
+  s3_backup_retention             = var.s3_backup_retention
+  s3_backup_encryption_key_file   = var.s3_backup_encryption_key_file
+  s3_credentials_file             = var.s3_credentials_file
   image_store                     = var.image_store
   registry_mirror                 = var.registry_mirror
   enable_registry_mirror          = var.enable_registry_mirror

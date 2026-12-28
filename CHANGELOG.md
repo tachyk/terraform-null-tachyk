@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Added scheduled encrypted S3 cluster backup variables (`s3_backup_endpoint`, `s3_backup_bucket`, `s3_backup_region`, `s3_backup_prefix`, `s3_backup_interval`, `s3_backup_retention`, `s3_backup_encryption_key_file`, `s3_credentials_file`) across the root module and all 18 provider modules, wired into `tachyk serve --s3-backup-*` and `--s3-credentials-file` with `has_flag` guards in `templates/install.sh.tftpl`, and synced `feature-manifest.json`.
+
 - Added built-in OCI registry mirror variables (`enable_registry_mirror`, `registry_mirror_bind`, `registry_mirror_cache_dir`, `registry_mirror_max_cache_bytes`, `registry_mirror_upstreams`, `registry_mirror_offline`) across the root module and all 18 provider modules, wiring `tachyk-registry.service` (`tachyk registry serve`) on control-plane nodes, plus `registry_mirror` (`--registry-mirror` on `tachyk agent` and, via `modules/cloud-init-worker-join`, `tachyk join`). Synced `feature-manifest.json` to `tachyk/tachyk` `e13d074`.
 
 - Added Kubernetes Secrets encryption at rest variables (`encryption_provider_config`, `secrets_encryption_key_file`) across the root module and all 18 provider modules, wired into `tachyk serve --encryption-provider-config` and `--secrets-encryption-key-file` and guarded with `has_flag` in `templates/install.sh.tftpl`. Recorded both flags in `feature-manifest.json` and synced it to `tachyk/tachyk` `b5a3c77`.
