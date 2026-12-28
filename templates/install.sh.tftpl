@@ -50,6 +50,8 @@ S3_CREDENTIALS_FILE="${s3_credentials_file}"
 MULTI_TENANCY_ISOLATION="${multi_tenancy_isolation}"
 AGENT_RUNTIME="${agent_runtime}"
 IMAGE_STORE="${image_store}"
+ENABLE_LOCAL_CSI="${enable_local_csi}"
+LOCAL_STORAGE_PATH="${local_storage_path}"
 REGISTRY_MIRROR="${registry_mirror}"
 ENABLE_REGISTRY_MIRROR="${enable_registry_mirror}"
 REGISTRY_MIRROR_BIND="${registry_mirror_bind}"
@@ -328,6 +330,12 @@ fi
 if [ -n "$${WG_RELAY_ADDR}" ] && has_flag "$${SERVE_HELP}" "--wg-relay-addr"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --wg-relay-addr $${WG_RELAY_ADDR}"
 fi
+if has_flag "$${SERVE_HELP}" "--enable-local-csi"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --enable-local-csi=$${ENABLE_LOCAL_CSI}"
+fi
+if [ -n "$${LOCAL_STORAGE_PATH}" ] && has_flag "$${SERVE_HELP}" "--local-storage-path"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --local-storage-path $${LOCAL_STORAGE_PATH}"
+fi
 if [ -n "$${OIDC_ISSUER_URL}" ] && has_flag "$${SERVE_HELP}" "--oidc-issuer-url"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --oidc-issuer-url $${OIDC_ISSUER_URL}"
   if [ -n "$${OIDC_CLIENT_ID}" ] && has_flag "$${SERVE_HELP}" "--oidc-client-id"; then
@@ -470,6 +478,12 @@ fi
 AGENT_CMD_FLAGS="--runtime $${AGENT_RUNTIME}"
 if [ -n "$${IMAGE_STORE}" ] && has_flag "$${AGENT_HELP}" "--image-store"; then
   AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --image-store $${IMAGE_STORE}"
+fi
+if has_flag "$${AGENT_HELP}" "--enable-local-csi"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --enable-local-csi=$${ENABLE_LOCAL_CSI}"
+fi
+if [ -n "$${LOCAL_STORAGE_PATH}" ] && has_flag "$${AGENT_HELP}" "--local-storage-path"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --local-storage-path $${LOCAL_STORAGE_PATH}"
 fi
 if [ -n "$${REGISTRY_MIRROR}" ] && has_flag "$${AGENT_HELP}" "--registry-mirror"; then
   AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --registry-mirror $${REGISTRY_MIRROR}"

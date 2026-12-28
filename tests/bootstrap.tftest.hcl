@@ -613,3 +613,26 @@ run "multi_tenancy_isolation_flag_renders" {
     error_message = "Control-plane bootstrap must wire --multi-tenancy-isolation when multi_tenancy_isolation = true."
   }
 }
+
+run "local_path_csi_defaults_and_override" {
+  command = plan
+
+  variables {
+    cluster_name        = "storage-test"
+    tachyk_version      = "0.3.0"
+    control_plane_count = 1
+    api_endpoint_host   = "10.0.1.10"
+    enable_local_csi    = false
+    local_storage_path  = "/mnt/nvme/tachyk-csi"
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "ENABLE_LOCAL_CSI=\"false\"") && strcontains(output.control_plane_user_data[0], "LOCAL_STORAGE_PATH=\"/mnt/nvme/tachyk-csi\"")
+    error_message = "Control-plane user-data must wire ENABLE_LOCAL_CSI and LOCAL_STORAGE_PATH."
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "ENABLE_LOCAL_CSI=\"false\"") && strcontains(output.worker_user_data, "LOCAL_STORAGE_PATH=\"/mnt/nvme/tachyk-csi\"")
+    error_message = "Worker user-data must wire ENABLE_LOCAL_CSI and LOCAL_STORAGE_PATH."
+  }
+}

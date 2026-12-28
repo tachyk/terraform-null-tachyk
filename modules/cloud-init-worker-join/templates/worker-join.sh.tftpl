@@ -11,6 +11,8 @@ JOIN_TOKEN="${join_token}"
 NODE_NAME_OVERRIDE="${node_name}"
 RUNTIME="${runtime}"
 IMAGE_STORE="${image_store}"
+ENABLE_LOCAL_CSI="${enable_local_csi}"
+LOCAL_STORAGE_PATH="${local_storage_path}"
 REGISTRY_MIRROR="${registry_mirror}"
 OVERLAY_MODE="${overlay_mode}"
 OVERLAY_INTERFACE="${overlay_interface}"
@@ -88,6 +90,12 @@ fi
 JOIN_FLAGS="--url $${CONTROL_PLANE_URL} --node-name $${NODE_NAME} --runtime $${RUNTIME}"
 if [ -n "$${IMAGE_STORE}" ] && has_flag "$${JOIN_HELP}" "--image-store"; then
   JOIN_FLAGS="$${JOIN_FLAGS} --image-store $${IMAGE_STORE}"
+fi
+if has_flag "$${JOIN_HELP}" "--enable-local-csi"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --enable-local-csi=$${ENABLE_LOCAL_CSI}"
+fi
+if [ -n "$${LOCAL_STORAGE_PATH}" ] && has_flag "$${JOIN_HELP}" "--local-storage-path"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --local-storage-path $${LOCAL_STORAGE_PATH}"
 fi
 if [ -n "$${REGISTRY_MIRROR}" ] && has_flag "$${JOIN_HELP}" "--registry-mirror"; then
   JOIN_FLAGS="$${JOIN_FLAGS} --registry-mirror $${REGISTRY_MIRROR}"
