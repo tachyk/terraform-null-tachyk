@@ -722,6 +722,72 @@
       "provider_modules_covered": true,
       "variable": "multi_tenancy_isolation",
       "status": "covered"
+    },
+    {
+      "id": "serve_enable_local_csi",
+      "command": "serve",
+      "flag": "--enable-local-csi",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_local_csi",
+      "status": "covered"
+    },
+    {
+      "id": "serve_local_storage_path",
+      "command": "serve",
+      "flag": "--local-storage-path",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "local_storage_path",
+      "status": "covered"
+    },
+    {
+      "id": "agent_enable_local_csi",
+      "command": "agent",
+      "flag": "--enable-local-csi",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_local_csi",
+      "status": "covered"
+    },
+    {
+      "id": "agent_local_storage_path",
+      "command": "agent",
+      "flag": "--local-storage-path",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "local_storage_path",
+      "status": "covered"
+    },
+    {
+      "id": "join_enable_local_csi",
+      "command": "join",
+      "flag": "--enable-local-csi",
+      "modules": [
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_local_csi",
+      "status": "covered"
+    },
+    {
+      "id": "join_local_storage_path",
+      "command": "join",
+      "flag": "--local-storage-path",
+      "modules": [
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "local_storage_path",
+      "status": "covered"
     }
   ]
 }

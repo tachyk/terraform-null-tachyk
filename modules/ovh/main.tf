@@ -101,6 +101,8 @@ module "bootstrap" {
   s3_credentials_file             = var.s3_credentials_file
   multi_tenancy_isolation         = var.multi_tenancy_isolation
   image_store                     = var.image_store
+  enable_local_csi                = var.enable_local_csi
+  local_storage_path              = var.local_storage_path
   registry_mirror                 = var.registry_mirror
   enable_registry_mirror          = var.enable_registry_mirror
   registry_mirror_bind            = var.registry_mirror_bind
