@@ -188,6 +188,12 @@ The root module and all 18 provider modules expose optional variables for the bu
 | `s3_backup_retention` | `number` | `24` | Number of recent scheduled S3 backups to retain (`0` disables pruning). |
 | `s3_backup_encryption_key_file` | `string` | `""` | Path on control-plane nodes to a 256-bit AEAD backup encryption key file. |
 | `s3_credentials_file` | `string` | `""` | Path on control-plane nodes to an S3 credentials file (JSON or INI/env). |
+
+### Strict Multi-Tenancy Isolation
+
+| Variable | Type | Default | Description |
+| --- | --- | --- | --- |
+| `multi_tenancy_isolation` | `bool` | `false` | Enables `tachyk serve --multi-tenancy-isolation` (default-deny cross-namespace Service/DNS discovery and traffic, plus baseline Pod Security Standards on tenant namespaces). |
 - `registry_mirror` — optional mirror URL (e.g. `http://10.0.0.10:5000`) passed as `--registry-mirror` to `tachyk agent` and, through `modules/cloud-init-worker-join`, to `tachyk join`.
 
 Each flag is only passed when the installed `tachyk` binary lists it in `--help`, so older releases still boot.

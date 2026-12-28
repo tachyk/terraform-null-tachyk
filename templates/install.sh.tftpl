@@ -47,6 +47,7 @@ S3_BACKUP_INTERVAL="${s3_backup_interval}"
 S3_BACKUP_RETENTION="${s3_backup_retention}"
 S3_BACKUP_ENCRYPTION_KEY_FILE="${s3_backup_encryption_key_file}"
 S3_CREDENTIALS_FILE="${s3_credentials_file}"
+MULTI_TENANCY_ISOLATION="${multi_tenancy_isolation}"
 AGENT_RUNTIME="${agent_runtime}"
 IMAGE_STORE="${image_store}"
 REGISTRY_MIRROR="${registry_mirror}"
@@ -259,6 +260,9 @@ if [ -n "$${S3_BACKUP_BUCKET}" ] && [ -n "$${S3_BACKUP_INTERVAL}" ] && has_flag 
   if [ -n "$${S3_CREDENTIALS_FILE}" ] && has_flag "$${SERVE_HELP}" "--s3-credentials-file"; then
     SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --s3-credentials-file $${S3_CREDENTIALS_FILE}"
   fi
+fi
+if [ "$${MULTI_TENANCY_ISOLATION}" = "true" ] && has_flag "$${SERVE_HELP}" "--multi-tenancy-isolation"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --multi-tenancy-isolation"
 fi
 
 if [ "$${MTLS_SUPPORTED}" = "true" ]; then
