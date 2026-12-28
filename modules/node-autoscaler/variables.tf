@@ -12,7 +12,7 @@ variable "pools" {
     network_id                = optional(number, null)
     join_url                  = string
     join_token_env            = optional(string, "TACHYK_JOIN_TOKEN")
-    tachyk_version            = optional(string, "v0.3.0")
+    tachyk_version            = optional(string, "v0.5.0")
     download_base_url         = optional(string, null)
     sha256_amd64              = optional(string, null)
     sha256_arm64              = optional(string, null)

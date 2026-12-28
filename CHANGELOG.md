@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed
+- Bump default `tachyk_version` across the root module, provider modules, and examples to `0.5.0`.
+
 - Added `multi_tenancy_isolation` across the root module and all 18 provider modules, wired into `tachyk serve --multi-tenancy-isolation` with a `has_flag` guard in `templates/install.sh.tftpl`, added a `tofu test` assertion, and synced `feature-manifest.json`.
 
 - Added scheduled encrypted S3 cluster backup variables (`s3_backup_endpoint`, `s3_backup_bucket`, `s3_backup_region`, `s3_backup_prefix`, `s3_backup_interval`, `s3_backup_retention`, `s3_backup_encryption_key_file`, `s3_credentials_file`) across the root module and all 18 provider modules, wired into `tachyk serve --s3-backup-*` and `--s3-credentials-file` with `has_flag` guards in `templates/install.sh.tftpl`, and synced `feature-manifest.json`.
