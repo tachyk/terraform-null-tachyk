@@ -15,6 +15,7 @@
 - Expose `dns_upstreams` (`--dns-upstream`) and `dns_cache_size` (`--dns-cache-size`) across the root module, all 18 provider modules, and `modules/cloud-init-worker-join`, and sync `feature-manifest.json` to `tachyk/tachyk` `0f118a3`.
 
 ### Added
+- Zero-config NVIDIA CDI / GPU variables (`enable_gpu_cdi`, `gpu_cdi_dir`, `gpu_time_slicing_replicas`) wired to `--enable-gpu-cdi`, `--gpu-cdi-dir`, and `--gpu-time-slicing-replicas` across root, all 18 provider modules, and `modules/cloud-init-worker-join`, plus synced `feature-manifest.json` and OpenTofu plan tests.
 - Added zero-config pod-to-pod mTLS / SPIFFE workload identity variables (`spiffe_trust_domain`, `spiffe_svid_ttl`, `enable_pod_mtls`) across the root module, all 18 provider modules, `templates/install.sh.tftpl`, `feature-manifest.json`, and OpenTofu plan tests.
 - Built-in local-path CSI driver and `VolumeSnapshot` configuration (`enable_local_csi`, `local_storage_path`) wired through the root bootstrap module, all 18 provider modules, and `modules/cloud-init-worker-join` (`--enable-local-csi` and `--local-storage-path` on `serve`, `agent`, and `join`), plus synced `feature-manifest.json` and OpenTofu plan tests.
 - Added SIEM audit log streaming variables (`audit_webhook_url`, `audit_otlp_endpoint`, `audit_s3_bucket`, `audit_s3_endpoint`, `audit_s3_region`, `audit_s3_prefix`, `audit_policy_file`) across the root module, all 18 provider modules, `templates/install.sh.tftpl`, `feature-manifest.json`, and `tests/bootstrap.tftest.hcl`.
