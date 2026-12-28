@@ -303,3 +303,39 @@ variable "gpu_time_slicing_replicas" {
     error_message = "gpu_time_slicing_replicas must be an integer >= 1."
   }
 }
+
+variable "node_problem_detector" {
+  description = "Enable built-in Node Problem Detector continuous health monitoring on this worker (--node-problem-detector). Enabled by default."
+  type        = bool
+  default     = true
+}
+
+variable "npd_interval_secs" {
+  description = "Node Problem Detector evaluation interval in seconds (--npd-interval-secs)."
+  type        = number
+  default     = 30
+}
+
+variable "npd_disk_pressure_pct" {
+  description = "Disk usage percentage threshold triggering DiskPressure (--npd-disk-pressure-pct, 1..=100)."
+  type        = number
+  default     = 85
+}
+
+variable "npd_memory_pressure_pct" {
+  description = "Memory usage percentage threshold triggering MemoryPressure (--npd-memory-pressure-pct, 1..=100)."
+  type        = number
+  default     = 90
+}
+
+variable "npd_pid_pressure_pct" {
+  description = "PID usage percentage threshold triggering PIDPressure (--npd-pid-pressure-pct, 1..=100)."
+  type        = number
+  default     = 85
+}
+
+variable "npd_oom_burst_threshold" {
+  description = "Number of OOM kills within the sliding window triggering FrequentOOM (--npd-oom-burst-threshold)."
+  type        = number
+  default     = 3
+}

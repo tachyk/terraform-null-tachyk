@@ -42,6 +42,12 @@ locals {
     runtime                   = var.runtime
     image_store               = var.image_store
     enable_local_csi          = var.enable_local_csi ? "true" : "false"
+    node_problem_detector     = var.node_problem_detector ? "true" : "false"
+    npd_interval_secs         = tostring(var.npd_interval_secs)
+    npd_disk_pressure_pct     = tostring(var.npd_disk_pressure_pct)
+    npd_memory_pressure_pct   = tostring(var.npd_memory_pressure_pct)
+    npd_pid_pressure_pct      = tostring(var.npd_pid_pressure_pct)
+    npd_oom_burst_threshold   = tostring(var.npd_oom_burst_threshold)
     local_storage_path        = var.local_storage_path
     registry_mirror           = var.registry_mirror
     enable_gpu_cdi            = var.enable_gpu_cdi ? "true" : "false"
