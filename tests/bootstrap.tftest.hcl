@@ -751,3 +751,64 @@ run "gpu_time_slicing_rejects_zero" {
 
   expect_failures = [var.gpu_time_slicing_replicas]
 }
+
+run "node_problem_detector_and_auto_remediation" {
+  command = plan
+
+  variables {
+    cluster_name                  = "npd-remediate"
+    tachyk_version                = "0.3.0"
+    control_plane_count           = 1
+    control_plane_private_ips     = ["10.0.4.10"]
+    api_endpoint_host             = "10.0.4.10"
+    node_problem_detector         = true
+    npd_interval_secs             = 15
+    npd_disk_pressure_pct         = 80
+    npd_memory_pressure_pct       = 88
+    npd_pid_pressure_pct          = 82
+    npd_oom_burst_threshold       = 2
+    auto_remediation              = true
+    remediation_max_unavailable   = "25%"
+    remediation_cooldown          = "5m"
+    remediation_heartbeat_timeout = "45s"
+    remediation_drain_grace_secs  = 20
+    remediation_provider          = "hetzner"
+    remediation_webhook           = "https://ops.example.com/tachyk/replace"
+    remediation_dry_run           = true
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "NODE_PROBLEM_DETECTOR=\"true\"")
+    error_message = "Expected NODE_PROBLEM_DETECTOR=true in control-plane user-data."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "AUTO_REMEDIATION=\"true\"")
+    error_message = "Expected AUTO_REMEDIATION=true in control-plane user-data."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "REMEDIATION_MAX_UNAVAILABLE=\"25%\"")
+    error_message = "Expected REMEDIATION_MAX_UNAVAILABLE=25% in control-plane user-data."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "REMEDIATION_PROVIDER=\"hetzner\"")
+    error_message = "Expected REMEDIATION_PROVIDER=hetzner in control-plane user-data."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "--remediation-dry-run")
+    error_message = "Expected --remediation-dry-run flag in control-plane user-data."
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "NPD_INTERVAL_SECS=\"15\"")
+    error_message = "Expected NPD_INTERVAL_SECS=15 in worker user-data."
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "NPD_DISK_PRESSURE_PCT=\"80\"")
+    error_message = "Expected NPD_DISK_PRESSURE_PCT=80 in worker user-data."
+  }
+}

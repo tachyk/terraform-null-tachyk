@@ -934,6 +934,237 @@
       "provider_modules_covered": true,
       "variable": "gpu_time_slicing_replicas",
       "status": "covered"
+    },
+    {
+      "id": "serve_node_problem_detector",
+      "command": "serve",
+      "flag": "--node-problem-detector",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "node_problem_detector",
+      "status": "covered"
+    },
+    {
+      "id": "serve_auto_remediation",
+      "command": "serve",
+      "flag": "--auto-remediation",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "auto_remediation",
+      "status": "covered"
+    },
+    {
+      "id": "serve_remediation_max_unavailable",
+      "command": "serve",
+      "flag": "--remediation-max-unavailable",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "remediation_max_unavailable",
+      "status": "covered"
+    },
+    {
+      "id": "serve_remediation_cooldown",
+      "command": "serve",
+      "flag": "--remediation-cooldown",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "remediation_cooldown",
+      "status": "covered"
+    },
+    {
+      "id": "serve_remediation_heartbeat_timeout",
+      "command": "serve",
+      "flag": "--remediation-heartbeat-timeout",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "remediation_heartbeat_timeout",
+      "status": "covered"
+    },
+    {
+      "id": "serve_remediation_drain_grace_secs",
+      "command": "serve",
+      "flag": "--remediation-drain-grace-secs",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "remediation_drain_grace_secs",
+      "status": "covered"
+    },
+    {
+      "id": "serve_remediation_provider",
+      "command": "serve",
+      "flag": "--remediation-provider",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "remediation_provider",
+      "status": "covered"
+    },
+    {
+      "id": "serve_remediation_webhook",
+      "command": "serve",
+      "flag": "--remediation-webhook",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "remediation_webhook",
+      "status": "covered"
+    },
+    {
+      "id": "serve_remediation_dry_run",
+      "command": "serve",
+      "flag": "--remediation-dry-run",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "remediation_dry_run",
+      "status": "covered"
+    },
+    {
+      "id": "agent_node_problem_detector",
+      "command": "agent",
+      "flag": "--node-problem-detector",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "node_problem_detector",
+      "status": "covered"
+    },
+    {
+      "id": "agent_npd_interval_secs",
+      "command": "agent",
+      "flag": "--npd-interval-secs",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "npd_interval_secs",
+      "status": "covered"
+    },
+    {
+      "id": "agent_npd_disk_pressure_pct",
+      "command": "agent",
+      "flag": "--npd-disk-pressure-pct",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "npd_disk_pressure_pct",
+      "status": "covered"
+    },
+    {
+      "id": "agent_npd_memory_pressure_pct",
+      "command": "agent",
+      "flag": "--npd-memory-pressure-pct",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "npd_memory_pressure_pct",
+      "status": "covered"
+    },
+    {
+      "id": "agent_npd_pid_pressure_pct",
+      "command": "agent",
+      "flag": "--npd-pid-pressure-pct",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "npd_pid_pressure_pct",
+      "status": "covered"
+    },
+    {
+      "id": "agent_npd_oom_burst_threshold",
+      "command": "agent",
+      "flag": "--npd-oom-burst-threshold",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "npd_oom_burst_threshold",
+      "status": "covered"
+    },
+    {
+      "id": "join_node_problem_detector",
+      "command": "join",
+      "flag": "--node-problem-detector",
+      "modules": [
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "node_problem_detector",
+      "status": "covered"
+    },
+    {
+      "id": "join_npd_interval_secs",
+      "command": "join",
+      "flag": "--npd-interval-secs",
+      "modules": [
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "npd_interval_secs",
+      "status": "covered"
+    },
+    {
+      "id": "join_npd_disk_pressure_pct",
+      "command": "join",
+      "flag": "--npd-disk-pressure-pct",
+      "modules": [
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "npd_disk_pressure_pct",
+      "status": "covered"
+    },
+    {
+      "id": "join_npd_memory_pressure_pct",
+      "command": "join",
+      "flag": "--npd-memory-pressure-pct",
+      "modules": [
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "npd_memory_pressure_pct",
+      "status": "covered"
+    },
+    {
+      "id": "join_npd_pid_pressure_pct",
+      "command": "join",
+      "flag": "--npd-pid-pressure-pct",
+      "modules": [
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "npd_pid_pressure_pct",
+      "status": "covered"
+    },
+    {
+      "id": "join_npd_oom_burst_threshold",
+      "command": "join",
+      "flag": "--npd-oom-burst-threshold",
+      "modules": [
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "npd_oom_burst_threshold",
+      "status": "covered"
     }
   ]
 }
