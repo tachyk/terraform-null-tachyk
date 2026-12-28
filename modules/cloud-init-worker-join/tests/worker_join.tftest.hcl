@@ -143,3 +143,19 @@ run "worker_join_wg_auto_mesh_flags" {
     error_message = "Worker join script must guard WireGuard auto-mesh flags with has_flag."
   }
 }
+
+run "worker_join_local_path_csi_flags" {
+  command = plan
+
+  variables {
+    control_plane_url  = "10.0.1.10:7443"
+    join_token         = "test-join-token"
+    enable_local_csi   = false
+    local_storage_path = "/srv/tachyk-local-csi"
+  }
+
+  assert {
+    condition     = strcontains(output.bootstrap_script, "ENABLE_LOCAL_CSI=\"false\"") && strcontains(output.bootstrap_script, "LOCAL_STORAGE_PATH=\"/srv/tachyk-local-csi\"")
+    error_message = "Worker join script must wire ENABLE_LOCAL_CSI and LOCAL_STORAGE_PATH."
+  }
+}

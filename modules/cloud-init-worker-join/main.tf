@@ -41,6 +41,8 @@ locals {
     node_name           = var.node_name
     runtime             = var.runtime
     image_store         = var.image_store
+    enable_local_csi    = var.enable_local_csi ? "true" : "false"
+    local_storage_path  = var.local_storage_path
     registry_mirror     = var.registry_mirror
     overlay_mode        = var.overlay_mode
     overlay_interface   = var.overlay_interface
