@@ -15,6 +15,7 @@
 - Expose `dns_upstreams` (`--dns-upstream`) and `dns_cache_size` (`--dns-cache-size`) across the root module, all 18 provider modules, and `modules/cloud-init-worker-join`, and sync `feature-manifest.json` to `tachyk/tachyk` `0f118a3`.
 
 ### Added
+- Built-in local-path CSI driver and `VolumeSnapshot` configuration (`enable_local_csi`, `local_storage_path`) wired through the root bootstrap module, all 18 provider modules, and `modules/cloud-init-worker-join` (`--enable-local-csi` and `--local-storage-path` on `serve`, `agent`, and `join`), plus synced `feature-manifest.json` and OpenTofu plan tests.
 - Added optional WireGuard auto-mesh and NAT relay variables (`enable_wg_auto_mesh`, `enable_wg_relay`, `wg_relay_addr`, defaulting to `false` / `""`) to the root module, all 18 provider modules, and `modules/cloud-init-worker-join`, guarded with `has_flag` in `templates/install.sh.tftpl` and `worker-join.sh.tftpl`. Updated `feature-manifest.json`, CI template validation, and OpenTofu test coverage.
 - Added `image_store` (`auto` | `composefs` | `overlayfs`, default `auto`) across the root module, all 18 provider modules, and `modules/cloud-init-worker-join` to configure `--image-store` for the `composefs`/`EROFS` content-addressed image store.
 - Exposed optional `enable_ebpf_lb` (`--ebpf-lb`) and `enable_ebpf_policy` (`--ebpf-policy`) boolean variables (default `false`) across the root module, all 18 provider modules, and `modules/cloud-init-worker-join`, synced to `tachyk/tachyk` `4835bd0`.
