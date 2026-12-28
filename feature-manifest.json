@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "tachyk_source_repo": "tachyk/tachyk",
-  "tachyk_synced_commit": "e13d074",
+  "tachyk_synced_commit": "38b83d6",
   "features": [
     {
       "id": "kernel_pin_cores",
@@ -622,6 +622,94 @@
       ],
       "provider_modules_covered": true,
       "variable": "registry_mirror_offline",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_endpoint",
+      "command": "serve",
+      "flag": "--s3-backup-endpoint",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_endpoint",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_bucket",
+      "command": "serve",
+      "flag": "--s3-backup-bucket",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_bucket",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_region",
+      "command": "serve",
+      "flag": "--s3-backup-region",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_region",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_prefix",
+      "command": "serve",
+      "flag": "--s3-backup-prefix",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_prefix",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_interval",
+      "command": "serve",
+      "flag": "--s3-backup-interval",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_interval",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_retention",
+      "command": "serve",
+      "flag": "--s3-backup-retention",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_retention",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_encryption_key_file",
+      "command": "serve",
+      "flag": "--s3-backup-encryption-key-file",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_encryption_key_file",
+      "status": "covered"
+    },
+    {
+      "id": "s3_credentials_file",
+      "command": "serve",
+      "flag": "--s3-credentials-file",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_credentials_file",
       "status": "covered"
     }
   ]

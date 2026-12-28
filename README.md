@@ -174,6 +174,20 @@ The root module and all 18 provider modules expose optional variables for the bu
 - `registry_mirror_max_cache_bytes` — maximum disk cache size passed as `--max-cache-bytes` (default `10737418240`; `0` disables LRU eviction).
 - `registry_mirror_upstreams` — list of `<host>=<http(s)://upstream>` rewrite rules passed as repeatable `--mirror` flags.
 - `registry_mirror_offline` — runs the mirror in strict air-gap `--offline` mode with no outbound network calls (default `false`). Use `tachyk image export` / `tachyk image import` to preload OCI Image Layout bundles.
+
+
+### Scheduled Encrypted S3 Backups
+
+| Variable | Type | Default | Description |
+| --- | --- | --- | --- |
+| `s3_backup_endpoint` | `string` | `""` | Custom S3-compatible endpoint URL (AWS S3, Cloudflare R2, Hetzner, Scaleway, MinIO). |
+| `s3_backup_bucket` | `string` | `""` | S3 bucket name for scheduled cluster backups (requires `s3_backup_interval`). |
+| `s3_backup_region` | `string` | `"us-east-1"` | S3 region name for scheduled cluster backups. |
+| `s3_backup_prefix` | `string` | `"tachyk-backups"` | Object key prefix for scheduled S3 cluster backups. |
+| `s3_backup_interval` | `string` | `""` | Interval between scheduled S3 cluster backups (e.g. `1h`, `6h`, `24h`). |
+| `s3_backup_retention` | `number` | `24` | Number of recent scheduled S3 backups to retain (`0` disables pruning). |
+| `s3_backup_encryption_key_file` | `string` | `""` | Path on control-plane nodes to a 256-bit AEAD backup encryption key file. |
+| `s3_credentials_file` | `string` | `""` | Path on control-plane nodes to an S3 credentials file (JSON or INI/env). |
 - `registry_mirror` — optional mirror URL (e.g. `http://10.0.0.10:5000`) passed as `--registry-mirror` to `tachyk agent` and, through `modules/cloud-init-worker-join`, to `tachyk join`.
 
 Each flag is only passed when the installed `tachyk` binary lists it in `--help`, so older releases still boot.
