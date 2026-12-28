@@ -636,3 +636,49 @@ run "local_path_csi_defaults_and_override" {
     error_message = "Worker user-data must wire ENABLE_LOCAL_CSI and LOCAL_STORAGE_PATH."
   }
 }
+
+run "siem_audit_streaming_flags_render" {
+  command = plan
+
+  variables {
+    cluster_name        = "siem-audit-test"
+    api_endpoint_host   = "10.0.1.20"
+    control_plane_count = 1
+    audit_webhook_url   = "https://siem.example.com/k8s/audit"
+    audit_otlp_endpoint = "https://otel.example.com:4318"
+    audit_s3_bucket     = "cluster-audit-archive"
+    audit_s3_endpoint   = "https://s3.fr-par.scw.cloud"
+    audit_s3_region     = "fr-par"
+    audit_s3_prefix     = "prod/audit"
+    audit_policy_file   = "/etc/tachyk/audit-policy.yaml"
+  }
+
+  assert {
+    condition = (
+      strcontains(output.control_plane_user_data[0], "AUDIT_WEBHOOK_URL=\"https://siem.example.com/k8s/audit\"") &&
+      strcontains(output.control_plane_user_data[0], "AUDIT_OTLP_ENDPOINT=\"https://otel.example.com:4318\"") &&
+      strcontains(output.control_plane_user_data[0], "AUDIT_S3_BUCKET=\"cluster-audit-archive\"") &&
+      strcontains(output.control_plane_user_data[0], "AUDIT_S3_ENDPOINT=\"https://s3.fr-par.scw.cloud\"") &&
+      strcontains(output.control_plane_user_data[0], "AUDIT_S3_REGION=\"fr-par\"") &&
+      strcontains(output.control_plane_user_data[0], "AUDIT_S3_PREFIX=\"prod/audit\"") &&
+      strcontains(output.control_plane_user_data[0], "AUDIT_POLICY_FILE=\"/etc/tachyk/audit-policy.yaml\"") &&
+      strcontains(output.control_plane_user_data[0], "--audit-webhook-url") &&
+      strcontains(output.control_plane_user_data[0], "--audit-otlp-endpoint") &&
+      strcontains(output.control_plane_user_data[0], "--audit-s3-bucket") &&
+      strcontains(output.control_plane_user_data[0], "--audit-policy-file")
+    )
+    error_message = "Control-plane bootstrap must wire all SIEM audit streaming flags."
+  }
+}
+
+run "siem_audit_rejects_invalid_webhook_url" {
+  command = plan
+
+  variables {
+    cluster_name      = "siem-audit-invalid"
+    api_endpoint_host = "10.0.1.20"
+    audit_webhook_url = "ftp://invalid.example.com/audit"
+  }
+
+  expect_failures = [var.audit_webhook_url]
+}

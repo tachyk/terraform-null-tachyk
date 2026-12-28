@@ -194,6 +194,19 @@ The root module and all 18 provider modules expose optional variables for the bu
 | Variable | Type | Default | Description |
 | --- | --- | --- | --- |
 | `multi_tenancy_isolation` | `bool` | `false` | Enables `tachyk serve --multi-tenancy-isolation` (default-deny cross-namespace Service/DNS discovery and traffic, plus baseline Pod Security Standards on tenant namespaces). |
+
+### SIEM Audit Log Streaming
+
+| Variable | Type | Default | Description |
+| --- | --- | --- | --- |
+| `audit_webhook_url` | `string` | `""` | Optional Webhook SIEM sink URL for batched Kubernetes `audit.k8s.io/v1` EventList POSTs |
+| `audit_otlp_endpoint` | `string` | `""` | Optional OpenTelemetry OTLP/HTTP JSON endpoint for SIEM audit log streaming (`/v1/logs`) |
+| `audit_s3_bucket` | `string` | `""` | Optional S3 bucket name for partitioned JSONL SIEM audit log archival |
+| `audit_s3_endpoint` | `string` | `""` | Optional custom S3-compatible endpoint URL (Cloudflare R2, MinIO, Hetzner/Scaleway S3) |
+| `audit_s3_region` | `string` | `"us-east-1"` | AWS/S3 region used for SigV4 signing of S3 SIEM audit uploads |
+| `audit_s3_prefix` | `string` | `"tachyk-audit"` | Key prefix for partitioned S3 JSONL SIEM audit objects |
+| `audit_policy_file` | `string` | `""` | Optional path to a Kubernetes `audit.k8s.io/v1` Policy YAML/JSON file |
+
 - `registry_mirror` — optional mirror URL (e.g. `http://10.0.0.10:5000`) passed as `--registry-mirror` to `tachyk agent` and, through `modules/cloud-init-worker-join`, to `tachyk join`.
 
 Each flag is only passed when the installed `tachyk` binary lists it in `--help`, so older releases still boot.
