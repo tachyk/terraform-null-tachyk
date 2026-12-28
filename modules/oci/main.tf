@@ -146,6 +146,7 @@ module "bootstrap" {
   s3_backup_retention             = var.s3_backup_retention
   s3_backup_encryption_key_file   = var.s3_backup_encryption_key_file
   s3_credentials_file             = var.s3_credentials_file
+  multi_tenancy_isolation         = var.multi_tenancy_isolation
   image_store                     = var.image_store
   registry_mirror                 = var.registry_mirror
   enable_registry_mirror          = var.enable_registry_mirror
