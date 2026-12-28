@@ -599,3 +599,60 @@ variable "local_storage_path" {
     error_message = "local_storage_path must be a non-empty absolute path."
   }
 }
+
+variable "audit_webhook_url" {
+  description = "Optional Webhook SIEM sink URL for batched Kubernetes audit.k8s.io/v1 EventList POSTs."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.audit_webhook_url == "" || can(regex("^https?://", var.audit_webhook_url))
+    error_message = "audit_webhook_url must be empty or start with http:// or https://."
+  }
+}
+
+variable "audit_otlp_endpoint" {
+  description = "Optional OpenTelemetry OTLP/HTTP JSON endpoint for SIEM audit log streaming (/v1/logs)."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.audit_otlp_endpoint == "" || can(regex("^https?://", var.audit_otlp_endpoint))
+    error_message = "audit_otlp_endpoint must be empty or start with http:// or https://."
+  }
+}
+
+variable "audit_s3_bucket" {
+  description = "Optional S3 bucket name for partitioned JSONL SIEM audit log archival."
+  type        = string
+  default     = ""
+}
+
+variable "audit_s3_endpoint" {
+  description = "Optional custom S3-compatible endpoint URL for SIEM audit log archival (Cloudflare R2, MinIO, Hetzner/Scaleway S3)."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.audit_s3_endpoint == "" || can(regex("^https?://", var.audit_s3_endpoint))
+    error_message = "audit_s3_endpoint must be empty or start with http:// or https://."
+  }
+}
+
+variable "audit_s3_region" {
+  description = "AWS/S3 region used for SigV4 signing of S3 SIEM audit uploads."
+  type        = string
+  default     = "us-east-1"
+}
+
+variable "audit_s3_prefix" {
+  description = "Key prefix for partitioned S3 JSONL SIEM audit objects (prefix/YYYY/MM/DD/HH/...jsonl.gz)."
+  type        = string
+  default     = "tachyk-audit"
+}
+
+variable "audit_policy_file" {
+  description = "Optional path on control-plane nodes to a Kubernetes audit.k8s.io/v1 Policy YAML/JSON file."
+  type        = string
+  default     = ""
+}

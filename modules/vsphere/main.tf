@@ -68,6 +68,13 @@ module "bootstrap" {
   s3_backup_retention             = var.s3_backup_retention
   s3_backup_encryption_key_file   = var.s3_backup_encryption_key_file
   s3_credentials_file             = var.s3_credentials_file
+  audit_webhook_url               = var.audit_webhook_url
+  audit_otlp_endpoint             = var.audit_otlp_endpoint
+  audit_s3_bucket                 = var.audit_s3_bucket
+  audit_s3_endpoint               = var.audit_s3_endpoint
+  audit_s3_region                 = var.audit_s3_region
+  audit_s3_prefix                 = var.audit_s3_prefix
+  audit_policy_file               = var.audit_policy_file
   multi_tenancy_isolation         = var.multi_tenancy_isolation
   image_store                     = var.image_store
   enable_local_csi                = var.enable_local_csi

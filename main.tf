@@ -117,6 +117,13 @@ locals {
               s3_backup_retention             = tostring(var.s3_backup_retention)
               s3_backup_encryption_key_file   = var.s3_backup_encryption_key_file
               s3_credentials_file             = var.s3_credentials_file
+              audit_webhook_url               = var.audit_webhook_url
+              audit_otlp_endpoint             = var.audit_otlp_endpoint
+              audit_s3_bucket                 = var.audit_s3_bucket
+              audit_s3_endpoint               = var.audit_s3_endpoint
+              audit_s3_region                 = var.audit_s3_region
+              audit_s3_prefix                 = var.audit_s3_prefix
+              audit_policy_file               = var.audit_policy_file
               multi_tenancy_isolation         = tostring(var.multi_tenancy_isolation)
               agent_runtime                   = var.agent_runtime
               image_store                     = var.image_store
@@ -216,6 +223,13 @@ locals {
             s3_backup_retention             = "24"
             s3_backup_encryption_key_file   = ""
             s3_credentials_file             = ""
+            audit_webhook_url               = ""
+            audit_otlp_endpoint             = ""
+            audit_s3_bucket                 = ""
+            audit_s3_endpoint               = ""
+            audit_s3_region                 = "us-east-1"
+            audit_s3_prefix                 = "tachyk-audit"
+            audit_policy_file               = ""
             multi_tenancy_isolation         = "false"
             agent_runtime                   = var.agent_runtime
             image_store                     = var.image_store
