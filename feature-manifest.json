@@ -865,6 +865,39 @@
       "provider_modules_covered": true,
       "variable": "audit_policy_file",
       "status": "covered"
+    },
+    {
+      "id": "spiffe_trust_domain",
+      "command": "serve",
+      "flag": "--spiffe-trust-domain",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "spiffe_trust_domain",
+      "status": "covered"
+    },
+    {
+      "id": "spiffe_svid_ttl",
+      "command": "serve",
+      "flag": "--spiffe-svid-ttl",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "spiffe_svid_ttl",
+      "status": "covered"
+    },
+    {
+      "id": "enable_pod_mtls",
+      "command": "serve",
+      "flag": "--enable-pod-mtls",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_pod_mtls",
+      "status": "covered"
     }
   ]
 }
