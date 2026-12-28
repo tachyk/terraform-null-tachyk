@@ -13,6 +13,12 @@ RUNTIME="${runtime}"
 IMAGE_STORE="${image_store}"
 ENABLE_LOCAL_CSI="${enable_local_csi}"
 LOCAL_STORAGE_PATH="${local_storage_path}"
+NODE_PROBLEM_DETECTOR="${node_problem_detector}"
+NPD_INTERVAL_SECS="${npd_interval_secs}"
+NPD_DISK_PRESSURE_PCT="${npd_disk_pressure_pct}"
+NPD_MEMORY_PRESSURE_PCT="${npd_memory_pressure_pct}"
+NPD_PID_PRESSURE_PCT="${npd_pid_pressure_pct}"
+NPD_OOM_BURST_THRESHOLD="${npd_oom_burst_threshold}"
 REGISTRY_MIRROR="${registry_mirror}"
 ENABLE_GPU_CDI="${enable_gpu_cdi}"
 GPU_CDI_DIR="${gpu_cdi_dir}"
@@ -99,6 +105,24 @@ if has_flag "$${JOIN_HELP}" "--enable-local-csi"; then
 fi
 if [ -n "$${LOCAL_STORAGE_PATH}" ] && has_flag "$${JOIN_HELP}" "--local-storage-path"; then
   JOIN_FLAGS="$${JOIN_FLAGS} --local-storage-path $${LOCAL_STORAGE_PATH}"
+fi
+if has_flag "$${JOIN_HELP}" "--node-problem-detector"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --node-problem-detector=$${NODE_PROBLEM_DETECTOR}"
+fi
+if [ -n "$${NPD_INTERVAL_SECS}" ] && has_flag "$${JOIN_HELP}" "--npd-interval-secs"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --npd-interval-secs $${NPD_INTERVAL_SECS}"
+fi
+if [ -n "$${NPD_DISK_PRESSURE_PCT}" ] && has_flag "$${JOIN_HELP}" "--npd-disk-pressure-pct"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --npd-disk-pressure-pct $${NPD_DISK_PRESSURE_PCT}"
+fi
+if [ -n "$${NPD_MEMORY_PRESSURE_PCT}" ] && has_flag "$${JOIN_HELP}" "--npd-memory-pressure-pct"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --npd-memory-pressure-pct $${NPD_MEMORY_PRESSURE_PCT}"
+fi
+if [ -n "$${NPD_PID_PRESSURE_PCT}" ] && has_flag "$${JOIN_HELP}" "--npd-pid-pressure-pct"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --npd-pid-pressure-pct $${NPD_PID_PRESSURE_PCT}"
+fi
+if [ -n "$${NPD_OOM_BURST_THRESHOLD}" ] && has_flag "$${JOIN_HELP}" "--npd-oom-burst-threshold"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --npd-oom-burst-threshold $${NPD_OOM_BURST_THRESHOLD}"
 fi
 if [ -n "$${REGISTRY_MIRROR}" ] && has_flag "$${JOIN_HELP}" "--registry-mirror"; then
   JOIN_FLAGS="$${JOIN_FLAGS} --registry-mirror $${REGISTRY_MIRROR}"

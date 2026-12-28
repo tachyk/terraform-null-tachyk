@@ -62,6 +62,20 @@ AGENT_RUNTIME="${agent_runtime}"
 IMAGE_STORE="${image_store}"
 ENABLE_LOCAL_CSI="${enable_local_csi}"
 LOCAL_STORAGE_PATH="${local_storage_path}"
+NODE_PROBLEM_DETECTOR="${node_problem_detector}"
+NPD_INTERVAL_SECS="${npd_interval_secs}"
+NPD_DISK_PRESSURE_PCT="${npd_disk_pressure_pct}"
+NPD_MEMORY_PRESSURE_PCT="${npd_memory_pressure_pct}"
+NPD_PID_PRESSURE_PCT="${npd_pid_pressure_pct}"
+NPD_OOM_BURST_THRESHOLD="${npd_oom_burst_threshold}"
+AUTO_REMEDIATION="${auto_remediation}"
+REMEDIATION_MAX_UNAVAILABLE="${remediation_max_unavailable}"
+REMEDIATION_COOLDOWN="${remediation_cooldown}"
+REMEDIATION_HEARTBEAT_TIMEOUT="${remediation_heartbeat_timeout}"
+REMEDIATION_DRAIN_GRACE_SECS="${remediation_drain_grace_secs}"
+REMEDIATION_PROVIDER="${remediation_provider}"
+REMEDIATION_WEBHOOK="${remediation_webhook}"
+REMEDIATION_DRY_RUN="${remediation_dry_run}"
 REGISTRY_MIRROR="${registry_mirror}"
 ENABLE_REGISTRY_MIRROR="${enable_registry_mirror}"
 REGISTRY_MIRROR_BIND="${registry_mirror_bind}"
@@ -379,6 +393,33 @@ fi
 if [ -n "$${LOCAL_STORAGE_PATH}" ] && has_flag "$${SERVE_HELP}" "--local-storage-path"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --local-storage-path $${LOCAL_STORAGE_PATH}"
 fi
+if has_flag "$${SERVE_HELP}" "--node-problem-detector"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --node-problem-detector=$${NODE_PROBLEM_DETECTOR}"
+fi
+if [ "$${AUTO_REMEDIATION}" = "true" ] && has_flag "$${SERVE_HELP}" "--auto-remediation"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --auto-remediation"
+  if [ -n "$${REMEDIATION_MAX_UNAVAILABLE}" ] && has_flag "$${SERVE_HELP}" "--remediation-max-unavailable"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --remediation-max-unavailable $${REMEDIATION_MAX_UNAVAILABLE}"
+  fi
+  if [ -n "$${REMEDIATION_COOLDOWN}" ] && has_flag "$${SERVE_HELP}" "--remediation-cooldown"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --remediation-cooldown $${REMEDIATION_COOLDOWN}"
+  fi
+  if [ -n "$${REMEDIATION_HEARTBEAT_TIMEOUT}" ] && has_flag "$${SERVE_HELP}" "--remediation-heartbeat-timeout"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --remediation-heartbeat-timeout $${REMEDIATION_HEARTBEAT_TIMEOUT}"
+  fi
+  if [ -n "$${REMEDIATION_DRAIN_GRACE_SECS}" ] && has_flag "$${SERVE_HELP}" "--remediation-drain-grace-secs"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --remediation-drain-grace-secs $${REMEDIATION_DRAIN_GRACE_SECS}"
+  fi
+  if [ -n "$${REMEDIATION_PROVIDER}" ] && has_flag "$${SERVE_HELP}" "--remediation-provider"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --remediation-provider $${REMEDIATION_PROVIDER}"
+  fi
+  if [ -n "$${REMEDIATION_WEBHOOK}" ] && has_flag "$${SERVE_HELP}" "--remediation-webhook"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --remediation-webhook $${REMEDIATION_WEBHOOK}"
+  fi
+  if [ "$${REMEDIATION_DRY_RUN}" = "true" ] && has_flag "$${SERVE_HELP}" "--remediation-dry-run"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --remediation-dry-run"
+  fi
+fi
 if [ -n "$${OIDC_ISSUER_URL}" ] && has_flag "$${SERVE_HELP}" "--oidc-issuer-url"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --oidc-issuer-url $${OIDC_ISSUER_URL}"
   if [ -n "$${OIDC_CLIENT_ID}" ] && has_flag "$${SERVE_HELP}" "--oidc-client-id"; then
@@ -527,6 +568,24 @@ if has_flag "$${AGENT_HELP}" "--enable-local-csi"; then
 fi
 if [ -n "$${LOCAL_STORAGE_PATH}" ] && has_flag "$${AGENT_HELP}" "--local-storage-path"; then
   AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --local-storage-path $${LOCAL_STORAGE_PATH}"
+fi
+if has_flag "$${AGENT_HELP}" "--node-problem-detector"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --node-problem-detector=$${NODE_PROBLEM_DETECTOR}"
+fi
+if [ -n "$${NPD_INTERVAL_SECS}" ] && has_flag "$${AGENT_HELP}" "--npd-interval-secs"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --npd-interval-secs $${NPD_INTERVAL_SECS}"
+fi
+if [ -n "$${NPD_DISK_PRESSURE_PCT}" ] && has_flag "$${AGENT_HELP}" "--npd-disk-pressure-pct"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --npd-disk-pressure-pct $${NPD_DISK_PRESSURE_PCT}"
+fi
+if [ -n "$${NPD_MEMORY_PRESSURE_PCT}" ] && has_flag "$${AGENT_HELP}" "--npd-memory-pressure-pct"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --npd-memory-pressure-pct $${NPD_MEMORY_PRESSURE_PCT}"
+fi
+if [ -n "$${NPD_PID_PRESSURE_PCT}" ] && has_flag "$${AGENT_HELP}" "--npd-pid-pressure-pct"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --npd-pid-pressure-pct $${NPD_PID_PRESSURE_PCT}"
+fi
+if [ -n "$${NPD_OOM_BURST_THRESHOLD}" ] && has_flag "$${AGENT_HELP}" "--npd-oom-burst-threshold"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --npd-oom-burst-threshold $${NPD_OOM_BURST_THRESHOLD}"
 fi
 if [ -n "$${REGISTRY_MIRROR}" ] && has_flag "$${AGENT_HELP}" "--registry-mirror"; then
   AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --registry-mirror $${REGISTRY_MIRROR}"
