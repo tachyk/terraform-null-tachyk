@@ -220,3 +220,11 @@ module "tachyk" {
   registry_mirror           = "http://10.0.0.10:5000"
 }
 ```
+
+### Zero-Config Pod-to-Pod mTLS (SPIFFE)
+
+| Variable | Type | Default | Description |
+| --- | --- | --- | --- |
+| `spiffe_trust_domain` | `string` | `"cluster.local"` | SPIFFE trust domain for the built-in workload identity CA (`--spiffe-trust-domain`). |
+| `spiffe_svid_ttl` | `string` | `"1h"` | Default lifetime for issued pod X.509-SVIDs and JWT-SVIDs (`--spiffe-svid-ttl`). |
+| `enable_pod_mtls` | `bool` | `false` | Automatically project SPIFFE X.509-SVID and JWT-SVID bundles into all pods (`--enable-pod-mtls`). |
