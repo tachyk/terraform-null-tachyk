@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "tachyk_source_repo": "tachyk/tachyk",
-  "tachyk_synced_commit": "38b83d6",
+  "tachyk_synced_commit": "06d6dad",
   "features": [
     {
       "id": "kernel_pin_cores",
@@ -710,6 +710,17 @@
       ],
       "provider_modules_covered": true,
       "variable": "s3_credentials_file",
+      "status": "covered"
+    },
+    {
+      "id": "multi_tenancy_isolation",
+      "command": "serve",
+      "flag": "--multi-tenancy-isolation",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "multi_tenancy_isolation",
       "status": "covered"
     }
   ]

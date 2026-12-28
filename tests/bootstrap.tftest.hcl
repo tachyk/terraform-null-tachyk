@@ -594,3 +594,22 @@ run "s3_backup_rejects_invalid_endpoint" {
 
   expect_failures = [var.s3_backup_endpoint]
 }
+
+run "multi_tenancy_isolation_flag_renders" {
+  command = plan
+
+  variables {
+    cluster_name            = "mt-isolation-test"
+    api_endpoint_host       = "10.0.1.10"
+    control_plane_count     = 1
+    multi_tenancy_isolation = true
+  }
+
+  assert {
+    condition = (
+      strcontains(output.control_plane_user_data[0], "MULTI_TENANCY_ISOLATION=\"true\"") &&
+      strcontains(output.control_plane_user_data[0], "--multi-tenancy-isolation")
+    )
+    error_message = "Control-plane bootstrap must wire --multi-tenancy-isolation when multi_tenancy_isolation = true."
+  }
+}

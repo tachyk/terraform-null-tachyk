@@ -117,6 +117,7 @@ locals {
               s3_backup_retention             = tostring(var.s3_backup_retention)
               s3_backup_encryption_key_file   = var.s3_backup_encryption_key_file
               s3_credentials_file             = var.s3_credentials_file
+              multi_tenancy_isolation         = tostring(var.multi_tenancy_isolation)
               agent_runtime                   = var.agent_runtime
               image_store                     = var.image_store
               registry_mirror                 = var.registry_mirror
@@ -213,6 +214,7 @@ locals {
             s3_backup_retention             = "24"
             s3_backup_encryption_key_file   = ""
             s3_credentials_file             = ""
+            multi_tenancy_isolation         = "false"
             agent_runtime                   = var.agent_runtime
             image_store                     = var.image_store
             registry_mirror                 = var.registry_mirror

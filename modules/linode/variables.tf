@@ -538,3 +538,9 @@ variable "s3_credentials_file" {
   type        = string
   default     = ""
 }
+
+variable "multi_tenancy_isolation" {
+  description = "Enable cluster-wide strict multi-tenancy namespace isolation (blocks cross-namespace Service/DNS discovery and traffic by default and enforces baseline Pod Security Standards on tenant namespaces)."
+  type        = bool
+  default     = false
+}
