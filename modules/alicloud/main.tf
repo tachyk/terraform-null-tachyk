@@ -135,6 +135,9 @@ module "bootstrap" {
   registry_mirror_max_cache_bytes = var.registry_mirror_max_cache_bytes
   registry_mirror_upstreams       = var.registry_mirror_upstreams
   registry_mirror_offline         = var.registry_mirror_offline
+  enable_gpu_cdi                  = var.enable_gpu_cdi
+  gpu_cdi_dir                     = var.gpu_cdi_dir
+  gpu_time_slicing_replicas       = var.gpu_time_slicing_replicas
   agent_runtime                   = var.agent_runtime
   overlay_interface               = var.overlay_interface
   overlay_wg_key_file             = var.overlay_wg_key_file
