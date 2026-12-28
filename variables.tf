@@ -749,3 +749,142 @@ variable "gpu_time_slicing_replicas" {
     error_message = "gpu_time_slicing_replicas must be an integer >= 1."
   }
 }
+
+variable "node_problem_detector" {
+  description = "Enable built-in Node Problem Detector continuous health monitoring on nodes (--node-problem-detector). Enabled by default."
+  type        = bool
+  default     = true
+}
+
+variable "npd_interval_secs" {
+  description = "Node Problem Detector evaluation interval in seconds (--npd-interval-secs)."
+  type        = number
+  default     = 30
+
+  validation {
+    condition     = var.npd_interval_secs >= 1 && floor(var.npd_interval_secs) == var.npd_interval_secs
+    error_message = "npd_interval_secs must be an integer >= 1."
+  }
+}
+
+variable "npd_disk_pressure_pct" {
+  description = "Disk usage percentage threshold triggering DiskPressure (--npd-disk-pressure-pct, 1..=100)."
+  type        = number
+  default     = 85
+
+  validation {
+    condition     = var.npd_disk_pressure_pct >= 1 && var.npd_disk_pressure_pct <= 100 && floor(var.npd_disk_pressure_pct) == var.npd_disk_pressure_pct
+    error_message = "npd_disk_pressure_pct must be an integer between 1 and 100."
+  }
+}
+
+variable "npd_memory_pressure_pct" {
+  description = "Memory usage percentage threshold triggering MemoryPressure (--npd-memory-pressure-pct, 1..=100)."
+  type        = number
+  default     = 90
+
+  validation {
+    condition     = var.npd_memory_pressure_pct >= 1 && var.npd_memory_pressure_pct <= 100 && floor(var.npd_memory_pressure_pct) == var.npd_memory_pressure_pct
+    error_message = "npd_memory_pressure_pct must be an integer between 1 and 100."
+  }
+}
+
+variable "npd_pid_pressure_pct" {
+  description = "PID usage percentage threshold triggering PIDPressure (--npd-pid-pressure-pct, 1..=100)."
+  type        = number
+  default     = 85
+
+  validation {
+    condition     = var.npd_pid_pressure_pct >= 1 && var.npd_pid_pressure_pct <= 100 && floor(var.npd_pid_pressure_pct) == var.npd_pid_pressure_pct
+    error_message = "npd_pid_pressure_pct must be an integer between 1 and 100."
+  }
+}
+
+variable "npd_oom_burst_threshold" {
+  description = "Number of OOM kills within the sliding window triggering FrequentOOM (--npd-oom-burst-threshold)."
+  type        = number
+  default     = 3
+
+  validation {
+    condition     = var.npd_oom_burst_threshold >= 1 && floor(var.npd_oom_burst_threshold) == var.npd_oom_burst_threshold
+    error_message = "npd_oom_burst_threshold must be an integer >= 1."
+  }
+}
+
+variable "auto_remediation" {
+  description = "Enable control-plane automatic node remediation (cordon -> drain -> self-heal -> replace) via --auto-remediation. Off by default."
+  type        = bool
+  default     = false
+}
+
+variable "remediation_max_unavailable" {
+  description = "Cluster-wide max-unavailable ceiling during automatic remediation (--remediation-max-unavailable, e.g. 1 or 25%)."
+  type        = string
+  default     = "1"
+
+  validation {
+    condition     = can(regex("^[0-9]+%?$", var.remediation_max_unavailable))
+    error_message = "remediation_max_unavailable must be a non-negative integer count or percentage such as 1 or 25%."
+  }
+}
+
+variable "remediation_cooldown" {
+  description = "Per-node cooldown duration between automatic remediation escalations (--remediation-cooldown, e.g. 10m or 600s)."
+  type        = string
+  default     = "10m"
+
+  validation {
+    condition     = can(regex("^[0-9]+(ms|s|m|h)?$", var.remediation_cooldown))
+    error_message = "remediation_cooldown must be a valid duration such as 30s, 10m, or 1h."
+  }
+}
+
+variable "remediation_heartbeat_timeout" {
+  description = "Node heartbeat staleness threshold before automatic remediation treats a node as unresponsive (--remediation-heartbeat-timeout)."
+  type        = string
+  default     = "60s"
+
+  validation {
+    condition     = can(regex("^[0-9]+(ms|s|m|h)?$", var.remediation_heartbeat_timeout))
+    error_message = "remediation_heartbeat_timeout must be a valid duration such as 60s or 2m."
+  }
+}
+
+variable "remediation_drain_grace_secs" {
+  description = "Graceful pod eviction timeout in seconds during automatic node drain (--remediation-drain-grace-secs)."
+  type        = number
+  default     = 30
+
+  validation {
+    condition     = var.remediation_drain_grace_secs >= 0 && floor(var.remediation_drain_grace_secs) == var.remediation_drain_grace_secs
+    error_message = "remediation_drain_grace_secs must be a non-negative integer."
+  }
+}
+
+variable "remediation_provider" {
+  description = "Cloud/provider hook for Stage 4 automatic node replacement (--remediation-provider: none, webhook, hetzner, scaleway, fly, bare-metal-ipxe)."
+  type        = string
+  default     = "none"
+
+  validation {
+    condition     = contains(["none", "webhook", "hetzner", "scaleway", "fly", "bare-metal-ipxe"], var.remediation_provider)
+    error_message = "remediation_provider must be one of: none, webhook, hetzner, scaleway, fly, bare-metal-ipxe."
+  }
+}
+
+variable "remediation_webhook" {
+  description = "Optional HTTP webhook URL invoked for Stage 4 automatic node replacement (--remediation-webhook)."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.remediation_webhook == "" || can(regex("^https?://[A-Za-z0-9._~:/?#%+=-]+$", var.remediation_webhook))
+    error_message = "remediation_webhook must be empty or a valid http(s):// URL without whitespace."
+  }
+}
+
+variable "remediation_dry_run" {
+  description = "Run automatic node remediation in dry-run mode (--remediation-dry-run)."
+  type        = bool
+  default     = false
+}
