@@ -125,6 +125,9 @@ locals {
               audit_s3_prefix                 = var.audit_s3_prefix
               audit_policy_file               = var.audit_policy_file
               multi_tenancy_isolation         = tostring(var.multi_tenancy_isolation)
+              spiffe_trust_domain             = var.spiffe_trust_domain
+              spiffe_svid_ttl                 = var.spiffe_svid_ttl
+              enable_pod_mtls                 = tostring(var.enable_pod_mtls)
               agent_runtime                   = var.agent_runtime
               image_store                     = var.image_store
               enable_local_csi                = var.enable_local_csi ? "true" : "false"
@@ -231,6 +234,9 @@ locals {
             audit_s3_prefix                 = "tachyk-audit"
             audit_policy_file               = ""
             multi_tenancy_isolation         = "false"
+            spiffe_trust_domain             = "cluster.local"
+            spiffe_svid_ttl                 = "1h"
+            enable_pod_mtls                 = "false"
             agent_runtime                   = var.agent_runtime
             image_store                     = var.image_store
             enable_local_csi                = var.enable_local_csi ? "true" : "false"

@@ -55,6 +55,9 @@ AUDIT_S3_REGION="${audit_s3_region}"
 AUDIT_S3_PREFIX="${audit_s3_prefix}"
 AUDIT_POLICY_FILE="${audit_policy_file}"
 MULTI_TENANCY_ISOLATION="${multi_tenancy_isolation}"
+SPIFFE_TRUST_DOMAIN="${spiffe_trust_domain}"
+SPIFFE_SVID_TTL="${spiffe_svid_ttl}"
+ENABLE_POD_MTLS="${enable_pod_mtls}"
 AGENT_RUNTIME="${agent_runtime}"
 IMAGE_STORE="${image_store}"
 ENABLE_LOCAL_CSI="${enable_local_csi}"
@@ -272,6 +275,15 @@ if [ -n "$${S3_BACKUP_BUCKET}" ] && [ -n "$${S3_BACKUP_INTERVAL}" ] && has_flag 
 fi
 if [ "$${MULTI_TENANCY_ISOLATION}" = "true" ] && has_flag "$${SERVE_HELP}" "--multi-tenancy-isolation"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --multi-tenancy-isolation"
+fi
+if [ -n "$${SPIFFE_TRUST_DOMAIN}" ] && has_flag "$${SERVE_HELP}" "--spiffe-trust-domain"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --spiffe-trust-domain $${SPIFFE_TRUST_DOMAIN}"
+fi
+if [ -n "$${SPIFFE_SVID_TTL}" ] && has_flag "$${SERVE_HELP}" "--spiffe-svid-ttl"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --spiffe-svid-ttl $${SPIFFE_SVID_TTL}"
+fi
+if [ "$${ENABLE_POD_MTLS}" = "true" ] && has_flag "$${SERVE_HELP}" "--enable-pod-mtls"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --enable-pod-mtls"
 fi
 if [ -n "$${AUDIT_WEBHOOK_URL}" ] && has_flag "$${SERVE_HELP}" "--audit-webhook-url"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --audit-webhook-url $${AUDIT_WEBHOOK_URL}"
