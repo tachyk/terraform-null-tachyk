@@ -562,3 +562,20 @@ variable "multi_tenancy_isolation" {
   type        = bool
   default     = false
 }
+
+variable "enable_local_csi" {
+  description = "Enable the built-in local-path CSI driver, default StorageClass (tachyk-local-path), and VolumeSnapshot controller (snapshot.storage.k8s.io/v1)."
+  type        = bool
+  default     = true
+}
+
+variable "local_storage_path" {
+  description = "Local root directory for built-in local-path CSI persistent volumes and snapshots (--local-storage-path)."
+  type        = string
+  default     = "/var/lib/tachyk/local-path-provisioner"
+
+  validation {
+    condition     = length(trimspace(var.local_storage_path)) > 0 && startswith(var.local_storage_path, "/")
+    error_message = "local_storage_path must be a non-empty absolute path."
+  }
+}
