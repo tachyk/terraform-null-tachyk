@@ -898,6 +898,42 @@
       "provider_modules_covered": true,
       "variable": "enable_pod_mtls",
       "status": "covered"
+    },
+    {
+      "id": "enable_gpu_cdi",
+      "command": "agent",
+      "flag": "--enable-gpu-cdi",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_gpu_cdi",
+      "status": "covered"
+    },
+    {
+      "id": "gpu_cdi_dir",
+      "command": "agent",
+      "flag": "--gpu-cdi-dir",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "gpu_cdi_dir",
+      "status": "covered"
+    },
+    {
+      "id": "gpu_time_slicing_replicas",
+      "command": "agent",
+      "flag": "--gpu-time-slicing-replicas",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "gpu_time_slicing_replicas",
+      "status": "covered"
     }
   ]
 }
