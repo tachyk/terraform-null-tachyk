@@ -682,3 +682,28 @@ run "siem_audit_rejects_invalid_webhook_url" {
 
   expect_failures = [var.audit_webhook_url]
 }
+
+run "spiffe_pod_mtls_flags_render" {
+  command = plan
+
+  variables {
+    cluster_name        = "spiffe-mtls-test"
+    api_endpoint_host   = "10.0.1.30"
+    control_plane_count = 1
+    spiffe_trust_domain = "prod.example"
+    spiffe_svid_ttl     = "30m"
+    enable_pod_mtls     = true
+  }
+
+  assert {
+    condition = (
+      strcontains(output.control_plane_user_data[0], "SPIFFE_TRUST_DOMAIN=\"prod.example\"") &&
+      strcontains(output.control_plane_user_data[0], "SPIFFE_SVID_TTL=\"30m\"") &&
+      strcontains(output.control_plane_user_data[0], "ENABLE_POD_MTLS=\"true\"") &&
+      strcontains(output.control_plane_user_data[0], "--spiffe-trust-domain") &&
+      strcontains(output.control_plane_user_data[0], "--spiffe-svid-ttl") &&
+      strcontains(output.control_plane_user_data[0], "--enable-pod-mtls")
+    )
+    error_message = "Control-plane user-data must render SPIFFE pod mTLS variables and serve flags."
+  }
+}
