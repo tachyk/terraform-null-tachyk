@@ -39,6 +39,14 @@ ACME_STAGING="${acme_staging}"
 ACME_DOMAINS="${acme_domains}"
 ENCRYPTION_PROVIDER_CONFIG="${encryption_provider_config}"
 SECRETS_ENCRYPTION_KEY_FILE="${secrets_encryption_key_file}"
+S3_BACKUP_ENDPOINT="${s3_backup_endpoint}"
+S3_BACKUP_BUCKET="${s3_backup_bucket}"
+S3_BACKUP_REGION="${s3_backup_region}"
+S3_BACKUP_PREFIX="${s3_backup_prefix}"
+S3_BACKUP_INTERVAL="${s3_backup_interval}"
+S3_BACKUP_RETENTION="${s3_backup_retention}"
+S3_BACKUP_ENCRYPTION_KEY_FILE="${s3_backup_encryption_key_file}"
+S3_CREDENTIALS_FILE="${s3_credentials_file}"
 AGENT_RUNTIME="${agent_runtime}"
 IMAGE_STORE="${image_store}"
 REGISTRY_MIRROR="${registry_mirror}"
@@ -230,6 +238,27 @@ if [ -n "$${ENCRYPTION_PROVIDER_CONFIG}" ] && has_flag "$${SERVE_HELP}" "--encry
 fi
 if [ -n "$${SECRETS_ENCRYPTION_KEY_FILE}" ] && has_flag "$${SERVE_HELP}" "--secrets-encryption-key-file"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --secrets-encryption-key-file $${SECRETS_ENCRYPTION_KEY_FILE}"
+fi
+if [ -n "$${S3_BACKUP_BUCKET}" ] && [ -n "$${S3_BACKUP_INTERVAL}" ] && has_flag "$${SERVE_HELP}" "--s3-backup-bucket"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --s3-backup-bucket $${S3_BACKUP_BUCKET} --s3-backup-interval $${S3_BACKUP_INTERVAL}"
+  if [ -n "$${S3_BACKUP_ENDPOINT}" ] && has_flag "$${SERVE_HELP}" "--s3-backup-endpoint"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --s3-backup-endpoint $${S3_BACKUP_ENDPOINT}"
+  fi
+  if [ -n "$${S3_BACKUP_REGION}" ] && has_flag "$${SERVE_HELP}" "--s3-backup-region"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --s3-backup-region $${S3_BACKUP_REGION}"
+  fi
+  if [ -n "$${S3_BACKUP_PREFIX}" ] && has_flag "$${SERVE_HELP}" "--s3-backup-prefix"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --s3-backup-prefix $${S3_BACKUP_PREFIX}"
+  fi
+  if [ -n "$${S3_BACKUP_RETENTION}" ] && has_flag "$${SERVE_HELP}" "--s3-backup-retention"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --s3-backup-retention $${S3_BACKUP_RETENTION}"
+  fi
+  if [ -n "$${S3_BACKUP_ENCRYPTION_KEY_FILE}" ] && has_flag "$${SERVE_HELP}" "--s3-backup-encryption-key-file"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --s3-backup-encryption-key-file $${S3_BACKUP_ENCRYPTION_KEY_FILE}"
+  fi
+  if [ -n "$${S3_CREDENTIALS_FILE}" ] && has_flag "$${SERVE_HELP}" "--s3-credentials-file"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --s3-credentials-file $${S3_CREDENTIALS_FILE}"
+  fi
 fi
 
 if [ "$${MTLS_SUPPORTED}" = "true" ]; then

@@ -483,3 +483,61 @@ variable "registry_mirror_offline" {
   type        = bool
   default     = false
 }
+
+variable "s3_backup_endpoint" {
+  description = "Optional custom S3-compatible endpoint URL for scheduled cluster backups (AWS S3, Cloudflare R2, Hetzner, Scaleway, MinIO)."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.s3_backup_endpoint == "" || can(regex("^https?://", var.s3_backup_endpoint))
+    error_message = "s3_backup_endpoint must be empty or start with http:// or https://."
+  }
+}
+
+variable "s3_backup_bucket" {
+  description = "Optional S3 bucket name for scheduled cluster backups (enables background backup loop when set with s3_backup_interval)."
+  type        = string
+  default     = ""
+}
+
+variable "s3_backup_region" {
+  description = "S3 region name for scheduled cluster backups (e.g. us-east-1, auto, eu-central-1, fr-par)."
+  type        = string
+  default     = "us-east-1"
+}
+
+variable "s3_backup_prefix" {
+  description = "Object key prefix for scheduled S3 cluster backups."
+  type        = string
+  default     = "tachyk-backups"
+}
+
+variable "s3_backup_interval" {
+  description = "Interval between scheduled S3 cluster backups (e.g. 15m, 1h, 6h, 24h). Requires s3_backup_bucket."
+  type        = string
+  default     = ""
+}
+
+variable "s3_backup_retention" {
+  description = "Number of recent scheduled S3 backups to retain (0 disables automatic pruning)."
+  type        = number
+  default     = 24
+
+  validation {
+    condition     = var.s3_backup_retention >= 0
+    error_message = "s3_backup_retention must be >= 0."
+  }
+}
+
+variable "s3_backup_encryption_key_file" {
+  description = "Optional path on control-plane nodes to a 256-bit key file for client-side AEAD encryption of scheduled S3 backups."
+  type        = string
+  default     = ""
+}
+
+variable "s3_credentials_file" {
+  description = "Optional path on control-plane nodes to an S3 credentials file (JSON or INI/env KEY=VALUE format) for scheduled S3 backups."
+  type        = string
+  default     = ""
+}

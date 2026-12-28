@@ -548,3 +548,49 @@ run "registry_mirror_rejects_invalid_url" {
 
   expect_failures = [var.registry_mirror]
 }
+
+run "s3_encrypted_backup_flags_render" {
+  command = plan
+
+  variables {
+    cluster_name                  = "s3-backup-test"
+    api_endpoint_host             = "10.0.1.10"
+    control_plane_count           = 1
+    s3_backup_endpoint            = "https://fsn1.your-objectstorage.com"
+    s3_backup_bucket              = "tachyk-dr"
+    s3_backup_region              = "fsn1"
+    s3_backup_prefix              = "prod-cluster"
+    s3_backup_interval            = "1h"
+    s3_backup_retention           = 48
+    s3_backup_encryption_key_file = "/etc/tachyk/backup.key"
+    s3_credentials_file           = "/etc/tachyk/s3-creds.json"
+  }
+
+  assert {
+    condition = (
+      strcontains(output.control_plane_user_data[0], "S3_BACKUP_ENDPOINT=\"https://fsn1.your-objectstorage.com\"") &&
+      strcontains(output.control_plane_user_data[0], "S3_BACKUP_BUCKET=\"tachyk-dr\"") &&
+      strcontains(output.control_plane_user_data[0], "S3_BACKUP_REGION=\"fsn1\"") &&
+      strcontains(output.control_plane_user_data[0], "S3_BACKUP_PREFIX=\"prod-cluster\"") &&
+      strcontains(output.control_plane_user_data[0], "S3_BACKUP_INTERVAL=\"1h\"") &&
+      strcontains(output.control_plane_user_data[0], "S3_BACKUP_RETENTION=\"48\"") &&
+      strcontains(output.control_plane_user_data[0], "S3_BACKUP_ENCRYPTION_KEY_FILE=\"/etc/tachyk/backup.key\"") &&
+      strcontains(output.control_plane_user_data[0], "S3_CREDENTIALS_FILE=\"/etc/tachyk/s3-creds.json\"") &&
+      strcontains(output.control_plane_user_data[0], "--s3-backup-bucket") &&
+      strcontains(output.control_plane_user_data[0], "--s3-backup-encryption-key-file")
+    )
+    error_message = "Control-plane bootstrap must wire all scheduled S3 encrypted backup flags."
+  }
+}
+
+run "s3_backup_rejects_invalid_endpoint" {
+  command = plan
+
+  variables {
+    cluster_name       = "s3-backup-invalid"
+    api_endpoint_host  = "10.0.1.10"
+    s3_backup_endpoint = "s3://not-an-http-url"
+  }
+
+  expect_failures = [var.s3_backup_endpoint]
+}
