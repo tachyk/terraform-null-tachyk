@@ -69,6 +69,9 @@ REGISTRY_MIRROR_CACHE_DIR="${registry_mirror_cache_dir}"
 REGISTRY_MIRROR_MAX_CACHE_BYTES="${registry_mirror_max_cache_bytes}"
 REGISTRY_MIRROR_UPSTREAMS="${registry_mirror_upstreams}"
 REGISTRY_MIRROR_OFFLINE="${registry_mirror_offline}"
+ENABLE_GPU_CDI="${enable_gpu_cdi}"
+GPU_CDI_DIR="${gpu_cdi_dir}"
+GPU_TIME_SLICING_REPLICAS="${gpu_time_slicing_replicas}"
 OVERLAY_INTERFACE="${overlay_interface}"
 OVERLAY_WG_KEY_FILE="${overlay_wg_key_file}"
 ENABLE_WG_AUTO_MESH="${enable_wg_auto_mesh}"
@@ -527,6 +530,15 @@ if [ -n "$${LOCAL_STORAGE_PATH}" ] && has_flag "$${AGENT_HELP}" "--local-storage
 fi
 if [ -n "$${REGISTRY_MIRROR}" ] && has_flag "$${AGENT_HELP}" "--registry-mirror"; then
   AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --registry-mirror $${REGISTRY_MIRROR}"
+fi
+if [ -n "$${ENABLE_GPU_CDI}" ] && has_flag "$${AGENT_HELP}" "--enable-gpu-cdi"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --enable-gpu-cdi $${ENABLE_GPU_CDI}"
+fi
+if [ -n "$${GPU_CDI_DIR}" ] && has_flag "$${AGENT_HELP}" "--gpu-cdi-dir"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --gpu-cdi-dir $${GPU_CDI_DIR}"
+fi
+if [ -n "$${GPU_TIME_SLICING_REPLICAS}" ] && has_flag "$${AGENT_HELP}" "--gpu-time-slicing-replicas"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --gpu-time-slicing-replicas $${GPU_TIME_SLICING_REPLICAS}"
 fi
 if [ "$${ENABLE_WORKLOAD_SECCOMP}" = "true" ] && has_flag "$${AGENT_HELP}" "--seccomp"; then
   AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --seccomp"

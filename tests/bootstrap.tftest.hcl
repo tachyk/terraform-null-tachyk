@@ -707,3 +707,47 @@ run "spiffe_pod_mtls_flags_render" {
     error_message = "Control-plane user-data must render SPIFFE pod mTLS variables and serve flags."
   }
 }
+run "gpu_cdi_defaults_enabled" {
+  command = plan
+
+  variables {
+    cluster_name        = "gpu-default"
+    api_endpoint_host   = "10.0.1.10"
+    control_plane_count = 1
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "ENABLE_GPU_CDI=\"true\"") && strcontains(output.worker_user_data, "GPU_TIME_SLICING_REPLICAS=\"1\"")
+    error_message = "Expected zero-config NVIDIA CDI enabled by default with 1 replica."
+  }
+}
+
+run "gpu_cdi_custom_dir_and_time_slicing" {
+  command = plan
+
+  variables {
+    cluster_name              = "gpu-custom"
+    api_endpoint_host         = "10.0.1.10"
+    control_plane_count       = 1
+    enable_gpu_cdi            = true
+    gpu_cdi_dir               = "/etc/cdi,/var/run/cdi"
+    gpu_time_slicing_replicas = 4
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "GPU_CDI_DIR=\"/etc/cdi,/var/run/cdi\"") && strcontains(output.worker_user_data, "GPU_TIME_SLICING_REPLICAS=\"4\"") && strcontains(output.worker_user_data, "--gpu-time-slicing-replicas")
+    error_message = "Expected custom GPU CDI directory and time-slicing replicas in worker bootstrap script."
+  }
+}
+
+run "gpu_time_slicing_rejects_zero" {
+  command = plan
+
+  variables {
+    cluster_name              = "gpu-invalid"
+    api_endpoint_host         = "10.0.1.10"
+    gpu_time_slicing_replicas = 0
+  }
+
+  expect_failures = [var.gpu_time_slicing_replicas]
+}

@@ -675,3 +675,31 @@ variable "enable_pod_mtls" {
   type        = bool
   default     = false
 }
+
+variable "enable_gpu_cdi" {
+  description = "Enable zero-config NVIDIA CDI and host GPU auto-detection (--enable-gpu-cdi). Enabled by default with zero overhead on CPU-only hosts."
+  type        = bool
+  default     = true
+}
+
+variable "gpu_cdi_dir" {
+  description = "Optional comma-separated CDI specification directories passed to --gpu-cdi-dir (defaults to /etc/cdi,/var/run/cdi when empty)."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.gpu_cdi_dir == "" || can(regex("^[a-zA-Z0-9._/,:-]+$", var.gpu_cdi_dir))
+    error_message = "gpu_cdi_dir must be empty or a valid path list without whitespace or shell metacharacters."
+  }
+}
+
+variable "gpu_time_slicing_replicas" {
+  description = "Number of logical schedulable GPU replicas per physical GPU passed to --gpu-time-slicing-replicas (default 1)."
+  type        = number
+  default     = 1
+
+  validation {
+    condition     = var.gpu_time_slicing_replicas >= 1 && floor(var.gpu_time_slicing_replicas) == var.gpu_time_slicing_replicas
+    error_message = "gpu_time_slicing_replicas must be an integer >= 1."
+  }
+}

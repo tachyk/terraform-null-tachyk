@@ -139,6 +139,9 @@ locals {
               registry_mirror_max_cache_bytes = tostring(var.registry_mirror_max_cache_bytes)
               registry_mirror_upstreams       = join(" ", var.registry_mirror_upstreams)
               registry_mirror_offline         = var.registry_mirror_offline ? "true" : "false"
+              enable_gpu_cdi                  = var.enable_gpu_cdi ? "true" : "false"
+              gpu_cdi_dir                     = var.gpu_cdi_dir
+              gpu_time_slicing_replicas       = tostring(var.gpu_time_slicing_replicas)
               overlay_interface               = var.overlay_interface
               overlay_wg_key_file             = var.overlay_wg_key_file
               enable_wg_auto_mesh             = var.enable_wg_auto_mesh ? "true" : "false"
@@ -248,6 +251,9 @@ locals {
             registry_mirror_max_cache_bytes = tostring(var.registry_mirror_max_cache_bytes)
             registry_mirror_upstreams       = join(" ", var.registry_mirror_upstreams)
             registry_mirror_offline         = var.registry_mirror_offline ? "true" : "false"
+            enable_gpu_cdi                  = var.enable_gpu_cdi ? "true" : "false"
+            gpu_cdi_dir                     = var.gpu_cdi_dir
+            gpu_time_slicing_replicas       = tostring(var.gpu_time_slicing_replicas)
             overlay_interface               = var.overlay_interface
             overlay_wg_key_file             = var.overlay_wg_key_file
             enable_wg_auto_mesh             = var.enable_wg_auto_mesh ? "true" : "false"
