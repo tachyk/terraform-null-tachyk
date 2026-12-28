@@ -636,3 +636,21 @@ variable "audit_policy_file" {
   type        = string
   default     = ""
 }
+
+variable "spiffe_trust_domain" {
+  description = "SPIFFE trust domain for the built-in workload identity CA and pod SVIDs (--spiffe-trust-domain)."
+  type        = string
+  default     = "cluster.local"
+}
+
+variable "spiffe_svid_ttl" {
+  description = "Default lifetime for issued pod X.509-SVIDs and JWT-SVIDs (e.g. 30m, 1h, 24h) (--spiffe-svid-ttl)."
+  type        = string
+  default     = "1h"
+}
+
+variable "enable_pod_mtls" {
+  description = "Automatically project SPIFFE X.509-SVID and JWT-SVID bundles into all pods for zero-config pod-to-pod mTLS (--enable-pod-mtls)."
+  type        = bool
+  default     = false
+}
