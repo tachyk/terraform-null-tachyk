@@ -169,10 +169,10 @@ jobs:
       - name: Validate All Submodules
         run: |
           for dir in modules/*; do
-            echo "=== Validating $dir ==="
+            echo "Validating $dir"
             (cd "$dir" && tofu init -backend=false && tofu validate && tflint)
             if [ -d "$dir/tests" ]; then
-              echo "=== Testing $dir ==="
+              echo "Testing $dir"
               (cd "$dir" && tofu test)
             fi
           done
@@ -180,6 +180,6 @@ jobs:
       - name: Validate All Examples
         run: |
           for dir in examples/*; do
-            echo "=== Validating $dir ==="
+            echo "Validating $dir"
             (cd "$dir" && tofu init -backend=false && tofu validate)
           done
