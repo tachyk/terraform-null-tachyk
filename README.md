@@ -247,3 +247,14 @@ module "tachyk" {
 ## Failure Domains for Raft HA
 
 `control_plane_failure_domains` assigns a failure domain (zone, site, or rack) to each control-plane server, indexed like the control-plane nodes, for example `["zone-a", "zone-b", "zone-c"]` for three servers. `worker_failure_domain` sets the domain of the worker pool. The bootstrap passes the value as `--failure-domain` to `tachyk serve` and `tachyk agent` when the installed binary supports the flag. `modules/cloud-init-worker-join` exposes `failure_domain` for `tachyk join --failure-domain`. The domains are operator-supplied; nothing is read from a cloud metadata service. `tachyk doctor` warns when Raft voters are concentrated in one failure domain. See the tachyk documentation on Raft high availability.
+
+## Remediation Safety Brake
+
+The safety brake pauses **all** automatic remediation stages (cordon, drain, self-heal, and replacement) while the cluster view is unreliable. The brake engages when too many nodes are unhealthy at once, when Raft has no leader or no quorum, or when the control plane cannot reach the probe target. Recovery handling (uncordoning nodes that became healthy again) is never blocked.
+
+| Variable | Type | Default | Description |
+| --- | --- | --- | --- |
+| `remediation_max_unhealthy` | `string` | `"30%"` | Pause automatic remediation while more than this percentage, or at least this count, of the registered nodes are NotReady or have a stale heartbeat, for example 30% or 3 (--remediation-max-unhealthy). In percentage mode the brake also engages when three or more nodes are unhealthy at once, and it never engages for a single unhealthy node. Recovery handling (uncordoning nodes that became healthy again) is never blocked. |
+| `remediation_probe_target` | `string` | `""` | The control plane opens a TCP connection to this host:port or http(s) URL before each remediation evaluation; if the connection fails, remediation pauses because the control plane itself may be partitioned (--remediation-probe-target). Empty disables the probe. |
+
+Both variables are available in the root module and all 18 provider modules. See [Remediation Safety Brake](https://github.com/tachyk/tachyk/blob/main/docs/node-health-remediation.md#remediation-safety-brake).
