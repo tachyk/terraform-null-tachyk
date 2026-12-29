@@ -1050,3 +1050,30 @@ variable "remediation_probe_target" {
   type        = string
   default     = ""
 }
+
+variable "control_plane_failure_domains" {
+  description = "Failure domain (zone, site, or rack) of each control-plane server, indexed like the control-plane nodes (tachyk serve --failure-domain, recorded in the Raft member metadata). Use an empty string for a node without a declared domain. Empty list disables the feature. tachyk never queries a cloud metadata service for this value."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = length(var.control_plane_failure_domains) == 0 || length(var.control_plane_failure_domains) == var.control_plane_count
+    error_message = "control_plane_failure_domains must be empty or contain exactly one entry per control-plane node (control_plane_count)."
+  }
+
+  validation {
+    condition     = alltrue([for d in var.control_plane_failure_domains : d == "" || can(regex("^[A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$", d))])
+    error_message = "Every control_plane_failure_domains entry must be empty or a valid Kubernetes label value (letters, digits, '-', '_', '.', at most 63 characters)."
+  }
+}
+
+variable "worker_failure_domain" {
+  description = "Failure domain (zone, site, or rack) of the worker node pool, stored as the node label topology.kubernetes.io/zone (tachyk agent --failure-domain and tachyk join --failure-domain). Empty leaves the label unset."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.worker_failure_domain == "" || can(regex("^[A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$", var.worker_failure_domain))
+    error_message = "worker_failure_domain must be empty or a valid Kubernetes label value (letters, digits, '-', '_', '.', at most 63 characters)."
+  }
+}

@@ -125,6 +125,8 @@ module "bootstrap" {
   image_store                     = var.image_store
   enable_local_csi                = var.enable_local_csi
   node_problem_detector           = var.node_problem_detector
+  control_plane_failure_domains   = var.control_plane_failure_domains
+  worker_failure_domain           = var.worker_failure_domain
   npd_interval_secs               = var.npd_interval_secs
   npd_disk_pressure_pct           = var.npd_disk_pressure_pct
   npd_memory_pressure_pct         = var.npd_memory_pressure_pct

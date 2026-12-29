@@ -14,6 +14,7 @@ IMAGE_STORE="${image_store}"
 ENABLE_LOCAL_CSI="${enable_local_csi}"
 LOCAL_STORAGE_PATH="${local_storage_path}"
 NODE_PROBLEM_DETECTOR="${node_problem_detector}"
+FAILURE_DOMAIN="${failure_domain}"
 NPD_INTERVAL_SECS="${npd_interval_secs}"
 NPD_DISK_PRESSURE_PCT="${npd_disk_pressure_pct}"
 NPD_MEMORY_PRESSURE_PCT="${npd_memory_pressure_pct}"
@@ -112,6 +113,9 @@ if [ -n "$${LOCAL_STORAGE_PATH}" ] && has_flag "$${JOIN_HELP}" "--local-storage-
 fi
 if has_flag "$${JOIN_HELP}" "--node-problem-detector"; then
   JOIN_FLAGS="$${JOIN_FLAGS} --node-problem-detector=$${NODE_PROBLEM_DETECTOR}"
+fi
+if [ -n "$${FAILURE_DOMAIN}" ] && has_flag "$${JOIN_HELP}" "--failure-domain"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --failure-domain $${FAILURE_DOMAIN}"
 fi
 if [ -n "$${NPD_INTERVAL_SECS}" ] && has_flag "$${JOIN_HELP}" "--npd-interval-secs"; then
   JOIN_FLAGS="$${JOIN_FLAGS} --npd-interval-secs $${NPD_INTERVAL_SECS}"

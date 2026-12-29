@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   validate:
@@ -107,6 +107,7 @@ jobs:
             acme_domains               = ""
             extra_serve_args          = ""
             extra_agent_args          = ""
+            failure_domain            = ""
           }))
           EOF
           cat <<'EOF' | tofu console | tr -d '"\n' | base64 -d >/tmp/ci-bootstrap-worker.sh
@@ -167,6 +168,7 @@ jobs:
             acme_domains               = ""
             extra_serve_args          = ""
             extra_agent_args          = ""
+            failure_domain            = ""
           }))
           EOF
           bash -n /tmp/ci-bootstrap-cp.sh
