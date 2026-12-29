@@ -49,6 +49,9 @@ S3_BACKUP_INTERVAL="${s3_backup_interval}"
 S3_BACKUP_RETENTION="${s3_backup_retention}"
 S3_BACKUP_ENCRYPTION_KEY_FILE="${s3_backup_encryption_key_file}"
 S3_CREDENTIALS_FILE="${s3_credentials_file}"
+MAINTENANCE_WINDOW="${maintenance_window}"
+AUTO_UPGRADE="${auto_upgrade}"
+NODE_INDEX="${node_id}"
 AUDIT_WEBHOOK_URL="${audit_webhook_url}"
 AUDIT_OTLP_ENDPOINT="${audit_otlp_endpoint}"
 AUDIT_S3_BUCKET="${audit_s3_bucket}"
@@ -792,6 +795,52 @@ if [ "$${ADDON_MANIFESTS_PRESENT}" = "true" ] && [ "$${MANIFESTS_DIR_SUPPORTED}"
     KUBECONFIG=/etc/tachyk/kubeconfig kubectl --server="https://127.0.0.1:$${K8S_API_PORT}" apply -f "$${ADDON_MANIFESTS_DIR}/"
   else
     KUBECONFIG=/etc/tachyk/kubeconfig kubectl --server="http://127.0.0.1:$${K8S_API_PORT}" apply -f "$${ADDON_MANIFESTS_DIR}/"
+  fi
+fi
+%{ endif ~}
+
+%{ if role == "control-plane" ~}
+# Maintenance windows and opt-in automatic upgrades (tachyk maintenance).
+# The controller runs on the first control-plane node and acts only inside the configured window.
+if [ "$${NODE_INDEX}" = "1" ] && /usr/local/bin/tachyk maintenance --help >/dev/null 2>&1; then
+  cat > /etc/systemd/system/tachyk-maintenance.service <<'MAINT_EOF'
+[Unit]
+Description=tachyk Maintenance Controller
+After=tachyk-serve.service
+Wants=tachyk-serve.service
+
+[Service]
+Type=simple
+Restart=always
+RestartSec=10s
+ExecStart=/usr/local/bin/tachyk --data-dir /var/lib/tachyk --addr 127.0.0.1:__NATIVE_API_PORT__ __CLIENT_TLS_FLAGS__ maintenance controller --install-path /usr/local/bin/tachyk --reload-cmd "systemctl restart tachyk-serve.service" --interval-secs 60
+
+[Install]
+WantedBy=multi-user.target
+MAINT_EOF
+  sed -i "s/__NATIVE_API_PORT__/$${NATIVE_API_PORT}/; s|__CLIENT_TLS_FLAGS__|$${CLIENT_TLS_FLAGS}|" /etc/systemd/system/tachyk-maintenance.service
+  systemctl daemon-reload
+  systemctl enable --now tachyk-maintenance.service
+
+  if [ -n "$${MAINTENANCE_WINDOW}" ] || [ "$${AUTO_UPGRADE}" != "none" ]; then
+    MAINT_READY="false"
+    for _ in $(seq 1 60); do
+      if /usr/local/bin/tachyk --addr 127.0.0.1:$${NATIVE_API_PORT} $${CLIENT_TLS_FLAGS} maintenance status >/dev/null 2>&1; then
+        MAINT_READY="true"
+        break
+      fi
+      sleep 2
+    done
+    if [ "$${MAINT_READY}" != "true" ]; then
+      echo "ERROR: tachyk API did not become ready; maintenance configuration was not applied" >&2
+      exit 1
+    fi
+    MAINT_ARGS="--auto-upgrade $${AUTO_UPGRADE}"
+    if [ -n "$${MAINTENANCE_WINDOW}" ]; then
+      /usr/local/bin/tachyk --addr 127.0.0.1:$${NATIVE_API_PORT} $${CLIENT_TLS_FLAGS} maintenance set --window "$${MAINTENANCE_WINDOW}" $${MAINT_ARGS}
+    else
+      /usr/local/bin/tachyk --addr 127.0.0.1:$${NATIVE_API_PORT} $${CLIENT_TLS_FLAGS} maintenance set $${MAINT_ARGS}
+    fi
   fi
 fi
 %{ endif ~}
