@@ -590,6 +590,7 @@ run "s3_encrypted_backup_flags_render" {
     s3_backup_retention           = 48
     s3_backup_encryption_key_file = "/etc/tachyk/backup.key"
     s3_credentials_file           = "/etc/tachyk/s3-creds.json"
+    s3_backup_ca_file             = "/etc/tachyk/s3-ca.pem"
   }
 
   assert {
@@ -602,6 +603,8 @@ run "s3_encrypted_backup_flags_render" {
       strcontains(output.control_plane_user_data[0], "S3_BACKUP_RETENTION=\"48\"") &&
       strcontains(output.control_plane_user_data[0], "S3_BACKUP_ENCRYPTION_KEY_FILE=\"/etc/tachyk/backup.key\"") &&
       strcontains(output.control_plane_user_data[0], "S3_CREDENTIALS_FILE=\"/etc/tachyk/s3-creds.json\"") &&
+      strcontains(output.control_plane_user_data[0], "S3_BACKUP_CA_FILE=\"/etc/tachyk/s3-ca.pem\"") &&
+      strcontains(output.control_plane_user_data[0], "--s3-backup-ca-file") &&
       strcontains(output.control_plane_user_data[0], "--s3-backup-bucket") &&
       strcontains(output.control_plane_user_data[0], "--s3-backup-encryption-key-file")
     )

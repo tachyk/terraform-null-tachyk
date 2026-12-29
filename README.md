@@ -216,6 +216,7 @@ Adjust the ports to \`native_api_port\` and \`k8s_api_port\`, and use the cluste
 | `s3_backup_object_lock_mode` | `string` | `"GOVERNANCE"` | Object Lock retention mode for scheduled S3 backups: `GOVERNANCE` or `COMPLIANCE`. |
 | `s3_backup_encryption_key_file` | `string` | `""` | Path on control-plane nodes to a 256-bit AEAD backup encryption key file. |
 | `s3_credentials_file` | `string` | `""` | Path on control-plane nodes to an S3 credentials file (JSON or INI/env). |
+| `s3_backup_ca_file` | `string` | `""` | Path on control-plane nodes to a PEM bundle with additional CA certificates trusted for scheduled S3 backups over HTTPS (`--s3-backup-ca-file`). Certificate and host name verification always remain enabled. |
 
 ### Strict Multi-Tenancy Isolation
 
