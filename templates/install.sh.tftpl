@@ -49,6 +49,12 @@ S3_BACKUP_REGION="${s3_backup_region}"
 S3_BACKUP_PREFIX="${s3_backup_prefix}"
 S3_BACKUP_INTERVAL="${s3_backup_interval}"
 S3_BACKUP_RETENTION="${s3_backup_retention}"
+S3_BACKUP_KEEP_LAST="${s3_backup_keep_last}"
+S3_BACKUP_KEEP_HOURLY="${s3_backup_keep_hourly}"
+S3_BACKUP_KEEP_DAILY="${s3_backup_keep_daily}"
+S3_BACKUP_KEEP_WEEKLY="${s3_backup_keep_weekly}"
+S3_BACKUP_OBJECT_LOCK_DAYS="${s3_backup_object_lock_days}"
+S3_BACKUP_OBJECT_LOCK_MODE="${s3_backup_object_lock_mode}"
 S3_BACKUP_ENCRYPTION_KEY_FILE="${s3_backup_encryption_key_file}"
 S3_CREDENTIALS_FILE="${s3_credentials_file}"
 MAINTENANCE_WINDOW="${maintenance_window}"
@@ -293,6 +299,24 @@ if [ -n "$${S3_BACKUP_BUCKET}" ] && [ -n "$${S3_BACKUP_INTERVAL}" ] && has_flag 
   fi
   if [ -n "$${S3_BACKUP_RETENTION}" ] && has_flag "$${SERVE_HELP}" "--s3-backup-retention"; then
     SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --s3-backup-retention $${S3_BACKUP_RETENTION}"
+  fi
+  if [ -n "$${S3_BACKUP_KEEP_LAST}" ] && has_flag "$${SERVE_HELP}" "--s3-backup-keep-last"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --s3-backup-keep-last $${S3_BACKUP_KEEP_LAST}"
+  fi
+  if [ -n "$${S3_BACKUP_KEEP_HOURLY}" ] && has_flag "$${SERVE_HELP}" "--s3-backup-keep-hourly"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --s3-backup-keep-hourly $${S3_BACKUP_KEEP_HOURLY}"
+  fi
+  if [ -n "$${S3_BACKUP_KEEP_DAILY}" ] && has_flag "$${SERVE_HELP}" "--s3-backup-keep-daily"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --s3-backup-keep-daily $${S3_BACKUP_KEEP_DAILY}"
+  fi
+  if [ -n "$${S3_BACKUP_KEEP_WEEKLY}" ] && has_flag "$${SERVE_HELP}" "--s3-backup-keep-weekly"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --s3-backup-keep-weekly $${S3_BACKUP_KEEP_WEEKLY}"
+  fi
+  if [ -n "$${S3_BACKUP_OBJECT_LOCK_DAYS}" ] && has_flag "$${SERVE_HELP}" "--s3-backup-object-lock-days"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --s3-backup-object-lock-days $${S3_BACKUP_OBJECT_LOCK_DAYS}"
+  fi
+  if [ -n "$${S3_BACKUP_OBJECT_LOCK_DAYS}" ] && [ -n "$${S3_BACKUP_OBJECT_LOCK_MODE}" ] && has_flag "$${SERVE_HELP}" "--s3-backup-object-lock-mode"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --s3-backup-object-lock-mode $${S3_BACKUP_OBJECT_LOCK_MODE}"
   fi
   if [ -n "$${S3_BACKUP_ENCRYPTION_KEY_FILE}" ] && has_flag "$${SERVE_HELP}" "--s3-backup-encryption-key-file"; then
     SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --s3-backup-encryption-key-file $${S3_BACKUP_ENCRYPTION_KEY_FILE}"

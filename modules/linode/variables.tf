@@ -589,6 +589,72 @@ variable "s3_backup_retention" {
   }
 }
 
+variable "s3_backup_keep_last" {
+  description = "Tiered retention for scheduled S3 backups: always keep the N newest backups. Setting any tiered retention variable replaces count-based s3_backup_retention. null leaves it unset."
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.s3_backup_keep_last == null || var.s3_backup_keep_last >= 0
+    error_message = "s3_backup_keep_last must be null or >= 0."
+  }
+}
+
+variable "s3_backup_keep_hourly" {
+  description = "Tiered retention for scheduled S3 backups: keep the newest backup in each of the N most recent UTC hours that contain a backup. null leaves it unset."
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.s3_backup_keep_hourly == null || var.s3_backup_keep_hourly >= 0
+    error_message = "s3_backup_keep_hourly must be null or >= 0."
+  }
+}
+
+variable "s3_backup_keep_daily" {
+  description = "Tiered retention for scheduled S3 backups: keep the newest backup in each of the N most recent UTC days that contain a backup. null leaves it unset."
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.s3_backup_keep_daily == null || var.s3_backup_keep_daily >= 0
+    error_message = "s3_backup_keep_daily must be null or >= 0."
+  }
+}
+
+variable "s3_backup_keep_weekly" {
+  description = "Tiered retention for scheduled S3 backups: keep the newest backup in each of the N most recent ISO weeks (Monday 00:00 UTC) that contain a backup. null leaves it unset."
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.s3_backup_keep_weekly == null || var.s3_backup_keep_weekly >= 0
+    error_message = "s3_backup_keep_weekly must be null or >= 0."
+  }
+}
+
+variable "s3_backup_object_lock_days" {
+  description = "Protect each scheduled S3 backup with S3 Object Lock retention for this many days (requires a bucket created with Object Lock enabled). null disables Object Lock."
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.s3_backup_object_lock_days == null || var.s3_backup_object_lock_days >= 1
+    error_message = "s3_backup_object_lock_days must be null or >= 1."
+  }
+}
+
+variable "s3_backup_object_lock_mode" {
+  description = "S3 Object Lock retention mode for scheduled S3 backups: GOVERNANCE or COMPLIANCE (used with s3_backup_object_lock_days)."
+  type        = string
+  default     = "GOVERNANCE"
+
+  validation {
+    condition     = contains(["GOVERNANCE", "COMPLIANCE"], var.s3_backup_object_lock_mode)
+    error_message = "s3_backup_object_lock_mode must be GOVERNANCE or COMPLIANCE."
+  }
+}
+
 variable "s3_backup_encryption_key_file" {
   description = "Optional path on control-plane nodes to a 256-bit key file for client-side AEAD encryption of scheduled S3 backups."
   type        = string
