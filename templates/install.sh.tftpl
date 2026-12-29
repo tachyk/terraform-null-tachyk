@@ -89,6 +89,7 @@ S3_BACKUP_OBJECT_LOCK_DAYS="${s3_backup_object_lock_days}"
 S3_BACKUP_OBJECT_LOCK_MODE="${s3_backup_object_lock_mode}"
 S3_BACKUP_ENCRYPTION_KEY_FILE="${s3_backup_encryption_key_file}"
 S3_CREDENTIALS_FILE="${s3_credentials_file}"
+S3_BACKUP_CA_FILE="${s3_backup_ca_file}"
 MAINTENANCE_WINDOW="${maintenance_window}"
 AUTO_UPGRADE="${auto_upgrade}"
 NODE_INDEX="${node_id}"
@@ -334,6 +335,9 @@ if [ -n "$${S3_BACKUP_BUCKET}" ] && [ -n "$${S3_BACKUP_INTERVAL}" ] && has_flag 
   fi
   if [ -n "$${S3_CREDENTIALS_FILE}" ] && has_flag "$${SERVE_HELP}" "--s3-credentials-file"; then
     SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --s3-credentials-file $${S3_CREDENTIALS_FILE}"
+  fi
+  if [ -n "$${S3_BACKUP_CA_FILE}" ] && has_flag "$${SERVE_HELP}" "--s3-backup-ca-file"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --s3-backup-ca-file $${S3_BACKUP_CA_FILE}"
   fi
 fi
 if [ "$${MULTI_TENANCY_ISOLATION}" = "true" ] && has_flag "$${SERVE_HELP}" "--multi-tenancy-isolation"; then

@@ -131,6 +131,7 @@ locals {
               s3_backup_object_lock_mode      = var.s3_backup_object_lock_mode
               s3_backup_encryption_key_file   = var.s3_backup_encryption_key_file
               s3_credentials_file             = var.s3_credentials_file
+              s3_backup_ca_file               = var.s3_backup_ca_file
               maintenance_window              = var.maintenance_window
               auto_upgrade                    = var.auto_upgrade
               audit_webhook_url               = var.audit_webhook_url
@@ -282,6 +283,7 @@ locals {
             s3_backup_object_lock_mode      = "GOVERNANCE"
             s3_backup_encryption_key_file   = ""
             s3_credentials_file             = ""
+            s3_backup_ca_file               = ""
             maintenance_window              = ""
             auto_upgrade                    = "none"
             audit_webhook_url               = ""

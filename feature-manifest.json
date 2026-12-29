@@ -851,6 +851,17 @@
       "status": "covered"
     },
     {
+      "id": "s3_backup_ca_file",
+      "command": "serve",
+      "flag": "--s3-backup-ca-file",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_ca_file",
+      "status": "covered"
+    },
+    {
       "id": "multi_tenancy_isolation",
       "command": "serve",
       "flag": "--multi-tenancy-isolation",

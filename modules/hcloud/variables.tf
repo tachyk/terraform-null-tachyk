@@ -778,6 +778,12 @@ variable "s3_credentials_file" {
   default     = ""
 }
 
+variable "s3_backup_ca_file" {
+  description = "Optional path on control-plane nodes to a PEM bundle with additional CA certificates trusted for the scheduled S3 backup endpoint over HTTPS (for example a private CA)."
+  type        = string
+  default     = ""
+}
+
 variable "maintenance_window" {
   description = "Optional maintenance window for opt-in automatic upgrades, for example \"Sun 02:00-04:00 Europe/Berlin\" or \"Daily 23:30-01:00 UTC\". Empty leaves the cluster maintenance configuration unchanged."
   type        = string
