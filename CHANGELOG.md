@@ -4,6 +4,7 @@
 
 ### Added
 - Added `io_uring_net` variable (`auto`, `on`, `off`; default `"off"`) across the root module, `modules/kernel-hardening`, all provider wrapper modules, `templates/install.sh.tftpl`, and `feature-manifest.json` for `tachyk serve --io-uring-net`.
+- Documented manual two-phase cluster CA rotation and kubeconfig refresh, and recorded `tachyk cert rotate-ca start|status|complete` and `tachyk kubeconfig --out` in `feature-manifest.json` as manual operations.
 - Opt-in OpenStack Nova/Keystone cloud provider variables (`cloud_provider`, `openstack_clouds_file`, `openstack_cloud`, `openstack_region`) wired across the root module, all 18 provider modules, and `modules/cloud-init-worker-join`; updated `modules/node-autoscaler` to support string/UUID `network_id` plus OpenStack Nova pool options (`network_ids`, `port_ids`, `security_groups`, `server_group_id`, `config_drive`, `openstack_clouds_file`, `openstack_cloud`, `openstack_region`), synced `feature-manifest.json`, and added OpenTofu plan tests.
 - Added `maintenance_window` and `auto_upgrade` variables across the root module and all 18 provider modules. On the first control-plane node the bootstrap installs and starts `tachyk-maintenance.service` (`tachyk maintenance controller`) when the installed release supports `tachyk maintenance`, and stores the maintenance window and automatic upgrade policy in the cluster with `tachyk maintenance set`. Automatic upgrades stay disabled unless `auto_upgrade` is `patch` or `minor`. Added `tofu test` assertions in `tests/maintenance_window.tftest.hcl`.
 - Added optional `pod_mtu` (`--pod-mtu`) and `overlay_mtu` (`--overlay-mtu`) across the root module, all provider modules, and `modules/cloud-init-worker-join`. Both default to null, which keeps automatic MTU detection.
@@ -15,6 +16,7 @@
 - Added failure-domain variables `control_plane_failure_domains` (one entry per control-plane server, passed to `tachyk serve --failure-domain` and the control-plane `tachyk agent`) and `worker_failure_domain` (worker pool, passed to `tachyk agent --failure-domain`) across the root module and all 18 provider modules, plus `failure_domain` in `modules/cloud-init-worker-join` (passed to `tachyk join --failure-domain`). Flags are added only when the installed binary lists `--failure-domain`. Added `tofu test` assertions and synced `feature-manifest.json`.
 
 ### Changed
+- Updated `tachyk_synced_commit` in `feature-manifest.json` to `3dd7c05c3980a28849310b8ca767458cbd0a50b9`, the tachyk/tachyk main merge commit that added two-phase CA rotation.
 - Bump default `tachyk_version` across the root module, provider modules, and examples to `0.5.0`.
 
 - Added `multi_tenancy_isolation` across the root module and all 18 provider modules, wired into `tachyk serve --multi-tenancy-isolation` with a `has_flag` guard in `templates/install.sh.tftpl`, added a `tofu test` assertion, and synced `feature-manifest.json`.
