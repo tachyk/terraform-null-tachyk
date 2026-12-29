@@ -339,3 +339,14 @@ variable "npd_oom_burst_threshold" {
   type        = number
   default     = 3
 }
+
+variable "cloud_provider" {
+  description = "Opt-in cloud provider metadata discovery (--cloud-provider: none or openstack; default: none)."
+  type        = string
+  default     = "none"
+
+  validation {
+    condition     = contains(["none", "openstack"], var.cloud_provider)
+    error_message = "cloud_provider must be one of: none, openstack."
+  }
+}

@@ -145,6 +145,10 @@ locals {
               remediation_provider            = var.remediation_provider
               remediation_webhook             = var.remediation_webhook
               remediation_dry_run             = var.remediation_dry_run ? "true" : "false"
+              cloud_provider                  = var.cloud_provider
+              openstack_clouds_file           = var.openstack_clouds_file
+              openstack_cloud                 = var.openstack_cloud
+              openstack_region                = var.openstack_region
               local_storage_path              = var.local_storage_path
               registry_mirror                 = var.registry_mirror
               enable_registry_mirror          = var.enable_registry_mirror ? "true" : "false"
@@ -271,6 +275,10 @@ locals {
             remediation_provider            = "none"
             remediation_webhook             = ""
             remediation_dry_run             = "false"
+            cloud_provider                  = var.cloud_provider
+            openstack_clouds_file           = ""
+            openstack_cloud                 = ""
+            openstack_region                = ""
             local_storage_path              = var.local_storage_path
             registry_mirror                 = var.registry_mirror
             enable_registry_mirror          = "false"

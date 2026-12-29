@@ -19,6 +19,7 @@ NPD_DISK_PRESSURE_PCT="${npd_disk_pressure_pct}"
 NPD_MEMORY_PRESSURE_PCT="${npd_memory_pressure_pct}"
 NPD_PID_PRESSURE_PCT="${npd_pid_pressure_pct}"
 NPD_OOM_BURST_THRESHOLD="${npd_oom_burst_threshold}"
+CLOUD_PROVIDER="${cloud_provider}"
 REGISTRY_MIRROR="${registry_mirror}"
 ENABLE_GPU_CDI="${enable_gpu_cdi}"
 GPU_CDI_DIR="${gpu_cdi_dir}"
@@ -123,6 +124,9 @@ if [ -n "$${NPD_PID_PRESSURE_PCT}" ] && has_flag "$${JOIN_HELP}" "--npd-pid-pres
 fi
 if [ -n "$${NPD_OOM_BURST_THRESHOLD}" ] && has_flag "$${JOIN_HELP}" "--npd-oom-burst-threshold"; then
   JOIN_FLAGS="$${JOIN_FLAGS} --npd-oom-burst-threshold $${NPD_OOM_BURST_THRESHOLD}"
+fi
+if [ -n "$${CLOUD_PROVIDER}" ] && [ "$${CLOUD_PROVIDER}" != "none" ] && has_flag "$${JOIN_HELP}" "--cloud-provider"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --cloud-provider $${CLOUD_PROVIDER}"
 fi
 if [ -n "$${REGISTRY_MIRROR}" ] && has_flag "$${JOIN_HELP}" "--registry-mirror"; then
   JOIN_FLAGS="$${JOIN_FLAGS} --registry-mirror $${REGISTRY_MIRROR}"

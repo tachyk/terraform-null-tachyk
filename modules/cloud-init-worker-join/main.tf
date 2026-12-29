@@ -48,6 +48,7 @@ locals {
     npd_memory_pressure_pct   = tostring(var.npd_memory_pressure_pct)
     npd_pid_pressure_pct      = tostring(var.npd_pid_pressure_pct)
     npd_oom_burst_threshold   = tostring(var.npd_oom_burst_threshold)
+    cloud_provider            = var.cloud_provider
     local_storage_path        = var.local_storage_path
     registry_mirror           = var.registry_mirror
     enable_gpu_cdi            = var.enable_gpu_cdi ? "true" : "false"

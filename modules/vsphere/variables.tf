@@ -827,3 +827,47 @@ variable "remediation_dry_run" {
   type        = bool
   default     = false
 }
+
+variable "cloud_provider" {
+  description = "Opt-in cloud provider integration (--cloud-provider: none or openstack; vendor-neutral default: none)."
+  type        = string
+  default     = "none"
+
+  validation {
+    condition     = contains(["none", "openstack"], var.cloud_provider)
+    error_message = "cloud_provider must be one of: none, openstack."
+  }
+}
+
+variable "openstack_clouds_file" {
+  description = "Optional path to OpenStack clouds.yaml for Nova/Keystone lifecycle integration (--openstack-clouds-file)."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.openstack_clouds_file == "" || can(regex("^[^[:space:]]+$", var.openstack_clouds_file))
+    error_message = "openstack_clouds_file must be empty or a path without whitespace."
+  }
+}
+
+variable "openstack_cloud" {
+  description = "Optional cloud profile name inside OpenStack clouds.yaml (--openstack-cloud)."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.openstack_cloud == "" || can(regex("^[A-Za-z0-9._-]+$", var.openstack_cloud))
+    error_message = "openstack_cloud must be empty or contain only alphanumeric characters, dots, underscores, or hyphens."
+  }
+}
+
+variable "openstack_region" {
+  description = "Optional OpenStack region name override for Keystone service catalog discovery (--openstack-region)."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.openstack_region == "" || can(regex("^[A-Za-z0-9._-]+$", var.openstack_region))
+    error_message = "openstack_region must be empty or contain only alphanumeric characters, dots, underscores, or hyphens."
+  }
+}
