@@ -380,6 +380,17 @@ variable "npd_oom_burst_threshold" {
   default     = 3
 }
 
+variable "cloud_provider" {
+  description = "Opt-in cloud provider metadata discovery (--cloud-provider: none or openstack; default: none)."
+  type        = string
+  default     = "none"
+
+  validation {
+    condition     = contains(["none", "openstack"], var.cloud_provider)
+    error_message = "cloud_provider must be one of: none, openstack."
+  }
+}
+
 variable "failure_domain" {
   description = "Failure domain (zone, site, or rack) of this worker, stored as the node label topology.kubernetes.io/zone (tachyk join --failure-domain). Empty leaves the label unset."
   type        = string

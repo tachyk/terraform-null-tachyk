@@ -927,6 +927,44 @@ run "mtu_override_invalid" {
   expect_failures = [var.pod_mtu]
 }
 
+run "openstack_cloud_provider_flags" {
+  command = plan
+
+  variables {
+    cluster_name          = "os-test"
+    control_plane_ips     = ["10.0.0.10"]
+    worker_ips            = ["10.0.0.11"]
+    cloud_provider        = "openstack"
+    openstack_clouds_file = "/etc/openstack/clouds.yaml"
+    openstack_cloud       = "production"
+    openstack_region      = "RegionOne"
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "CLOUD_PROVIDER=\"openstack\"")
+    error_message = "Expected CLOUD_PROVIDER=openstack in control-plane user-data."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "OPENSTACK_CLOUDS_FILE=\"/etc/openstack/clouds.yaml\"")
+    error_message = "Expected OPENSTACK_CLOUDS_FILE in control-plane user-data."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "OPENSTACK_CLOUD=\"production\"")
+    error_message = "Expected OPENSTACK_CLOUD in control-plane user-data."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "OPENSTACK_REGION=\"RegionOne\"")
+    error_message = "Expected OPENSTACK_REGION in control-plane user-data."
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "CLOUD_PROVIDER=\"openstack\"")
+    error_message = "Expected CLOUD_PROVIDER=openstack in worker user-data."
+  }
+}
 run "failure_domains_render_per_control_plane_and_worker_pool" {
   command = plan
 
