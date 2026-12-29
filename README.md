@@ -185,6 +185,19 @@ The root module and all 18 provider modules expose optional variables for the bu
 
 The first control-plane node runs `tachyk-maintenance.service`, which evaluates the window every 60 seconds. Inside the window, and only when `auto_upgrade` is not `none`, it downloads a newer release, verifies it against the release `SHA256SUMS` file, runs the upgrade pre-flight, and performs the rolling upgrade with automatic rollback. The default reload command restarts the local `tachyk-serve.service`; multi-node clusters should configure a reload command that restarts the node named in `TACHYK_UPGRADE_TARGET`.
 
+### Cluster CA Rotation
+
+CA rotation is a manual operation and requires a tachyk release that provides \`tachyk cert rotate-ca\`. It adds no install-time Terraform variables. On a control-plane node that holds the local CA key:
+
+\`\`\`bash
+sudo tachyk --addr 127.0.0.1:7443 --tls-ca /etc/tachyk/pki/ca.crt --tls-cert /etc/tachyk/pki/admin.crt --tls-key /etc/tachyk/pki/admin.key cert rotate-ca start --ca-dir /etc/tachyk/pki
+sudo tachyk kubeconfig --ca-dir /etc/tachyk/pki --server https://<api-host>:6443 --out /etc/tachyk/kubeconfig
+sudo tachyk --addr 127.0.0.1:7443 --tls-ca /etc/tachyk/pki/ca.crt --tls-cert /etc/tachyk/pki/admin.crt --tls-key /etc/tachyk/pki/admin.key cert rotate-ca status --ca-dir /etc/tachyk/pki
+sudo tachyk --addr 127.0.0.1:7443 --tls-ca /etc/tachyk/pki/ca.crt --tls-cert /etc/tachyk/pki/admin.crt --tls-key /etc/tachyk/pki/admin.key cert rotate-ca complete --ca-dir /etc/tachyk/pki
+\`\`\`
+
+Adjust the ports to \`native_api_port\` and \`k8s_api_port\`, and use the cluster's original context name with \`--context\` when refreshing the kubeconfig. During the first phase both CAs are trusted; refresh every client kubeconfig before completing the rotation, then refresh them again to remove the old CA. The command changes the PKI directory on the host where it runs. Clusters provisioned with \`tls_ca_pem\`, \`tls_server_cert_pem\` and \`tls_client_cert_pem\` must also update those input values so that newly provisioned nodes receive the current certificates.
+
 ### Scheduled Encrypted S3 Backups
 
 | Variable | Type | Default | Description |
