@@ -17,7 +17,7 @@ module "worker_join" {
 
 ## Optional `tachyk net` L4 Proxy
 
-`proxy_bind` (`--proxy-bind <host:port>`) and `proxy_service` (`--proxy-service <namespace>/<name>`) are optional and default to `""`, which leaves the L4 proxy disabled to match the `tachyk net` default since `tachyk/tachyk` commit `8787b79`. When only `proxy_service` is set, `tachyk net` binds `127.0.0.1:8080`. Each flag is added to `tachyk-net.service` only when non-empty and supported by the installed binary (`tachyk net --help`).
+`proxy_bind` (`--proxy-bind <host:port>`) and `proxy_service` (`--proxy-service <namespace>/<name>`) are optional and default to `""`, which leaves the L4 proxy disabled to match the `tachyk net` default since `tachyk/tachyk` commit `dcd0131`. When only `proxy_service` is set, `tachyk net` binds `127.0.0.1:8080`. Each flag is added to `tachyk-net.service` only when non-empty and supported by the installed binary (`tachyk net --help`).
 
 ## In-Memory Cluster DNS
 

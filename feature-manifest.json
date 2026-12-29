@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "tachyk_source_repo": "tachyk/tachyk",
-  "tachyk_synced_commit": "06d6dad",
+  "tachyk_synced_commit": "46a874b",
   "features": [
     {
       "id": "kernel_pin_cores",
