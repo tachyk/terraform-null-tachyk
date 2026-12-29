@@ -73,6 +73,12 @@ module "bootstrap" {
   s3_backup_prefix                = var.s3_backup_prefix
   s3_backup_interval              = var.s3_backup_interval
   s3_backup_retention             = var.s3_backup_retention
+  s3_backup_keep_last             = var.s3_backup_keep_last
+  s3_backup_keep_hourly           = var.s3_backup_keep_hourly
+  s3_backup_keep_daily            = var.s3_backup_keep_daily
+  s3_backup_keep_weekly           = var.s3_backup_keep_weekly
+  s3_backup_object_lock_days      = var.s3_backup_object_lock_days
+  s3_backup_object_lock_mode      = var.s3_backup_object_lock_mode
   s3_backup_encryption_key_file   = var.s3_backup_encryption_key_file
   s3_credentials_file             = var.s3_credentials_file
   maintenance_window              = var.maintenance_window
