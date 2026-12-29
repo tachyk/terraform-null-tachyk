@@ -117,7 +117,7 @@ Every provider module also exposes those flags directly as first-class variables
 
 ## Optional `tachyk net` L4 Proxy
 
-Since `tachyk/tachyk` commit `8787b79`, `tachyk net` no longer binds the L4 service proxy on port 8080 by default. The proxy stays disabled unless `--proxy-bind` is set or `--proxy-service` is provided; when only `--proxy-service` is set, `tachyk net` binds `127.0.0.1:8080`.
+Since `tachyk/tachyk` commit `dcd0131`, `tachyk net` no longer binds the L4 service proxy on port 8080 by default. The proxy stays disabled unless `--proxy-bind` is set or `--proxy-service` is provided; when only `--proxy-service` is set, `tachyk net` binds `127.0.0.1:8080`.
 
 The root module, all 18 provider modules, and `modules/cloud-init-worker-join` expose two optional string variables that default to `""`, which keeps the product default (proxy disabled):
 
