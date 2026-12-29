@@ -28,6 +28,18 @@
       "status": "covered"
     },
     {
+      "id": "kernel_secret_memory",
+      "command": "global",
+      "flag": "--secret-memory",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "secret_memory",
+      "status": "covered"
+    },
+    {
       "id": "kernel_landlock",
       "command": "serve",
       "flag": "--landlock",
