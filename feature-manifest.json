@@ -1165,6 +1165,30 @@
       "provider_modules_covered": true,
       "variable": "npd_oom_burst_threshold",
       "status": "covered"
+    },
+    {
+      "id": "net_xdp_nodeport",
+      "command": "net",
+      "flag": "--xdp-nodeport",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_xdp_nodeport",
+      "status": "covered"
+    },
+    {
+      "id": "net_xdp_iface",
+      "command": "net",
+      "flag": "--xdp-iface",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "xdp_iface",
+      "status": "covered"
     }
   ]
 }
