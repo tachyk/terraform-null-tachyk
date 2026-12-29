@@ -7,30 +7,58 @@ TARBALL="tachyk-v$${VERSION}-linux-$${ARCH}.tar.gz"
 BASE_URL="https://github.com/tachyk/tachyk/releases/download/v$${VERSION}"
 
 NATIVE_API_PORT="${native_api_port}"
-K8S_API_PORT="${k8s_api_port}"
 API_ENDPOINT_HOST="${api_endpoint_host}"
 KUBECONFIG_ENDPOINT_HOST="${kubeconfig_endpoint_host}"
-CLUSTER_NAME="${cluster_name}"
-CLUSTER_CIDR="${cluster_cidr}"
-NODE_CIDR_MASK_SIZE="${node_cidr_mask_size}"
-OVERLAY_MODE="${overlay_mode}"
 OVERLAY_PORT="${overlay_port}"
-ENABLE_RBAC="${enable_rbac}"
-ENABLE_AUDIT_LOG="${enable_audit_log}"
-ENABLE_PIN_CORES="${enable_pin_cores}"
-ENABLE_MLOCK="${enable_mlock}"
-ENABLE_LANDLOCK="${enable_landlock}"
-ENABLE_SECCOMP="${enable_seccomp}"
 ENABLE_WORKLOAD_SECCOMP="${enable_workload_seccomp}"
-DISABLE_IO_URING="${disable_io_uring}"
-ENABLE_DURABLE_BINDINGS="${enable_durable_bindings}"
 ENABLE_SOCKMAP="${enable_sockmap}"
 ENABLE_EBPF_LB="${enable_ebpf_lb}"
 ENABLE_EBPF_POLICY="${enable_ebpf_policy}"
+ENABLE_XDP_NODEPORT="${enable_xdp_nodeport}"
+XDP_IFACE="${xdp_iface}"
 PROXY_BIND="${proxy_bind}"
 PROXY_SERVICE="${proxy_service}"
 DNS_UPSTREAMS="${dns_upstreams}"
 DNS_CACHE_SIZE="${dns_cache_size}"
+AGENT_RUNTIME="${agent_runtime}"
+IMAGE_STORE="${image_store}"
+ENABLE_LOCAL_CSI="${enable_local_csi}"
+LOCAL_STORAGE_PATH="${local_storage_path}"
+NODE_PROBLEM_DETECTOR="${node_problem_detector}"
+NPD_INTERVAL_SECS="${npd_interval_secs}"
+NPD_DISK_PRESSURE_PCT="${npd_disk_pressure_pct}"
+NPD_MEMORY_PRESSURE_PCT="${npd_memory_pressure_pct}"
+NPD_PID_PRESSURE_PCT="${npd_pid_pressure_pct}"
+NPD_OOM_BURST_THRESHOLD="${npd_oom_burst_threshold}"
+CLOUD_PROVIDER="${cloud_provider}"
+REGISTRY_MIRROR="${registry_mirror}"
+ENABLE_GPU_CDI="${enable_gpu_cdi}"
+GPU_CDI_DIR="${gpu_cdi_dir}"
+GPU_TIME_SLICING_REPLICAS="${gpu_time_slicing_replicas}"
+OVERLAY_INTERFACE="${overlay_interface}"
+OVERLAY_WG_KEY_FILE="${overlay_wg_key_file}"
+ENABLE_WG_AUTO_MESH="${enable_wg_auto_mesh}"
+ENABLE_WG_RELAY="${enable_wg_relay}"
+WG_RELAY_ADDR="${wg_relay_addr}"
+CNI_MODE="${cni_mode}"
+CNI_CONF_DIR="${cni_conf_dir}"
+CNI_BIN_DIR="${cni_bin_dir}"
+EXTRA_AGENT_ARGS="${extra_agent_args}"
+
+%{ if role == "control-plane" ~}
+K8S_API_PORT="${k8s_api_port}"
+CLUSTER_NAME="${cluster_name}"
+CLUSTER_CIDR="${cluster_cidr}"
+NODE_CIDR_MASK_SIZE="${node_cidr_mask_size}"
+ENABLE_RBAC="${enable_rbac}"
+ENABLE_AUDIT_LOG="${enable_audit_log}"
+ENABLE_PIN_CORES="${enable_pin_cores}"
+ENABLE_MLOCK="${enable_mlock}"
+SECRET_MEMORY="${secret_memory}"
+ENABLE_LANDLOCK="${enable_landlock}"
+ENABLE_SECCOMP="${enable_seccomp}"
+DISABLE_IO_URING="${disable_io_uring}"
+ENABLE_DURABLE_BINDINGS="${enable_durable_bindings}"
 GATEWAY_BIND="${gateway_bind}"
 GATEWAY_HTTPS_BIND="${gateway_https_bind}"
 ACME_EMAIL="${acme_email}"
@@ -47,6 +75,9 @@ S3_BACKUP_INTERVAL="${s3_backup_interval}"
 S3_BACKUP_RETENTION="${s3_backup_retention}"
 S3_BACKUP_ENCRYPTION_KEY_FILE="${s3_backup_encryption_key_file}"
 S3_CREDENTIALS_FILE="${s3_credentials_file}"
+MAINTENANCE_WINDOW="${maintenance_window}"
+AUTO_UPGRADE="${auto_upgrade}"
+NODE_INDEX="${node_id}"
 AUDIT_WEBHOOK_URL="${audit_webhook_url}"
 AUDIT_OTLP_ENDPOINT="${audit_otlp_endpoint}"
 AUDIT_S3_BUCKET="${audit_s3_bucket}"
@@ -58,16 +89,6 @@ MULTI_TENANCY_ISOLATION="${multi_tenancy_isolation}"
 SPIFFE_TRUST_DOMAIN="${spiffe_trust_domain}"
 SPIFFE_SVID_TTL="${spiffe_svid_ttl}"
 ENABLE_POD_MTLS="${enable_pod_mtls}"
-AGENT_RUNTIME="${agent_runtime}"
-IMAGE_STORE="${image_store}"
-ENABLE_LOCAL_CSI="${enable_local_csi}"
-LOCAL_STORAGE_PATH="${local_storage_path}"
-NODE_PROBLEM_DETECTOR="${node_problem_detector}"
-NPD_INTERVAL_SECS="${npd_interval_secs}"
-NPD_DISK_PRESSURE_PCT="${npd_disk_pressure_pct}"
-NPD_MEMORY_PRESSURE_PCT="${npd_memory_pressure_pct}"
-NPD_PID_PRESSURE_PCT="${npd_pid_pressure_pct}"
-NPD_OOM_BURST_THRESHOLD="${npd_oom_burst_threshold}"
 AUTO_REMEDIATION="${auto_remediation}"
 REMEDIATION_MAX_UNAVAILABLE="${remediation_max_unavailable}"
 REMEDIATION_COOLDOWN="${remediation_cooldown}"
@@ -76,28 +97,15 @@ REMEDIATION_DRAIN_GRACE_SECS="${remediation_drain_grace_secs}"
 REMEDIATION_PROVIDER="${remediation_provider}"
 REMEDIATION_WEBHOOK="${remediation_webhook}"
 REMEDIATION_DRY_RUN="${remediation_dry_run}"
-CLOUD_PROVIDER="${cloud_provider}"
 OPENSTACK_CLOUDS_FILE="${openstack_clouds_file}"
 OPENSTACK_CLOUD="${openstack_cloud}"
 OPENSTACK_REGION="${openstack_region}"
-REGISTRY_MIRROR="${registry_mirror}"
 ENABLE_REGISTRY_MIRROR="${enable_registry_mirror}"
 REGISTRY_MIRROR_BIND="${registry_mirror_bind}"
 REGISTRY_MIRROR_CACHE_DIR="${registry_mirror_cache_dir}"
 REGISTRY_MIRROR_MAX_CACHE_BYTES="${registry_mirror_max_cache_bytes}"
 REGISTRY_MIRROR_UPSTREAMS="${registry_mirror_upstreams}"
 REGISTRY_MIRROR_OFFLINE="${registry_mirror_offline}"
-ENABLE_GPU_CDI="${enable_gpu_cdi}"
-GPU_CDI_DIR="${gpu_cdi_dir}"
-GPU_TIME_SLICING_REPLICAS="${gpu_time_slicing_replicas}"
-OVERLAY_INTERFACE="${overlay_interface}"
-OVERLAY_WG_KEY_FILE="${overlay_wg_key_file}"
-ENABLE_WG_AUTO_MESH="${enable_wg_auto_mesh}"
-ENABLE_WG_RELAY="${enable_wg_relay}"
-WG_RELAY_ADDR="${wg_relay_addr}"
-CNI_MODE="${cni_mode}"
-CNI_CONF_DIR="${cni_conf_dir}"
-CNI_BIN_DIR="${cni_bin_dir}"
 OIDC_ISSUER_URL="${oidc_issuer_url}"
 OIDC_CLIENT_ID="${oidc_client_id}"
 OIDC_USERNAME_CLAIM="${oidc_username_claim}"
@@ -106,7 +114,7 @@ OIDC_GROUPS_CLAIM="${oidc_groups_claim}"
 OIDC_GROUPS_PREFIX="${oidc_groups_prefix}"
 OIDC_CA_FILE="${oidc_ca_file}"
 EXTRA_SERVE_ARGS="${extra_serve_args}"
-EXTRA_AGENT_ARGS="${extra_agent_args}"
+%{ endif ~}
 
 has_flag() {
   printf '%s\n' "$1" | grep -Fq -- "$2"
@@ -354,6 +362,9 @@ if [ "$${ENABLE_PIN_CORES}" = "true" ] && has_flag "$${SERVE_HELP}" "--pin-cores
 fi
 if [ "$${ENABLE_MLOCK}" = "true" ] && has_flag "$${SERVE_HELP}" "--mlock"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --mlock"
+fi
+if [ -n "$${SECRET_MEMORY}" ] && [ "$${SECRET_MEMORY}" != "auto" ] && has_flag "$${SERVE_HELP}" "--secret-memory"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --secret-memory $${SECRET_MEMORY}"
 fi
 if [ "$${ENABLE_LANDLOCK}" = "true" ] && has_flag "$${SERVE_HELP}" "--landlock"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --landlock"
@@ -683,6 +694,12 @@ fi
 if [ "$${ENABLE_EBPF_POLICY}" = "true" ] && has_flag "$${NET_HELP}" "--ebpf-policy"; then
   NET_CMD_FLAGS="$${NET_CMD_FLAGS} --ebpf-policy"
 fi
+if [ "$${ENABLE_XDP_NODEPORT}" = "true" ] && has_flag "$${NET_HELP}" "--xdp-nodeport"; then
+  NET_CMD_FLAGS="$${NET_CMD_FLAGS} --xdp-nodeport"
+fi
+if [ -n "$${XDP_IFACE}" ] && has_flag "$${NET_HELP}" "--xdp-iface"; then
+  NET_CMD_FLAGS="$${NET_CMD_FLAGS} --xdp-iface $${XDP_IFACE}"
+fi
 if [ -n "$${PROXY_BIND}" ] && has_flag "$${NET_HELP}" "--proxy-bind"; then
   NET_CMD_FLAGS="$${NET_CMD_FLAGS} --proxy-bind $${PROXY_BIND}"
 fi
@@ -803,6 +820,55 @@ if [ "$${ADDON_MANIFESTS_PRESENT}" = "true" ] && [ "$${MANIFESTS_DIR_SUPPORTED}"
     KUBECONFIG=/etc/tachyk/kubeconfig kubectl --server="https://127.0.0.1:$${K8S_API_PORT}" apply -f "$${ADDON_MANIFESTS_DIR}/"
   else
     KUBECONFIG=/etc/tachyk/kubeconfig kubectl --server="http://127.0.0.1:$${K8S_API_PORT}" apply -f "$${ADDON_MANIFESTS_DIR}/"
+  fi
+fi
+%{ endif ~}
+
+%{ if role == "control-plane" ~}
+# Maintenance windows and opt-in automatic upgrades (tachyk maintenance).
+# The controller runs on the first control-plane node and acts only inside the configured window.
+if [ "$${NODE_INDEX}" = "1" ] && /usr/local/bin/tachyk maintenance --help >/dev/null 2>&1; then
+  cat > /etc/systemd/system/tachyk-maintenance.service <<'MAINT_EOF'
+[Unit]
+Description=tachyk Maintenance Controller
+After=tachyk-serve.service
+Wants=tachyk-serve.service
+
+[Service]
+Type=simple
+Restart=always
+RestartSec=10s
+ExecStart=/usr/local/bin/tachyk --data-dir /var/lib/tachyk --addr 127.0.0.1:__NATIVE_API_PORT__ __CLIENT_TLS_FLAGS__ maintenance controller --install-path /usr/local/bin/tachyk --reload-cmd "systemctl restart tachyk-serve.service" --interval-secs 60
+
+[Install]
+WantedBy=multi-user.target
+MAINT_EOF
+  sed -i "s/__NATIVE_API_PORT__/$${NATIVE_API_PORT}/; s|__CLIENT_TLS_FLAGS__|$${CLIENT_TLS_FLAGS}|" /etc/systemd/system/tachyk-maintenance.service
+  systemctl daemon-reload
+  systemctl enable --now tachyk-maintenance.service
+
+  if [ -n "$${MAINTENANCE_WINDOW}" ] || [ "$${AUTO_UPGRADE}" != "none" ]; then
+    MAINT_READY="false"
+    for _ in $(seq 1 60); do
+      # shellcheck disable=SC2086
+      if /usr/local/bin/tachyk --addr 127.0.0.1:$${NATIVE_API_PORT} $${CLIENT_TLS_FLAGS} maintenance status >/dev/null 2>&1; then
+        MAINT_READY="true"
+        break
+      fi
+      sleep 2
+    done
+    if [ "$${MAINT_READY}" != "true" ]; then
+      echo "ERROR: tachyk API did not become ready; maintenance configuration was not applied" >&2
+      exit 1
+    fi
+    MAINT_ARGS="--auto-upgrade $${AUTO_UPGRADE}"
+    if [ -n "$${MAINTENANCE_WINDOW}" ]; then
+      # shellcheck disable=SC2086
+      /usr/local/bin/tachyk --addr 127.0.0.1:$${NATIVE_API_PORT} $${CLIENT_TLS_FLAGS} maintenance set --window "$${MAINTENANCE_WINDOW}" $${MAINT_ARGS}
+    else
+      # shellcheck disable=SC2086
+      /usr/local/bin/tachyk --addr 127.0.0.1:$${NATIVE_API_PORT} $${CLIENT_TLS_FLAGS} maintenance set $${MAINT_ARGS}
+    fi
   fi
 fi
 %{ endif ~}

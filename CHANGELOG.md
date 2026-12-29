@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added
+- Opt-in OpenStack Nova/Keystone cloud provider variables (`cloud_provider`, `openstack_clouds_file`, `openstack_cloud`, `openstack_region`) wired across the root module, all 18 provider modules, and `modules/cloud-init-worker-join`; updated `modules/node-autoscaler` to support string/UUID `network_id` plus OpenStack Nova pool options (`network_ids`, `port_ids`, `security_groups`, `server_group_id`, `config_drive`, `openstack_clouds_file`, `openstack_cloud`, `openstack_region`), synced `feature-manifest.json`, and added OpenTofu plan tests.
+- Added `maintenance_window` and `auto_upgrade` variables across the root module and all 18 provider modules. On the first control-plane node the bootstrap installs and starts `tachyk-maintenance.service` (`tachyk maintenance controller`) when the installed release supports `tachyk maintenance`, and stores the maintenance window and automatic upgrade policy in the cluster with `tachyk maintenance set`. Automatic upgrades stay disabled unless `auto_upgrade` is `patch` or `minor`. Added `tofu test` assertions in `tests/maintenance_window.tftest.hcl`.
+- Added optional `enable_xdp_nodeport` (`tachyk net --xdp-nodeport`, default `false`) and `xdp_iface` (`tachyk net --xdp-iface`, default empty, auto-detects the default-route uplink) across the root module, all 18 provider modules, and `modules/cloud-init-worker-join`. The generated `tachyk-net.service` receives each flag only when enabled or non-empty and `tachyk net --help` lists the flag, so older binaries still boot.
+
+- Added the `secret_memory` variable (`auto`, `memfd-secret`, or `mmap`, default `auto`) across the root module and all 18 provider modules, passed to `tachyk serve --secret-memory` with a `has_flag` guard in `templates/install.sh.tftpl` and exposed by `modules/kernel-hardening`, and recorded `--secret-memory` in `feature-manifest.json`.
+
 ### Changed
 - Bump default `tachyk_version` across the root module, provider modules, and examples to `0.5.0`.
 
@@ -18,7 +25,6 @@
 - Expose `dns_upstreams` (`--dns-upstream`) and `dns_cache_size` (`--dns-cache-size`) across the root module, all 18 provider modules, and `modules/cloud-init-worker-join`, and sync `feature-manifest.json` to `tachyk/tachyk` `e38c3a2`.
 
 ### Added
-- Opt-in OpenStack Nova/Keystone cloud provider variables (`cloud_provider`, `openstack_clouds_file`, `openstack_cloud`, `openstack_region`) wired across the root module, all 18 provider modules, and `modules/cloud-init-worker-join`; updated `modules/node-autoscaler` to support string/UUID `network_id` plus OpenStack Nova pool options (`network_ids`, `port_ids`, `security_groups`, `server_group_id`, `config_drive`, `openstack_clouds_file`, `openstack_cloud`, `openstack_region`), synced `feature-manifest.json`, and added OpenTofu plan tests.
 - Built-in Node Problem Detector (`node_problem_detector`, `npd_interval_secs`, `npd_disk_pressure_pct`, `npd_memory_pressure_pct`, `npd_pid_pressure_pct`, `npd_oom_burst_threshold`) and Automatic Node Remediation (`auto_remediation`, `remediation_max_unavailable`, `remediation_cooldown`, `remediation_heartbeat_timeout`, `remediation_drain_grace_secs`, `remediation_provider`, `remediation_webhook`, `remediation_dry_run`) variables wired across the root module, all 18 provider modules, and `modules/cloud-init-worker-join`, plus synced `feature-manifest.json` and OpenTofu plan tests.
 - Zero-config NVIDIA CDI / GPU variables (`enable_gpu_cdi`, `gpu_cdi_dir`, `gpu_time_slicing_replicas`) wired to `--enable-gpu-cdi`, `--gpu-cdi-dir`, and `--gpu-time-slicing-replicas` across root, all 18 provider modules, and `modules/cloud-init-worker-join`, plus synced `feature-manifest.json` and OpenTofu plan tests.
 - Added zero-config pod-to-pod mTLS / SPIFFE workload identity variables (`spiffe_trust_domain`, `spiffe_svid_ttl`, `enable_pod_mtls`) across the root module, all 18 provider modules, `templates/install.sh.tftpl`, `feature-manifest.json`, and OpenTofu plan tests.

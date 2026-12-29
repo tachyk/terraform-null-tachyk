@@ -1,486 +1,1272 @@
 {
   "schema_version": 1,
-  "source_file": "crates/tachyk-cli/src/main.rs",
-  "global_flags": [
-    { "flag": "--data-dir", "doc": "Directory storing WAL and snapshot files (used for local mode and \\`serve\\`)." },
-    { "flag": "--addr", "doc": "Remote tachyk daemon endpoint (e.g. \\`127.0.0.1:7443\\` or \\`unix:///tmp/tachyk.sock\\`)." },
-    { "flag": "--tls-ca", "doc": "Cluster CA PEM file for client mTLS connections." },
-    { "flag": "--tls-cert", "doc": "Certificate PEM file for mTLS (server cert on `serve`, client cert on client commands)." },
-    { "flag": "--tls-key", "doc": "Private key PEM file for mTLS (server key on `serve`, client key on client commands)." },
-    { "flag": "--tls-server-name", "doc": "TLS SNI server name (default: localhost)." }
-  ],
-  "commands": [
+  "tachyk_source_repo": "tachyk/tachyk",
+  "tachyk_synced_commit": "46a874b",
+  "features": [
     {
-      "name": "serve",
-      "doc": "Run the tachyk binary API server over TCP or Unix Domain Socket.",
-      "flags": [
-        { "flag": "--listen", "doc": "Listen address (e.g. 127.0.0.1:7443 or unix:///tmp/tachyk.sock)." },
-        { "flag": "--scheduler", "doc": "Run the event-driven in-memory scheduler & deployment reconciler live." },
-        { "flag": "--durable-bindings", "doc": "Wait for fdatasync durability on every scheduler binding batch." },
-        { "flag": "--no-history", "doc": "Disable MVCC history retention for steady-state memory benchmarks." },
-        { "flag": "--pin-cores", "doc": "Best-effort CPU core pinning for the dedicated WAL writer thread." },
-        { "flag": "--mlock", "doc": "Best-effort mlockall() to lock process memory in RAM (non-fatal fallback if unprivileged)." },
-        { "flag": "--landlock", "doc": "Enable Linux Landlock LSM self-sandboxing + PR_SET_NO_NEW_PRIVS after startup." },
-        { "flag": "--seccomp", "doc": "Enable Linux Seccomp-BPF syscall filtering (default-allow / deny dangerous syscalls)." },
-        { "flag": "--no-dumpable", "doc": "Mark the server process non-dumpable (PR_SET_DUMPABLE=0) to block ptrace and core dumps." },
-        { "flag": "--disable-io-uring", "doc": "Disable Linux io_uring WAL backend (forces pwrite+fdatasync for A/B testing)." },
-        { "flag": "--node-id", "doc": "Raft node ID (enables multi-node HA Raft mode when set with --raft-addr)." },
-        { "flag": "--raft-addr", "doc": "TCP listen address for Raft peer-to-peer consensus RPCs (host:port)." },
-        { "flag": "--peers", "doc": "Comma-separated Raft peers in id=host:port format (e.g. 1=127.0.0.1:7501,2=127.0.0.1:7502,3=127.0.0.1:7503)." },
-        { "flag": "--tls-client-ca", "doc": "Client CA PEM file to verify mTLS client certificates." },
-        { "flag": "--rbac", "doc": "Enable built-in in-memory RBAC enforcement (default admin + viewer roles)." },
-        { "flag": "--audit-log", "doc": "Path to non-blocking JSONL security audit log." },
-        { "flag": "--k8s-http", "doc": "Optional HTTP/1.1 + HTTP/2 Kubernetes API compatibility shim listen address (e.g. 127.0.0.1:6443)." },
-        { "flag": "--k8s-token", "doc": "Optional static bearer tokens for the K8s HTTP shim in token=subject format (comma-separated)." },
-        { "flag": "--oidc-issuer-url", "doc": "OpenID Connect issuer URL for kubectl/API SSO JWT authentication (e.g. Entra ID, Okta, Keycloak, GitHub)." },
-        { "flag": "--oidc-client-id", "doc": "Expected OpenID Connect client ID validated against the JWT aud claim." },
-        { "flag": "--oidc-username-claim", "doc": "JWT claim mapped to the Kubernetes username (default: sub; commonly email)." },
-        { "flag": "--oidc-username-prefix", "doc": "Optional prefix prepended to OIDC usernames (e.g. oidc:; \"-\" disables prefixing)." },
-        { "flag": "--oidc-groups-claim", "doc": "Optional JWT claim mapped to Kubernetes RBAC groups (string array or single string)." },
-        { "flag": "--oidc-groups-prefix", "doc": "Optional prefix prepended to each OIDC group name (e.g. oidc:)." },
-        { "flag": "--oidc-required-claim", "doc": "Repeatable required JWT claim in key=value format that must match for authentication to succeed." },
-        { "flag": "--oidc-ca-file", "doc": "Optional PEM CA certificate bundle for TLS verification against the OIDC provider." },
-        { "flag": "--cluster-cidr", "doc": "Cluster-wide IPv4 pod CIDR from which per-node pod CIDRs are carved." },
-        { "flag": "--node-cidr-mask-size", "doc": "Prefix length of the pod CIDR assigned to each node." },
-        { "flag": "--cni", "doc": "Pod CNI provider mode: builtin (tachyk-net) | external (Bring-Your-Own-CNI)." },
-        { "flag": "--cni-conf-dir", "doc": "Directory containing external CNI configuration files (.conflist/.conf/.json)." },
-        { "flag": "--cni-bin-dir", "doc": "Directory containing external CNI plugin binaries (CNI_PATH)." },
-        { "flag": "--gateway-bind", "doc": "Optional built-in Gateway API L7 HTTP reverse proxy listen address (e.g. 0.0.0.0:8080)." },
-        { "flag": "--gateway-https-bind", "doc": "Optional built-in Gateway API L7 HTTPS (TLS SNI) reverse proxy listen address (e.g. 0.0.0.0:8443)." },
-        { "flag": "--acme-email", "doc": "Contact email address for automatic ACME / Let's Encrypt TLS certificate registration." },
-        { "flag": "--acme-directory", "doc": "ACME v2 directory URL (defaults to Let's Encrypt production, or staging with --acme-staging)." },
-        { "flag": "--acme-staging", "doc": "Use Let's Encrypt staging ACME v2 directory for testing automatic TLS issuance." },
-        { "flag": "--acme-domains", "doc": "Comma-separated domain names for automatic ACME TLS provisioning (in addition to Gateway HTTPS hostnames)." },
-        { "flag": "--wg-auto-mesh", "doc": "Enable optional node-to-node WireGuard auto-mesh peer registry and key exchange (off by default)." },
-        { "flag": "--wg-relay", "doc": "Enable optional control-plane UDP relay fallback for NAT-traversed WireGuard mesh peers (requires --wg-auto-mesh)." },
-        { "flag": "--wg-relay-addr", "doc": "UDP bind address for the optional control-plane WireGuard mesh relay fallback." },
-        { "flag": "--encryption-provider-config", "doc": "Path to Kubernetes EncryptionConfiguration YAML/JSON for Secrets encryption at rest." },
-        { "flag": "--secrets-encryption-key-file", "doc": "Path to a 256-bit local KEK file for envelope encryption of Kubernetes Secrets at rest." },
-        { "flag": "--s3-backup-endpoint", "doc": "Custom S3-compatible endpoint URL for scheduled cluster backups (AWS S3, R2, Hetzner, Scaleway, MinIO)." },
-        { "flag": "--s3-backup-bucket", "doc": "S3 bucket name for scheduled cluster backups (enables background backup loop when set with --s3-backup-interval)." },
-        { "flag": "--s3-backup-region", "doc": "S3 region name for scheduled cluster backups." },
-        { "flag": "--s3-backup-prefix", "doc": "Object key prefix for scheduled S3 cluster backups." },
-        { "flag": "--s3-backup-interval", "doc": "Interval between scheduled S3 cluster backups (e.g. 15m, 1h, 6h, 24h)." },
-        { "flag": "--s3-backup-retention", "doc": "Number of recent scheduled S3 backups to retain (0 disables automatic pruning)." },
-        { "flag": "--s3-backup-encryption-key-file", "doc": "Path to a 256-bit encryption key file for client-side AEAD encryption of scheduled S3 backups." },
-        { "flag": "--s3-credentials-file", "doc": "Optional path to an S3 credentials file (JSON or INI/env KEY=VALUE format) for scheduled S3 backups." },
-        { "flag": "--multi-tenancy-isolation", "doc": "Enable cluster-wide strict multi-tenancy namespace isolation (blocks cross-namespace Service/DNS discovery and traffic by default and enforces baseline Pod Security Standards on tenant namespaces)." },
-        { "flag": "--local-storage-path", "doc": "Root directory for built-in local-path CSI persistent volumes and snapshots." },
-        { "flag": "--enable-local-csi", "doc": "Enable built-in local-path CSI driver and default StorageClass/VolumeSnapshotClass (enabled by default)." },
-        { "flag": "--audit-webhook-url", "doc": "Optional Webhook SIEM sink URL for batched Kubernetes audit.k8s.io/v1 EventList POSTs." },
-        { "flag": "--audit-otlp-endpoint", "doc": "Optional OpenTelemetry OTLP/HTTP JSON endpoint for audit log streaming (/v1/logs)." },
-        { "flag": "--audit-s3-bucket", "doc": "Optional S3 bucket name for partitioned JSONL audit log archival." },
-        { "flag": "--audit-s3-endpoint", "doc": "Optional custom S3-compatible endpoint URL (Cloudflare R2, MinIO, Hetzner/Scaleway S3)." },
-        { "flag": "--audit-s3-region", "doc": "AWS/S3 region used for SigV4 signing of S3 audit uploads." },
-        { "flag": "--audit-s3-prefix", "doc": "Key prefix for partitioned S3 JSONL audit objects (prefix/YYYY/MM/DD/HH/...jsonl.gz)." },
-        { "flag": "--audit-policy-file", "doc": "Optional path to a Kubernetes audit.k8s.io/v1 Policy YAML/JSON file." },
-        { "flag": "--spiffe-trust-domain", "doc": "SPIFFE trust domain for the built-in workload identity CA and pod SVIDs." },
-        { "flag": "--spiffe-svid-ttl", "doc": "Default lifetime for issued pod X.509-SVIDs and JWT-SVIDs (e.g. 30m, 1h, 24h)." },
-        { "flag": "--enable-pod-mtls", "doc": "Automatically project SPIFFE X.509-SVID and JWT-SVID bundles into all pods for zero-config pod-to-pod mTLS." },
-        { "flag": "--node-problem-detector", "doc": "Enable built-in Node Problem Detector health projection on the control plane (enabled by default)." },
-        { "flag": "--auto-remediation", "doc": "Enable automatic node remediation (cordon -> drain -> self-heal -> replace) on unhealthy nodes (off by default)." },
-        { "flag": "--remediation-max-unavailable", "doc": "Cluster-wide maximum unavailable nodes during automatic remediation (count or percentage, e.g. 1 or 25%)." },
-        { "flag": "--remediation-cooldown", "doc": "Per-node cooldown duration between automatic remediation escalations (e.g. 10m, 600s)." },
-        { "flag": "--remediation-heartbeat-timeout", "doc": "Node heartbeat staleness threshold before automatic remediation treats a node as unresponsive (e.g. 60s)." },
-        { "flag": "--remediation-drain-grace-secs", "doc": "Graceful pod eviction timeout in seconds during automatic node drain." },
-        { "flag": "--remediation-provider", "doc": "Cloud/provider hook for Stage 4 node replacement: none | webhook | hetzner | scaleway | fly | bare-metal-ipxe." },
-        { "flag": "--remediation-webhook", "doc": "Optional HTTP webhook URL invoked for Stage 4 automatic node replacement." },
-        { "flag": "--remediation-dry-run", "doc": "Run automatic node remediation in dry-run mode (plan and audit only, no mutations)." },
-        { "flag": "--cloud-provider", "doc": "Opt-in cloud provider integration (`none` or `openstack`; vendor-neutral default: `none`)." },
-        { "flag": "--openstack-clouds-file", "doc": "Path to OpenStack `clouds.yaml` for Nova/Keystone lifecycle integration." },
-        { "flag": "--openstack-cloud", "doc": "Cloud profile name inside OpenStack `clouds.yaml`." },
-        { "flag": "--openstack-region", "doc": "OpenStack region name override for Keystone service catalog discovery." }
-      ]
+      "id": "kernel_pin_cores",
+      "command": "serve",
+      "flag": "--pin-cores",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_pin_cores",
+      "status": "covered"
     },
     {
-      "name": "image",
-      "doc": "Pull and unpack OCI container images into the local content-addressed rootfs cache.",
-      "flags": []
+      "id": "kernel_mlock",
+      "command": "serve",
+      "flag": "--mlock",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_mlock",
+      "status": "covered"
     },
     {
-      "name": "registry",
-      "doc": "Run the built-in OCI Distribution v2 pull-through cache / registry mirror server.",
-      "flags": []
+      "id": "kernel_secret_memory",
+      "command": "global",
+      "flag": "--secret-memory",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "secret_memory",
+      "status": "covered"
     },
     {
-      "name": "cert",
-      "doc": "Generate and issue zero-dependency cluster CA, server, and client mTLS certificates.",
-      "flags": []
+      "id": "kernel_landlock",
+      "command": "serve",
+      "flag": "--landlock",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_landlock",
+      "status": "covered"
     },
     {
-      "name": "spiffe",
-      "doc": "Inspect SPIFFE workload identities and export the cluster SPIFFE trust bundle.",
-      "flags": []
+      "id": "kernel_seccomp_serve",
+      "command": "serve",
+      "flag": "--seccomp",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_seccomp",
+      "status": "covered"
     },
     {
-      "name": "rbac",
-      "doc": "Inspect and evaluate built-in in-memory RBAC policies.",
-      "flags": []
+      "id": "kernel_disable_io_uring",
+      "command": "serve",
+      "flag": "--disable-io-uring",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "disable_io_uring",
+      "status": "covered"
     },
     {
-      "name": "cell",
-      "doc": "Manage isolated virtual Kubernetes sub-clusters (Cells) with auto-sleep and instant snapshot/clone.",
-      "flags": []
+      "id": "scheduler_durable_bindings",
+      "command": "serve",
+      "flag": "--durable-bindings",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_durable_bindings",
+      "status": "covered"
     },
     {
-      "name": "playground",
-      "doc": "Serve the browser-based Kubernetes playground backed by ephemeral per-session Cells.",
-      "flags": []
+      "id": "raft_ha_cluster",
+      "command": "serve",
+      "flag": "--raft-addr",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "control_plane_count",
+      "status": "covered"
     },
     {
-      "name": "tenant",
-      "doc": "Provision and manage isolated multi-tenant namespaces.",
-      "flags": []
+      "id": "security_mtls_rbac_audit",
+      "command": "serve",
+      "flag": "--rbac",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_rbac",
+      "status": "covered"
     },
     {
-      "name": "secrets",
-      "doc": "Manage Kubernetes Secrets encryption-at-rest keys, rotation, and status.",
-      "flags": []
+      "id": "workload_seccomp_agent",
+      "command": "agent",
+      "flag": "--seccomp",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_workload_seccomp",
+      "status": "covered"
     },
     {
-      "name": "apply",
-      "doc": "Apply standard Kubernetes YAML manifests (v1 Pod, v1 Service, apps/v1 Deployment).",
-      "flags": [
-        { "flag": "--file", "doc": "Path to Kubernetes YAML file (supports multi-document --- manifests)." },
-        { "flag": "--dry-run", "doc": "Validate and print parsed resources without writing to the store." },
-        { "flag": "--durable", "doc": "Wait for fdatasync durability on every applied resource." }
-      ]
+      "id": "agent_runtime_selection",
+      "command": "agent",
+      "flag": "--runtime",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "agent_runtime",
+      "status": "covered"
     },
     {
-      "name": "bench-security",
-      "doc": "Benchmark mTLS TLS 1.3 overhead, in-memory RBAC latency, and bulk Kubernetes YAML apply.",
-      "flags": [
-        { "flag": "--threads", "doc": "" },
-        { "flag": "--ops-per-thread", "doc": "" },
-        { "flag": "--durable-ops-per-thread", "doc": "" },
-        { "flag": "--manifests", "doc": "" }
-      ]
+      "id": "cni_overlay_vxlan_wireguard",
+      "command": "agent",
+      "flag": "--overlay-mode",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "overlay_mode",
+      "status": "covered"
     },
     {
-      "name": "node",
-      "doc": "Manage cluster Nodes.",
-      "flags": []
+      "id": "cni_overlay_interface",
+      "command": "agent",
+      "flag": "--overlay-interface",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "overlay_interface",
+      "status": "covered"
     },
     {
-      "name": "pod",
-      "doc": "Manage Pods.",
-      "flags": []
+      "id": "cni_overlay_wg_key_file",
+      "command": "agent",
+      "flag": "--overlay-wg-key-file",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "overlay_wg_key_file",
+      "status": "covered"
     },
     {
-      "name": "deploy",
-      "doc": "Manage Deployments.",
-      "flags": []
+      "id": "ebpf_sockmap",
+      "command": "net",
+      "flag": "--sockmap",
+      "modules": [
+        ".",
+        "modules/kernel-hardening",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_sockmap",
+      "status": "covered"
     },
     {
-      "name": "bench-scheduler",
-      "doc": "Benchmark end-to-end event-driven scheduling (local in-process or remote via --addr).",
-      "flags": [
-        { "flag": "--nodes", "doc": "" },
-        { "flag": "--pods", "doc": "" },
-        { "flag": "--durable", "doc": "" }
-      ]
+      "id": "net_proxy_bind",
+      "command": "net",
+      "flag": "--proxy-bind",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "proxy_bind",
+      "status": "covered"
     },
     {
-      "name": "put",
-      "doc": "Store or update a key-value entry.",
-      "flags": [
-        { "flag": "--no-wait", "doc": "Do not explicitly wait for fdatasync before returning." }
-      ]
+      "id": "net_proxy_service",
+      "command": "net",
+      "flag": "--proxy-service",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "proxy_service",
+      "status": "covered"
     },
     {
-      "name": "get",
-      "doc": "Read a key from the in-memory store (optionally at a historical MVCC revision).",
-      "flags": [
-        { "flag": "--revision", "doc": "" }
-      ]
+      "id": "blank_os_worker_join",
+      "command": "join",
+      "flag": "--url",
+      "modules": [
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": false,
+      "variable": "control_plane_url",
+      "status": "covered"
     },
     {
-      "name": "delete",
-      "doc": "Delete a key from the store.",
-      "flags": [
-        { "flag": "--no-wait", "doc": "" }
-      ]
+      "id": "join_workload_seccomp",
+      "command": "join",
+      "flag": "--seccomp",
+      "modules": [
+        "modules/cloud-init-worker-join",
+        "modules/node-autoscaler"
+      ],
+      "provider_modules_covered": false,
+      "variable": "enable_seccomp",
+      "status": "covered"
     },
     {
-      "name": "list",
-      "doc": "List keys matching an optional prefix.",
-      "flags": []
+      "id": "join_workload_landlock",
+      "command": "join",
+      "flag": "--landlock",
+      "modules": [
+        "modules/cloud-init-worker-join",
+        "modules/node-autoscaler"
+      ],
+      "provider_modules_covered": false,
+      "variable": "enable_landlock",
+      "status": "covered"
     },
     {
-      "name": "watch",
-      "doc": "Watch real-time Put/Delete events matching an optional prefix.",
-      "flags": [
-        { "flag": "--count", "doc": "Stop after receiving N events (0 = stream forever)." }
-      ]
+      "id": "join_node_labels",
+      "command": "join",
+      "flag": "--label",
+      "modules": [
+        "modules/cloud-init-worker-join",
+        "modules/node-autoscaler"
+      ],
+      "provider_modules_covered": false,
+      "variable": "node_labels",
+      "status": "covered"
     },
     {
-      "name": "agent",
-      "doc": "Run the portable Node-Agent (registers node, watches scheduled pods, executes isolated workloads).",
-      "flags": [
-        { "flag": "--node", "doc": "Unique node name registered in tachyk serve." },
-        { "flag": "--cpu-m", "doc": "Override auto-detected CPU capacity in millicores." },
-        { "flag": "--mem-mib", "doc": "Override auto-detected memory capacity in MiB." },
-        { "flag": "--runtime", "doc": "Isolation backend: auto | oci | linux-ns | sandbox." },
-        { "flag": "--work-dir", "doc": "Working directory for per-pod sandboxes and logs." },
-        { "flag": "--heartbeat-ms", "doc": "Node heartbeat interval in milliseconds." },
-        { "flag": "--durable", "doc": "Persist pod status transitions durably (fdatasync) on the server." },
-        { "flag": "--seccomp", "doc": "Enable Linux Seccomp-BPF syscall filtering for spawned workloads." },
-        { "flag": "--landlock", "doc": "Enable Linux Landlock LSM filesystem confinement and process hardening for spawned workloads." },
-        { "flag": "--overlay-mode", "doc": "Pod network overlay: none | vxlan | wireguard (default none: single-node, no overlay overhead)." },
-        { "flag": "--overlay-interface", "doc": "Underlay parent interface for the VXLAN overlay." },
-        { "flag": "--overlay-port", "doc": "Overlay UDP port (VXLAN: 4789 or 8472; WireGuard listen port, default 51820)." },
-        { "flag": "--overlay-wg-key-file", "doc": "File holding the local WireGuard private key (required for --overlay-mode wireguard)." },
-        { "flag": "--wg-auto-mesh", "doc": "Enable optional automatic WireGuard key exchange and peer discovery (off by default)." },
-        { "flag": "--wg-relay", "doc": "Advertise NAT-behind status and allow control-plane UDP relay fallback for WireGuard mesh traffic." },
-        { "flag": "--wg-relay-addr", "doc": "Optional control-plane UDP relay endpoint (host:port) for NAT fallback." },
-        { "flag": "--cni", "doc": "Pod CNI provider mode: builtin (tachyk-net) | external (Bring-Your-Own-CNI)." },
-        { "flag": "--cni-conf-dir", "doc": "Directory containing external CNI configuration files (.conflist/.conf/.json)." },
-        { "flag": "--cni-bin-dir", "doc": "Directory containing external CNI plugin binaries (CNI_PATH)." },
-        { "flag": "--image-store", "doc": "Container image rootfs storage driver: auto | composefs | overlayfs." },
-        { "flag": "--registry-mirror", "doc": "Optional OCI registry mirror URL (e.g. http://10.0.0.1:5000) tried before upstream registries." },
-        { "flag": "--local-storage-path", "doc": "Root directory for built-in local-path CSI persistent volumes and snapshots." },
-        { "flag": "--enable-local-csi", "doc": "Enable built-in local-path CSI driver and default StorageClass/VolumeSnapshotClass (enabled by default)." },
-        { "flag": "--enable-gpu-cdi", "doc": "Enable zero-config NVIDIA CDI and host GPU auto-detection (true by default)." },
-        { "flag": "--gpu-cdi-dir", "doc": "Additional or override CDI specification directories (defaults to /etc/cdi and /var/run/cdi)." },
-        { "flag": "--gpu-time-slicing-replicas", "doc": "Number of logical schedulable GPU replicas per physical GPU for time-slicing (default 1)." },
-        { "flag": "--node-problem-detector", "doc": "Enable built-in Node Problem Detector continuous health monitoring on this node (enabled by default)." },
-        { "flag": "--npd-interval-secs", "doc": "Node Problem Detector evaluation interval in seconds." },
-        { "flag": "--npd-disk-pressure-pct", "doc": "Disk usage percentage threshold triggering DiskPressure (0..=100)." },
-        { "flag": "--npd-memory-pressure-pct", "doc": "Memory usage percentage threshold triggering MemoryPressure (0..=100)." },
-        { "flag": "--npd-pid-pressure-pct", "doc": "PID usage percentage threshold triggering PIDPressure (0..=100)." },
-        { "flag": "--npd-oom-burst-threshold", "doc": "Number of OOM kills within the sliding window triggering FrequentOOM." },
-        { "flag": "--cloud-provider", "doc": "Opt-in cloud provider metadata discovery (`none` or `openstack`; default: `none`)." }
-      ]
+      "id": "cluster_node_autoscaler",
+      "command": "autoscaler",
+      "flag": "run",
+      "modules": [
+        "modules/node-autoscaler"
+      ],
+      "provider_modules_covered": false,
+      "variable": "pools",
+      "status": "covered"
     },
     {
-      "name": "bench-agent",
-      "doc": "Benchmark end-to-end Pod cold-start (Put -> Scheduled -> Agent Spawn -> Running -> Succeeded).",
-      "flags": [
-        { "flag": "--pods", "doc": "Number of pods to execute." },
-        { "flag": "--sequential", "doc": "Run sequentially (1 pod at a time) instead of concurrent burst." },
-        { "flag": "--cmd", "doc": "Workload binary to execute inside each pod." },
-        { "flag": "--arg", "doc": "Optional arguments passed to --cmd." }
-      ]
+      "id": "byo_cni",
+      "command": "agent",
+      "flag": "--cni",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": false,
+      "variable": "cni_mode",
+      "status": "covered"
     },
     {
-      "name": "svc",
-      "doc": "Manage Services and view matched Pod endpoints.",
-      "flags": []
+      "id": "agent_image_store",
+      "command": "agent",
+      "flag": "--image-store",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "image_store",
+      "status": "covered"
     },
     {
-      "name": "net",
-      "doc": "Run the lean networking daemon (Watch EndpointRegistry + In-Memory UDP/TCP DNS + L4 TCP Proxy).",
-      "flags": [
-        { "flag": "--dns-bind", "doc": "UDP/TCP bind address for the in-memory DNS server." },
-        { "flag": "--dns-upstream", "doc": "Optional upstream DNS resolver(s) (repeatable, e.g. --dns-upstream 1.1.1.1:53). Defaults to all nameservers in host /etc/resolv.conf." },
-        { "flag": "--dns-cache-size", "doc": "Maximum entries in the in-memory upstream DNS TTL cache (0 disables caching)." },
-        { "flag": "--proxy-bind", "doc": "Optional TCP bind address for the L4 service proxy (disabled unless set or --proxy-service is provided)." },
-        { "flag": "--proxy-service", "doc": "Optional target service (<ns>/<name>) to route proxy traffic to." },
-        { "flag": "--sockmap", "doc": "Enable opt-in eBPF SOCKMAP / SK_MSG socket redirection with splice(2) fallback." },
-        { "flag": "--ebpf-lb", "doc": "Enable eBPF Service load balancing (cgroup/connect4, connect6, sockops) with automatic netlink nf_tables fallback." },
-        { "flag": "--ebpf-policy", "doc": "Enable eBPF NetworkPolicy enforcement on TCX/TC or cgroup hooks with automatic fallback." }
-      ]
+      "id": "join_image_store",
+      "command": "join",
+      "flag": "--image-store",
+      "modules": [
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "image_store",
+      "status": "covered"
     },
     {
-      "name": "bench-net",
-      "doc": "Benchmark In-Memory DNS QPS, Endpoint Convergence, and L4 Proxy throughput/latency.",
-      "flags": [
-        { "flag": "--dns-addr", "doc": "Live tachyk net DNS UDP address." },
-        { "flag": "--proxy-addr", "doc": "Live tachyk net L4 TCP proxy address." },
-        { "flag": "--dns-ops", "doc": "Number of UDP DNS queries per phase." },
-        { "flag": "--threads", "doc": "Concurrent client worker tasks." },
-        { "flag": "--convergence-ops", "doc": "Number of endpoint convergence updates (Pod Put -> Watch -> DNS visible)." },
-        { "flag": "--rpc-ops", "doc": "Number of small TCP RPC roundtrips through the L4 proxy." },
-        { "flag": "--stream-mib", "doc": "Payload volume in MiB for the L4 proxy streaming throughput test." }
-      ]
+      "id": "net_dns_upstream",
+      "command": "net",
+      "flag": "--dns-upstream",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "dns_upstreams",
+      "status": "covered"
     },
     {
-      "name": "join",
-      "doc": "Inspect Raft HA cluster status. Join a worker node to a tachyk control plane (1-command --url) or add a Raft voting peer (--peer --node-id).",
-      "flags": [
-        { "flag": "--url", "doc": "Control-plane API endpoint for worker node join (e.g. 10.0.0.10:7443)." },
-        { "flag": "--token", "doc": "Optional cluster join token (recorded for authenticated worker join)." },
-        { "flag": "--node-name", "doc": "Worker node name (defaults to host name or worker-<ip>)." },
-        { "flag": "--node-ip", "doc": "Advertised node IPv4 address (auto-detected when omitted)." },
-        { "flag": "--runtime", "doc": "Worker container runtime backend (auto, oci, linux-ns, sandbox)." },
-        { "flag": "--work-dir", "doc": "Worker pod working directory." },
-        { "flag": "--seccomp", "doc": "Enable Linux Seccomp-BPF syscall filtering for spawned workloads." },
-        { "flag": "--landlock", "doc": "Enable Linux Landlock LSM filesystem confinement for spawned workloads." },
-        { "flag": "--label", "doc": "Extra node label in key=value format (repeatable)." },
-        { "flag": "--overlay-mode", "doc": "Pod network overlay: none | vxlan | wireguard (default none: single-node, no overlay overhead)." },
-        { "flag": "--overlay-interface", "doc": "Underlay parent interface for the VXLAN overlay." },
-        { "flag": "--overlay-port", "doc": "Overlay UDP port (VXLAN: 4789 or 8472; WireGuard listen port, default 51820)." },
-        { "flag": "--overlay-wg-key-file", "doc": "File holding the local WireGuard private key (required for --overlay-mode wireguard)." },
-        { "flag": "--wg-auto-mesh", "doc": "Enable optional automatic WireGuard key exchange and peer discovery (off by default)." },
-        { "flag": "--wg-relay", "doc": "Advertise NAT-behind status and allow control-plane UDP relay fallback for WireGuard mesh traffic." },
-        { "flag": "--wg-relay-addr", "doc": "Optional control-plane UDP relay endpoint (host:port) for NAT fallback." },
-        { "flag": "--cni", "doc": "Pod CNI provider mode: builtin (tachyk-net) | external (Bring-Your-Own-CNI)." },
-        { "flag": "--cni-conf-dir", "doc": "Directory containing external CNI configuration files (.conflist/.conf/.json)." },
-        { "flag": "--cni-bin-dir", "doc": "Directory containing external CNI plugin binaries (CNI_PATH)." },
-        { "flag": "--image-store", "doc": "Container image rootfs storage driver: auto | composefs | overlayfs." },
-        { "flag": "--registry-mirror", "doc": "Optional OCI registry mirror URL (e.g. http://10.0.0.1:5000) tried before upstream registries." },
-        { "flag": "--local-storage-path", "doc": "Root directory for built-in local-path CSI persistent volumes and snapshots." },
-        { "flag": "--enable-local-csi", "doc": "Enable built-in local-path CSI driver and default StorageClass/VolumeSnapshotClass (enabled by default)." },
-        { "flag": "--enable-gpu-cdi", "doc": "Enable zero-config NVIDIA CDI and host GPU auto-detection (true by default)." },
-        { "flag": "--gpu-cdi-dir", "doc": "Additional or override CDI specification directories (defaults to /etc/cdi and /var/run/cdi)." },
-        { "flag": "--gpu-time-slicing-replicas", "doc": "Number of logical schedulable GPU replicas per physical GPU for time-slicing (default 1)." },
-        { "flag": "--node-problem-detector", "doc": "Enable built-in Node Problem Detector continuous health monitoring on this node (enabled by default)." },
-        { "flag": "--npd-interval-secs", "doc": "Node Problem Detector evaluation interval in seconds." },
-        { "flag": "--npd-disk-pressure-pct", "doc": "Disk usage percentage threshold triggering DiskPressure (0..=100)." },
-        { "flag": "--npd-memory-pressure-pct", "doc": "Memory usage percentage threshold triggering MemoryPressure (0..=100)." },
-        { "flag": "--npd-pid-pressure-pct", "doc": "PID usage percentage threshold triggering PIDPressure (0..=100)." },
-        { "flag": "--npd-oom-burst-threshold", "doc": "Number of OOM kills within the sliding window triggering FrequentOOM." },
-        { "flag": "--cloud-provider", "doc": "Opt-in cloud provider metadata discovery (`none` or `openstack`; default: `none`)." },
-        { "flag": "--peer", "doc": "Existing Raft cluster peer address (host:port) to send the join RPC to." },
-        { "flag": "--node-id", "doc": "Unique numeric Raft node ID for the joining node." },
-        { "flag": "--raft-addr", "doc": "Raft listen address of the joining node (defaults to <node-ip>:<7500+node_id>)." }
-      ]
+      "id": "net_dns_cache_size",
+      "command": "net",
+      "flag": "--dns-cache-size",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "dns_cache_size",
+      "status": "covered"
     },
     {
-      "name": "leave",
-      "doc": "Dynamically remove a voting node from a Raft cluster.",
-      "flags": [
-        { "flag": "--node-id", "doc": "Numeric Raft node ID to remove from the cluster." },
-        { "flag": "--peer", "doc": "Existing Raft cluster peer address (host:port) to send the leave RPC to." }
-      ]
+      "id": "net_ebpf_lb",
+      "command": "net",
+      "flag": "--ebpf-lb",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_ebpf_lb",
+      "status": "covered"
     },
     {
-      "name": "autoscaler",
-      "doc": "Automatic cloud worker node provisioning and scale-down (Node Autoscaler).",
-      "flags": []
+      "id": "net_ebpf_policy",
+      "command": "net",
+      "flag": "--ebpf-policy",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_ebpf_policy",
+      "status": "covered"
     },
     {
-      "name": "cluster",
-      "doc": "",
-      "flags": []
+      "id": "wg_auto_mesh",
+      "command": "serve",
+      "flag": "--wg-auto-mesh",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_wg_auto_mesh",
+      "status": "covered"
     },
     {
-      "name": "upgrade",
-      "doc": "Zero-downtime rolling control-plane and worker upgrades (preflight, plan, apply, status, rollback).",
-      "flags": []
+      "id": "wg_relay",
+      "command": "serve",
+      "flag": "--wg-relay",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_wg_relay",
+      "status": "covered"
     },
     {
-      "name": "bench-raft",
-      "doc": "Benchmark 3-node Raft HA quorum writes and reads.",
-      "flags": [
-        { "flag": "--addrs", "doc": "Comma-separated API endpoints of the Raft cluster nodes." },
-        { "flag": "--write-ops", "doc": "Number of quorum write ops for MT benchmarks." },
-        { "flag": "--read-ops", "doc": "Number of read ops for MT read benchmark." },
-        { "flag": "--threads", "doc": "Concurrent client worker tasks." },
-        { "flag": "--value-size", "doc": "Value payload size in bytes." }
-      ]
+      "id": "wg_relay_addr",
+      "command": "serve",
+      "flag": "--wg-relay-addr",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "wg_relay_addr",
+      "status": "covered"
     },
     {
-      "name": "status",
-      "doc": "Show store, WAL, snapshot, and recovery status.",
-      "flags": []
+      "id": "serve_gateway_bind",
+      "command": "serve",
+      "flag": "--gateway-bind",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "gateway_bind",
+      "status": "covered"
     },
     {
-      "name": "snapshot",
-      "doc": "Persist an atomic snapshot and compact the WAL.",
-      "flags": []
+      "id": "serve_gateway_https_bind",
+      "command": "serve",
+      "flag": "--gateway-https-bind",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "gateway_https_bind",
+      "status": "covered"
     },
     {
-      "name": "backup",
-      "doc": "Create, list, prune, and manage encrypted local or S3-compatible cluster backups (or PITR archive via --dest).",
-      "flags": [
-        { "flag": "--dest", "doc": "Legacy PITR destination URI (e.g. s3://bucket/prefix or file:///path/to/backup)." }
-      ]
+      "id": "serve_acme_email",
+      "command": "serve",
+      "flag": "--acme-email",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "acme_email",
+      "status": "covered"
     },
     {
-      "name": "restore",
-      "doc": "Restore a verified (and optionally AEAD-encrypted) local or S3 cluster backup into --data-dir (or PITR archive via --src).",
-      "flags": [
-        { "flag": "--src", "doc": "Legacy PITR source backup URI (e.g. s3://bucket/prefix or file:///path/to/backup)." },
-        { "flag": "--target-rev", "doc": "Restore up to this MVCC revision (inclusive, PITR mode with --src)." },
-        { "flag": "--target-time", "doc": "Restore as of this RFC 3339 timestamp (e.g. 2026-12-23T15:00:00Z, PITR mode with --src)." },
-        { "flag": "--encrypt-key-file", "doc": "Path to the 256-bit encryption key file required to decrypt encrypted backups." },
-        { "flag": "--force", "doc": "Allow overwriting an existing non-empty --data-dir." },
-        { "flag": "--s3-endpoint", "doc": "Custom S3-compatible endpoint URL." },
-        { "flag": "--s3-region", "doc": "S3 region name." },
-        { "flag": "--s3-credentials-file", "doc": "Optional path to an S3 credentials file." },
-        { "flag": "--s3-path-style", "doc": "Force S3 path-style addressing." },
-        { "flag": "--json", "doc": "Output machine-readable JSON summary." }
-      ]
+      "id": "serve_acme_directory",
+      "command": "serve",
+      "flag": "--acme-directory",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "acme_directory",
+      "status": "covered"
     },
     {
-      "name": "dr",
-      "doc": "Multi-cluster Disaster Recovery (DR) federation: standby replication, fencing, failover, and failback.",
-      "flags": []
+      "id": "serve_acme_staging",
+      "command": "serve",
+      "flag": "--acme-staging",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "acme_staging",
+      "status": "covered"
     },
     {
-      "name": "rollback",
-      "doc": "Named point-in-time cluster state snapshots, diff, and atomic rollback.",
-      "flags": []
+      "id": "serve_acme_domains",
+      "command": "serve",
+      "flag": "--acme-domains",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "acme_domains",
+      "status": "covered"
     },
     {
-      "name": "migrate",
-      "doc": "Live migration of workloads between nodes or cluster state between clusters.",
-      "flags": []
+      "id": "oidc_issuer_url",
+      "command": "serve",
+      "flag": "--oidc-issuer-url",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "oidc_issuer_url",
+      "status": "covered"
     },
     {
-      "name": "replay",
-      "doc": "Read-only, sandboxed replay of WAL history and incident timelines for debugging and recovery analysis.",
-      "flags": [
-        { "flag": "--wal-dir", "doc": "WAL or PITR backup directory to inspect (defaults to global --data-dir)." },
-        { "flag": "--from-rev", "doc": "Inclusive lower MVCC revision bound." },
-        { "flag": "--to-rev", "doc": "Inclusive upper MVCC revision bound." },
-        { "flag": "--from-time", "doc": "Inclusive lower RFC 3339 timestamp bound (e.g. 2026-12-27T10:00:00Z)." },
-        { "flag": "--to-time", "doc": "Inclusive upper RFC 3339 timestamp bound (e.g. 2026-12-27T12:00:00Z)." },
-        { "flag": "--filter-prefix", "doc": "Filter replayed events and exported snapshot entries by key prefix." },
-        { "flag": "--format", "doc": "Output format: table | json." },
-        { "flag": "--export-snapshot", "doc": "Export the reconstructed sandboxed state as a verified binary snapshot to this path." }
-      ]
+      "id": "oidc_client_id",
+      "command": "serve",
+      "flag": "--oidc-client-id",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "oidc_client_id",
+      "status": "covered"
     },
     {
-      "name": "dev",
-      "doc": "Start or manage a zero-config local Kubernetes development cluster.",
-      "flags": [
-        { "flag": "--name", "doc": "Cluster instance name for running multiple isolated local dev clusters side-by-side." },
-        { "flag": "--port", "doc": "Local port to bind the Kubernetes API server on 127.0.0.1 (defaults to 6443 if free)." },
-        { "flag": "--detach", "doc": "Run the local dev cluster in the background as a detached daemon." },
-        { "flag": "--ephemeral", "doc": "Use an ephemeral temporary data directory removed automatically on exit." },
-        { "flag": "--apply", "doc": "Apply one or more Kubernetes YAML/JSON manifest files or directories on boot." },
-        { "flag": "--wait-ready", "doc": "Wait until /readyz returns 200 OK before reporting ready." },
-        { "flag": "--kubeconfig", "doc": "Write the standalone kubeconfig to a specific path." },
-        { "flag": "--no-kubeconfig-merge", "doc": "Do not merge the tachyk-dev context into ~/.kube/config." }
-      ]
+      "id": "oidc_username_claim",
+      "command": "serve",
+      "flag": "--oidc-username-claim",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "oidc_username_claim",
+      "status": "covered"
     },
     {
-      "name": "doctor",
-      "doc": "Run host and cluster preflight and health diagnostics with remediation hints.",
-      "flags": [
-        { "flag": "--format", "doc": "Output format: text | json." },
-        { "flag": "--api", "doc": "Kubernetes-compatible API base URL for live cluster checks (e.g. https://127.0.0.1:6443)." },
-        { "flag": "--strict", "doc": "Exit non-zero on warnings as well as failures." },
-        { "flag": "--baseline", "doc": "Capture a JSON cluster health baseline snapshot and write it atomically to this path." },
-        { "flag": "--compare", "doc": "Compare the live cluster against a baseline snapshot written by --baseline." },
-        { "flag": "--allowlist", "doc": "With --compare: file with one regular expression per line matching finding IDs of known pre-existing failures." },
-        { "flag": "--output", "doc": "With --compare: output format, text | json (defaults to --format)." }
-      ]
+      "id": "oidc_username_prefix",
+      "command": "serve",
+      "flag": "--oidc-username-prefix",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "oidc_username_prefix",
+      "status": "covered"
     },
     {
-      "name": "support-bundle",
-      "doc": "Generate an anonymized, deterministic diagnostic .tar.gz support bundle.",
-      "flags": [
-        { "flag": "--output", "doc": "Output archive path (default: ./tachyk-support-bundle.tar.gz)." },
-        { "flag": "--api", "doc": "Kubernetes-compatible API base URL to collect sanitized cluster snapshots from." },
-        { "flag": "--since", "doc": "Only include log files modified within this duration (e.g. 30s, 15m, 2h, 7d)." },
-        { "flag": "--no-redact", "doc": "Disable secret redaction (explicit opt-in; private keys are still removed)." },
-        { "flag": "--mask-ips", "doc": "Mask the last octet of IPv4 addresses as A.B.C.xxx." }
-      ]
+      "id": "oidc_groups_claim",
+      "command": "serve",
+      "flag": "--oidc-groups-claim",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "oidc_groups_claim",
+      "status": "covered"
     },
     {
-      "name": "bench",
-      "doc": "Run reproducible latency, throughput, and RSS memory benchmarks (local or remote via --addr).",
-      "flags": [
-        { "flag": "--ops", "doc": "Number of operations for read and hot-path write phases." },
-        { "flag": "--threads", "doc": "Number of worker threads / concurrent connections." },
-        { "flag": "--value-size", "doc": "Value payload size in bytes." },
-        { "flag": "--durable-ops", "doc": "Number of durable group-committed writes across worker threads." },
-        { "flag": "--baseline-ops", "doc": "Number of baseline synchronous unbatched fdatasync writes (local mode only)." },
-        { "flag": "--json", "doc": "Emit machine-readable JSON benchmark report instead of a table." }
-      ]
+      "id": "oidc_groups_prefix",
+      "command": "serve",
+      "flag": "--oidc-groups-prefix",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "oidc_groups_prefix",
+      "status": "covered"
+    },
+    {
+      "id": "oidc_required_claim",
+      "command": "serve",
+      "flag": "--oidc-required-claim",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "oidc_required_claims",
+      "status": "covered"
+    },
+    {
+      "id": "oidc_ca_file",
+      "command": "serve",
+      "flag": "--oidc-ca-file",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "oidc_ca_file",
+      "status": "covered"
+    },
+    {
+      "id": "serve_encryption_provider_config",
+      "command": "serve",
+      "flag": "--encryption-provider-config",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "encryption_provider_config",
+      "status": "covered"
+    },
+    {
+      "id": "serve_secrets_encryption_key_file",
+      "command": "serve",
+      "flag": "--secrets-encryption-key-file",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "secrets_encryption_key_file",
+      "status": "covered"
+    },
+    {
+      "id": "registry_mirror",
+      "command": "agent",
+      "flag": "--registry-mirror",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "registry_mirror",
+      "status": "covered"
+    },
+    {
+      "id": "enable_registry_mirror",
+      "command": "registry serve",
+      "flag": "--bind",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_registry_mirror",
+      "status": "covered"
+    },
+    {
+      "id": "registry_mirror_bind",
+      "command": "registry serve",
+      "flag": "--bind",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "registry_mirror_bind",
+      "status": "covered"
+    },
+    {
+      "id": "registry_mirror_cache_dir",
+      "command": "registry serve",
+      "flag": "--cache-dir",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "registry_mirror_cache_dir",
+      "status": "covered"
+    },
+    {
+      "id": "registry_mirror_max_cache_bytes",
+      "command": "registry serve",
+      "flag": "--max-cache-bytes",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "registry_mirror_max_cache_bytes",
+      "status": "covered"
+    },
+    {
+      "id": "registry_mirror_upstreams",
+      "command": "registry serve",
+      "flag": "--mirror",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "registry_mirror_upstreams",
+      "status": "covered"
+    },
+    {
+      "id": "registry_mirror_offline",
+      "command": "registry serve",
+      "flag": "--offline",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "registry_mirror_offline",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_endpoint",
+      "command": "serve",
+      "flag": "--s3-backup-endpoint",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_endpoint",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_bucket",
+      "command": "serve",
+      "flag": "--s3-backup-bucket",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_bucket",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_region",
+      "command": "serve",
+      "flag": "--s3-backup-region",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_region",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_prefix",
+      "command": "serve",
+      "flag": "--s3-backup-prefix",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_prefix",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_interval",
+      "command": "serve",
+      "flag": "--s3-backup-interval",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_interval",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_retention",
+      "command": "serve",
+      "flag": "--s3-backup-retention",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_retention",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_encryption_key_file",
+      "command": "serve",
+      "flag": "--s3-backup-encryption-key-file",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_encryption_key_file",
+      "status": "covered"
+    },
+    {
+      "id": "s3_credentials_file",
+      "command": "serve",
+      "flag": "--s3-credentials-file",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_credentials_file",
+      "status": "covered"
+    },
+    {
+      "id": "multi_tenancy_isolation",
+      "command": "serve",
+      "flag": "--multi-tenancy-isolation",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "multi_tenancy_isolation",
+      "status": "covered"
+    },
+    {
+      "id": "serve_enable_local_csi",
+      "command": "serve",
+      "flag": "--enable-local-csi",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_local_csi",
+      "status": "covered"
+    },
+    {
+      "id": "serve_local_storage_path",
+      "command": "serve",
+      "flag": "--local-storage-path",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "local_storage_path",
+      "status": "covered"
+    },
+    {
+      "id": "agent_enable_local_csi",
+      "command": "agent",
+      "flag": "--enable-local-csi",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_local_csi",
+      "status": "covered"
+    },
+    {
+      "id": "agent_local_storage_path",
+      "command": "agent",
+      "flag": "--local-storage-path",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "local_storage_path",
+      "status": "covered"
+    },
+    {
+      "id": "join_enable_local_csi",
+      "command": "join",
+      "flag": "--enable-local-csi",
+      "modules": [
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_local_csi",
+      "status": "covered"
+    },
+    {
+      "id": "join_local_storage_path",
+      "command": "join",
+      "flag": "--local-storage-path",
+      "modules": [
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "local_storage_path",
+      "status": "covered"
+    },
+    {
+      "id": "audit_webhook_url",
+      "command": "serve",
+      "flag": "--audit-webhook-url",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "audit_webhook_url",
+      "status": "covered"
+    },
+    {
+      "id": "audit_otlp_endpoint",
+      "command": "serve",
+      "flag": "--audit-otlp-endpoint",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "audit_otlp_endpoint",
+      "status": "covered"
+    },
+    {
+      "id": "audit_s3_bucket",
+      "command": "serve",
+      "flag": "--audit-s3-bucket",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "audit_s3_bucket",
+      "status": "covered"
+    },
+    {
+      "id": "audit_s3_endpoint",
+      "command": "serve",
+      "flag": "--audit-s3-endpoint",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "audit_s3_endpoint",
+      "status": "covered"
+    },
+    {
+      "id": "audit_s3_region",
+      "command": "serve",
+      "flag": "--audit-s3-region",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "audit_s3_region",
+      "status": "covered"
+    },
+    {
+      "id": "audit_s3_prefix",
+      "command": "serve",
+      "flag": "--audit-s3-prefix",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "audit_s3_prefix",
+      "status": "covered"
+    },
+    {
+      "id": "audit_policy_file",
+      "command": "serve",
+      "flag": "--audit-policy-file",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "audit_policy_file",
+      "status": "covered"
+    },
+    {
+      "id": "spiffe_trust_domain",
+      "command": "serve",
+      "flag": "--spiffe-trust-domain",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "spiffe_trust_domain",
+      "status": "covered"
+    },
+    {
+      "id": "spiffe_svid_ttl",
+      "command": "serve",
+      "flag": "--spiffe-svid-ttl",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "spiffe_svid_ttl",
+      "status": "covered"
+    },
+    {
+      "id": "enable_pod_mtls",
+      "command": "serve",
+      "flag": "--enable-pod-mtls",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_pod_mtls",
+      "status": "covered"
+    },
+    {
+      "id": "enable_gpu_cdi",
+      "command": "agent",
+      "flag": "--enable-gpu-cdi",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_gpu_cdi",
+      "status": "covered"
+    },
+    {
+      "id": "gpu_cdi_dir",
+      "command": "agent",
+      "flag": "--gpu-cdi-dir",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "gpu_cdi_dir",
+      "status": "covered"
+    },
+    {
+      "id": "gpu_time_slicing_replicas",
+      "command": "agent",
+      "flag": "--gpu-time-slicing-replicas",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "gpu_time_slicing_replicas",
+      "status": "covered"
+    },
+    {
+      "id": "serve_node_problem_detector",
+      "command": "serve",
+      "flag": "--node-problem-detector",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "node_problem_detector",
+      "status": "covered"
+    },
+    {
+      "id": "serve_auto_remediation",
+      "command": "serve",
+      "flag": "--auto-remediation",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "auto_remediation",
+      "status": "covered"
+    },
+    {
+      "id": "serve_remediation_max_unavailable",
+      "command": "serve",
+      "flag": "--remediation-max-unavailable",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "remediation_max_unavailable",
+      "status": "covered"
+    },
+    {
+      "id": "serve_remediation_cooldown",
+      "command": "serve",
+      "flag": "--remediation-cooldown",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "remediation_cooldown",
+      "status": "covered"
+    },
+    {
+      "id": "serve_remediation_heartbeat_timeout",
+      "command": "serve",
+      "flag": "--remediation-heartbeat-timeout",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "remediation_heartbeat_timeout",
+      "status": "covered"
+    },
+    {
+      "id": "serve_remediation_drain_grace_secs",
+      "command": "serve",
+      "flag": "--remediation-drain-grace-secs",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "remediation_drain_grace_secs",
+      "status": "covered"
+    },
+    {
+      "id": "serve_remediation_provider",
+      "command": "serve",
+      "flag": "--remediation-provider",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "remediation_provider",
+      "status": "covered"
+    },
+    {
+      "id": "serve_remediation_webhook",
+      "command": "serve",
+      "flag": "--remediation-webhook",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "remediation_webhook",
+      "status": "covered"
+    },
+    {
+      "id": "serve_remediation_dry_run",
+      "command": "serve",
+      "flag": "--remediation-dry-run",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "remediation_dry_run",
+      "status": "covered"
+    },
+    {
+      "id": "agent_node_problem_detector",
+      "command": "agent",
+      "flag": "--node-problem-detector",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "node_problem_detector",
+      "status": "covered"
+    },
+    {
+      "id": "agent_npd_interval_secs",
+      "command": "agent",
+      "flag": "--npd-interval-secs",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "npd_interval_secs",
+      "status": "covered"
+    },
+    {
+      "id": "agent_npd_disk_pressure_pct",
+      "command": "agent",
+      "flag": "--npd-disk-pressure-pct",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "npd_disk_pressure_pct",
+      "status": "covered"
+    },
+    {
+      "id": "agent_npd_memory_pressure_pct",
+      "command": "agent",
+      "flag": "--npd-memory-pressure-pct",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "npd_memory_pressure_pct",
+      "status": "covered"
+    },
+    {
+      "id": "agent_npd_pid_pressure_pct",
+      "command": "agent",
+      "flag": "--npd-pid-pressure-pct",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "npd_pid_pressure_pct",
+      "status": "covered"
+    },
+    {
+      "id": "agent_npd_oom_burst_threshold",
+      "command": "agent",
+      "flag": "--npd-oom-burst-threshold",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "npd_oom_burst_threshold",
+      "status": "covered"
+    },
+    {
+      "id": "join_node_problem_detector",
+      "command": "join",
+      "flag": "--node-problem-detector",
+      "modules": [
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "node_problem_detector",
+      "status": "covered"
+    },
+    {
+      "id": "join_npd_interval_secs",
+      "command": "join",
+      "flag": "--npd-interval-secs",
+      "modules": [
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "npd_interval_secs",
+      "status": "covered"
+    },
+    {
+      "id": "join_npd_disk_pressure_pct",
+      "command": "join",
+      "flag": "--npd-disk-pressure-pct",
+      "modules": [
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "npd_disk_pressure_pct",
+      "status": "covered"
+    },
+    {
+      "id": "join_npd_memory_pressure_pct",
+      "command": "join",
+      "flag": "--npd-memory-pressure-pct",
+      "modules": [
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "npd_memory_pressure_pct",
+      "status": "covered"
+    },
+    {
+      "id": "join_npd_pid_pressure_pct",
+      "command": "join",
+      "flag": "--npd-pid-pressure-pct",
+      "modules": [
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "npd_pid_pressure_pct",
+      "status": "covered"
+    },
+    {
+      "id": "join_npd_oom_burst_threshold",
+      "command": "join",
+      "flag": "--npd-oom-burst-threshold",
+      "modules": [
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "npd_oom_burst_threshold",
+      "status": "covered"
+    },
+    {
+      "id": "net_xdp_nodeport",
+      "command": "net",
+      "flag": "--xdp-nodeport",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_xdp_nodeport",
+      "status": "covered"
+    },
+    {
+      "id": "net_xdp_iface",
+      "command": "net",
+      "flag": "--xdp-iface",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "xdp_iface",
+      "status": "covered"
+    },
+    {
+      "id": "serve_cloud_provider",
+      "command": "serve",
+      "flag": "--cloud-provider",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "cloud_provider",
+      "status": "covered"
+    },
+    {
+      "id": "serve_openstack_clouds_file",
+      "command": "serve",
+      "flag": "--openstack-clouds-file",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "openstack_clouds_file",
+      "status": "covered"
+    },
+    {
+      "id": "serve_openstack_cloud",
+      "command": "serve",
+      "flag": "--openstack-cloud",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "openstack_cloud",
+      "status": "covered"
+    },
+    {
+      "id": "serve_openstack_region",
+      "command": "serve",
+      "flag": "--openstack-region",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "openstack_region",
+      "status": "covered"
+    },
+    {
+      "id": "agent_cloud_provider",
+      "command": "agent",
+      "flag": "--cloud-provider",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "cloud_provider",
+      "status": "covered"
+    },
+    {
+      "id": "join_cloud_provider",
+      "command": "join",
+      "flag": "--cloud-provider",
+      "modules": [
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "cloud_provider",
+      "status": "covered"
     }
   ]
 }

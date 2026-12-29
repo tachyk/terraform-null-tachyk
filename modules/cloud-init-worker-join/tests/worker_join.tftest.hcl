@@ -122,6 +122,27 @@ run "ebpf_lb_and_policy_enabled" {
   }
 }
 
+
+run "xdp_nodeport_enabled" {
+  command = plan
+
+  variables {
+    control_plane_url   = "10.0.1.10:7443"
+    enable_xdp_nodeport = true
+    xdp_iface           = "eth0"
+  }
+
+  assert {
+    condition     = strcontains(output.bootstrap_script, "ENABLE_XDP_NODEPORT=\"true\"") && strcontains(output.bootstrap_script, "XDP_IFACE=\"eth0\"")
+    error_message = "Expected ENABLE_XDP_NODEPORT=true and XDP_IFACE=eth0 in rendered worker-join script."
+  }
+
+  assert {
+    condition     = strcontains(output.bootstrap_script, "--xdp-nodeport") && strcontains(output.bootstrap_script, "--xdp-iface")
+    error_message = "Expected --xdp-nodeport and --xdp-iface flag wiring in rendered worker-join script."
+  }
+}
+
 run "worker_join_wg_auto_mesh_flags" {
   command = plan
 

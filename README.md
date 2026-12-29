@@ -111,7 +111,7 @@ The Hetzner Cloud and Scaleway modules use this mechanism for their opt-in Cloud
 In addition to the 18 cloud and infrastructure provider modules, this repository includes composable feature modules:
 
 - `modules/cloud-init-worker-join` — Bootstrap blank Linux VMs (Auto Scaling Groups, Hetzner/Scaleway Cloud-Init, bare metal) and automatically join them to a control plane via `tachyk join --url ... --token ...`.
-- `modules/kernel-hardening` — Reusable Kernel Phase 1-4 hardening profile (`--pin-cores`, `--mlock`, `--landlock`, `--seccomp`, workload `--seccomp`, `--disable-io-uring`, `--durable-bindings`, eBPF `--sockmap`, plus `sysctl` and cgroup v2 systemd delegation drop-ins).
+- `modules/kernel-hardening` — Reusable Kernel Phase 1-4 hardening profile (`--pin-cores`, `--mlock`, `--secret-memory`, `--landlock`, `--seccomp`, workload `--seccomp`, `--disable-io-uring`, `--durable-bindings`, eBPF `--sockmap`, plus `sysctl` and cgroup v2 systemd delegation drop-ins).
 
 Every provider module also exposes those flags directly as first-class variables alongside `extra_serve_args` and `extra_agent_args`.
 
@@ -175,6 +175,15 @@ The root module and all 18 provider modules expose optional variables for the bu
 - `registry_mirror_upstreams` — list of `<host>=<http(s)://upstream>` rewrite rules passed as repeatable `--mirror` flags.
 - `registry_mirror_offline` — runs the mirror in strict air-gap `--offline` mode with no outbound network calls (default `false`). Use `tachyk image export` / `tachyk image import` to preload OCI Image Layout bundles.
 
+
+### Maintenance Windows and Automatic Upgrades
+
+| Variable | Type | Default | Description |
+| --- | --- | --- | --- |
+| `maintenance_window` | `string` | `""` | Maintenance window for opt-in automatic upgrades, for example `Sun 02:00-04:00 Europe/Berlin` or `Daily 23:30-01:00 UTC`. Empty leaves the cluster configuration unchanged. |
+| `auto_upgrade` | `string` | `"none"` | Automatic upgrade policy inside the window: `none` (opt-in default), `patch`, or `minor`. |
+
+The first control-plane node runs `tachyk-maintenance.service`, which evaluates the window every 60 seconds. Inside the window, and only when `auto_upgrade` is not `none`, it downloads a newer release, verifies it against the release `SHA256SUMS` file, runs the upgrade pre-flight, and performs the rolling upgrade with automatic rollback. The default reload command restarts the local `tachyk-serve.service`; multi-node clusters should configure a reload command that restarts the node named in `TACHYK_UPGRADE_TARGET`.
 
 ### Scheduled Encrypted S3 Backups
 

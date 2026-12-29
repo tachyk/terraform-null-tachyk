@@ -394,6 +394,29 @@ run "ebpf_lb_and_policy_flags_render" {
   }
 }
 
+
+run "xdp_nodeport_flags_render" {
+  command = plan
+
+  variables {
+    cluster_name        = "test-xdp"
+    api_endpoint_host   = "10.0.1.10"
+    control_plane_count = 1
+    enable_xdp_nodeport = true
+    xdp_iface           = "eth0"
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "ENABLE_XDP_NODEPORT=\"true\"") && strcontains(output.control_plane_user_data[0], "XDP_IFACE=\"eth0\"")
+    error_message = "Expected ENABLE_XDP_NODEPORT=true and XDP_IFACE=eth0 in control-plane bootstrap script."
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "--xdp-nodeport") && strcontains(output.worker_user_data, "--xdp-iface")
+    error_message = "Expected --xdp-nodeport and --xdp-iface wiring in worker bootstrap script."
+  }
+}
+
 run "wg_auto_mesh_disabled_by_default" {
   command = plan
 
