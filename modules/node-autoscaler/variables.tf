@@ -9,7 +9,15 @@ variable "pools" {
     location                  = string
     image                     = optional(string, "ubuntu-24.04")
     ssh_keys                  = optional(list(string), [])
-    network_id                = optional(number, null)
+    network_id                = optional(string, null)
+    network_ids               = optional(list(string), [])
+    port_ids                  = optional(list(string), [])
+    security_groups           = optional(list(string), [])
+    server_group_id           = optional(string, null)
+    config_drive              = optional(bool, true)
+    openstack_clouds_file     = optional(string, null)
+    openstack_cloud           = optional(string, null)
+    openstack_region          = optional(string, null)
     join_url                  = string
     join_token_env            = optional(string, "TACHYK_JOIN_TOKEN")
     tachyk_version            = optional(string, "v0.5.0")

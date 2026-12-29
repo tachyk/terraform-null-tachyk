@@ -77,6 +77,12 @@ module "bootstrap" {
   s3_backup_prefix                = var.s3_backup_prefix
   s3_backup_interval              = var.s3_backup_interval
   s3_backup_retention             = var.s3_backup_retention
+  s3_backup_keep_last             = var.s3_backup_keep_last
+  s3_backup_keep_hourly           = var.s3_backup_keep_hourly
+  s3_backup_keep_daily            = var.s3_backup_keep_daily
+  s3_backup_keep_weekly           = var.s3_backup_keep_weekly
+  s3_backup_object_lock_days      = var.s3_backup_object_lock_days
+  s3_backup_object_lock_mode      = var.s3_backup_object_lock_mode
   s3_backup_encryption_key_file   = var.s3_backup_encryption_key_file
   s3_credentials_file             = var.s3_credentials_file
   maintenance_window              = var.maintenance_window
@@ -95,6 +101,8 @@ module "bootstrap" {
   image_store                     = var.image_store
   enable_local_csi                = var.enable_local_csi
   node_problem_detector           = var.node_problem_detector
+  control_plane_failure_domains   = var.control_plane_failure_domains
+  worker_failure_domain           = var.worker_failure_domain
   npd_interval_secs               = var.npd_interval_secs
   npd_disk_pressure_pct           = var.npd_disk_pressure_pct
   npd_memory_pressure_pct         = var.npd_memory_pressure_pct
@@ -108,6 +116,12 @@ module "bootstrap" {
   remediation_provider            = var.remediation_provider
   remediation_webhook             = var.remediation_webhook
   remediation_dry_run             = var.remediation_dry_run
+  remediation_max_unhealthy       = var.remediation_max_unhealthy
+  remediation_probe_target        = var.remediation_probe_target
+  cloud_provider                  = var.cloud_provider
+  openstack_clouds_file           = var.openstack_clouds_file
+  openstack_cloud                 = var.openstack_cloud
+  openstack_region                = var.openstack_region
   local_storage_path              = var.local_storage_path
   registry_mirror                 = var.registry_mirror
   enable_registry_mirror          = var.enable_registry_mirror
@@ -120,6 +134,8 @@ module "bootstrap" {
   gpu_cdi_dir                     = var.gpu_cdi_dir
   gpu_time_slicing_replicas       = var.gpu_time_slicing_replicas
   agent_runtime                   = var.agent_runtime
+  pod_mtu                         = var.pod_mtu
+  overlay_mtu                     = var.overlay_mtu
   overlay_interface               = var.overlay_interface
   overlay_wg_key_file             = var.overlay_wg_key_file
   enable_wg_auto_mesh             = var.enable_wg_auto_mesh

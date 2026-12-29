@@ -297,6 +297,28 @@ variable "agent_runtime" {
   }
 }
 
+variable "pod_mtu" {
+  description = "Optional MTU in bytes for pod interfaces, veth pairs, and the pod bridge (--pod-mtu). Null detects the MTU automatically from the uplink."
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.pod_mtu == null ? true : try(var.pod_mtu >= 68 && var.pod_mtu <= 65535 && floor(var.pod_mtu) == var.pod_mtu, false)
+    error_message = "pod_mtu must be null or an integer between 68 and 65535."
+  }
+}
+
+variable "overlay_mtu" {
+  description = "Optional MTU in bytes for the VXLAN or WireGuard overlay device (--overlay-mtu). Null detects the MTU automatically from the uplink."
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.overlay_mtu == null ? true : try(var.overlay_mtu >= 68 && var.overlay_mtu <= 65535 && floor(var.overlay_mtu) == var.overlay_mtu, false)
+    error_message = "overlay_mtu must be null or an integer between 68 and 65535."
+  }
+}
+
 variable "overlay_interface" {
   description = "Optional underlay parent network interface for VXLAN overlay (--overlay-interface)."
   type        = string
@@ -594,6 +616,72 @@ variable "s3_backup_retention" {
   }
 }
 
+variable "s3_backup_keep_last" {
+  description = "Tiered retention for scheduled S3 backups: always keep the N newest backups. Setting any tiered retention variable replaces count-based s3_backup_retention. null leaves it unset."
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.s3_backup_keep_last == null || var.s3_backup_keep_last >= 0
+    error_message = "s3_backup_keep_last must be null or >= 0."
+  }
+}
+
+variable "s3_backup_keep_hourly" {
+  description = "Tiered retention for scheduled S3 backups: keep the newest backup in each of the N most recent UTC hours that contain a backup. null leaves it unset."
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.s3_backup_keep_hourly == null || var.s3_backup_keep_hourly >= 0
+    error_message = "s3_backup_keep_hourly must be null or >= 0."
+  }
+}
+
+variable "s3_backup_keep_daily" {
+  description = "Tiered retention for scheduled S3 backups: keep the newest backup in each of the N most recent UTC days that contain a backup. null leaves it unset."
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.s3_backup_keep_daily == null || var.s3_backup_keep_daily >= 0
+    error_message = "s3_backup_keep_daily must be null or >= 0."
+  }
+}
+
+variable "s3_backup_keep_weekly" {
+  description = "Tiered retention for scheduled S3 backups: keep the newest backup in each of the N most recent ISO weeks (Monday 00:00 UTC) that contain a backup. null leaves it unset."
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.s3_backup_keep_weekly == null || var.s3_backup_keep_weekly >= 0
+    error_message = "s3_backup_keep_weekly must be null or >= 0."
+  }
+}
+
+variable "s3_backup_object_lock_days" {
+  description = "Protect each scheduled S3 backup with S3 Object Lock retention for this many days (requires a bucket created with Object Lock enabled). null disables Object Lock."
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.s3_backup_object_lock_days == null || var.s3_backup_object_lock_days >= 1
+    error_message = "s3_backup_object_lock_days must be null or >= 1."
+  }
+}
+
+variable "s3_backup_object_lock_mode" {
+  description = "S3 Object Lock retention mode for scheduled S3 backups: GOVERNANCE or COMPLIANCE (used with s3_backup_object_lock_days)."
+  type        = string
+  default     = "GOVERNANCE"
+
+  validation {
+    condition     = contains(["GOVERNANCE", "COMPLIANCE"], var.s3_backup_object_lock_mode)
+    error_message = "s3_backup_object_lock_mode must be GOVERNANCE or COMPLIANCE."
+  }
+}
+
 variable "s3_backup_encryption_key_file" {
   description = "Optional path on control-plane nodes to a 256-bit key file for client-side AEAD encryption of scheduled S3 backups."
   type        = string
@@ -886,4 +974,87 @@ variable "remediation_dry_run" {
   description = "Run automatic node remediation in dry-run mode (--remediation-dry-run)."
   type        = bool
   default     = false
+}
+
+variable "remediation_max_unhealthy" {
+  description = "Safety brake for automatic node remediation: pause all remediation while this many nodes (count or percentage, e.g. 3 or 30%) are simultaneously NotReady or heartbeat-stale (--remediation-max-unhealthy). Percentage mode also pauses at 3 or more nodes and never on a single node failure."
+  type        = string
+  default     = "30%"
+
+  validation {
+    condition     = can(regex("^([0-9]+|[0-9]{1,3}%)$", var.remediation_max_unhealthy))
+    error_message = "remediation_max_unhealthy must be a non-negative count (e.g. 3) or a percentage (e.g. 30%)."
+  }
+}
+
+variable "remediation_probe_target" {
+  description = "Safety brake for automatic node remediation: host:port or http(s) URL that the control plane must be able to reach before remediating nodes, so a partitioned control plane does not remediate healthy nodes (--remediation-probe-target). Empty disables the probe."
+  type        = string
+  default     = ""
+}
+
+variable "cloud_provider" {
+  description = "Opt-in cloud provider integration (--cloud-provider: none or openstack; vendor-neutral default: none)."
+  type        = string
+  default     = "none"
+
+  validation {
+    condition     = contains(["none", "openstack"], var.cloud_provider)
+    error_message = "cloud_provider must be one of: none, openstack."
+  }
+}
+
+variable "openstack_clouds_file" {
+  description = "Optional path to OpenStack clouds.yaml for Nova/Keystone lifecycle integration (--openstack-clouds-file)."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.openstack_clouds_file == "" || can(regex("^[^[:space:]]+$", var.openstack_clouds_file))
+    error_message = "openstack_clouds_file must be empty or a path without whitespace."
+  }
+}
+
+variable "openstack_cloud" {
+  description = "Optional cloud profile name inside OpenStack clouds.yaml (--openstack-cloud)."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.openstack_cloud == "" || can(regex("^[A-Za-z0-9._-]+$", var.openstack_cloud))
+    error_message = "openstack_cloud must be empty or contain only alphanumeric characters, dots, underscores, or hyphens."
+  }
+}
+
+variable "openstack_region" {
+  description = "Optional OpenStack region name override for Keystone service catalog discovery (--openstack-region)."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.openstack_region == "" || can(regex("^[A-Za-z0-9._-]+$", var.openstack_region))
+    error_message = "openstack_region must be empty or contain only alphanumeric characters, dots, underscores, or hyphens."
+  }
+}
+
+variable "control_plane_failure_domains" {
+  description = "Failure domain (zone, site, or rack) of each control-plane server, indexed like the control-plane nodes (tachyk serve --failure-domain, recorded in the Raft member metadata). Use an empty string for a node without a declared domain. Empty list disables the feature. tachyk never queries a cloud metadata service for this value."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for d in var.control_plane_failure_domains : d == "" || can(regex("^[A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$", d))])
+    error_message = "Every control_plane_failure_domains entry must be empty or a valid Kubernetes label value (letters, digits, '-', '_', '.', at most 63 characters)."
+  }
+}
+
+variable "worker_failure_domain" {
+  description = "Failure domain (zone, site, or rack) of the worker node pool, stored as the node label topology.kubernetes.io/zone (tachyk agent --failure-domain and tachyk join --failure-domain). Empty leaves the label unset."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.worker_failure_domain == "" || can(regex("^[A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$", var.worker_failure_domain))
+    error_message = "worker_failure_domain must be empty or a valid Kubernetes label value (letters, digits, '-', '_', '.', at most 63 characters)."
+  }
 }

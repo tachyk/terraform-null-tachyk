@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "tachyk_source_repo": "tachyk/tachyk",
-  "tachyk_synced_commit": "56dd24b",
+  "tachyk_synced_commit": "1b49c50",
   "features": [
     {
       "id": "kernel_pin_cores",
@@ -155,6 +155,30 @@
       ],
       "provider_modules_covered": true,
       "variable": "overlay_interface",
+      "status": "covered"
+    },
+    {
+      "id": "cni_pod_mtu",
+      "command": "agent",
+      "flag": "--pod-mtu",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "pod_mtu",
+      "status": "covered"
+    },
+    {
+      "id": "cni_overlay_mtu",
+      "command": "agent",
+      "flag": "--overlay-mtu",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "overlay_mtu",
       "status": "covered"
     },
     {
@@ -703,6 +727,72 @@
       "status": "covered"
     },
     {
+      "id": "s3_backup_keep_last",
+      "command": "serve",
+      "flag": "--s3-backup-keep-last",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_keep_last",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_keep_hourly",
+      "command": "serve",
+      "flag": "--s3-backup-keep-hourly",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_keep_hourly",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_keep_daily",
+      "command": "serve",
+      "flag": "--s3-backup-keep-daily",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_keep_daily",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_keep_weekly",
+      "command": "serve",
+      "flag": "--s3-backup-keep-weekly",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_keep_weekly",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_object_lock_days",
+      "command": "serve",
+      "flag": "--s3-backup-object-lock-days",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_object_lock_days",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_object_lock_mode",
+      "command": "serve",
+      "flag": "--s3-backup-object-lock-mode",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_object_lock_mode",
+      "status": "covered"
+    },
+    {
       "id": "s3_backup_encryption_key_file",
       "command": "serve",
       "flag": "--s3-backup-encryption-key-file",
@@ -1047,6 +1137,28 @@
       "status": "covered"
     },
     {
+      "id": "serve_remediation_max_unhealthy",
+      "command": "serve",
+      "flag": "--remediation-max-unhealthy",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "remediation_max_unhealthy",
+      "status": "covered"
+    },
+    {
+      "id": "serve_remediation_probe_target",
+      "command": "serve",
+      "flag": "--remediation-probe-target",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "remediation_probe_target",
+      "status": "covered"
+    },
+    {
       "id": "agent_node_problem_detector",
       "command": "agent",
       "flag": "--node-problem-detector",
@@ -1200,6 +1312,160 @@
       ],
       "provider_modules_covered": true,
       "variable": "xdp_iface",
+      "status": "covered"
+    },
+    {
+      "id": "serve_failure_domain",
+      "command": "serve",
+      "flag": "--failure-domain",
+      "modules": [
+        ".",
+        "modules/alicloud",
+        "modules/aws",
+        "modules/azure",
+        "modules/bare-metal",
+        "modules/digitalocean",
+        "modules/exoscale",
+        "modules/gcp",
+        "modules/hcloud",
+        "modules/libvirt",
+        "modules/linode",
+        "modules/nutanix",
+        "modules/oci",
+        "modules/openstack",
+        "modules/ovh",
+        "modules/proxmox",
+        "modules/scaleway",
+        "modules/vsphere",
+        "modules/vultr"
+      ],
+      "provider_modules_covered": true,
+      "variable": "control_plane_failure_domains",
+      "status": "covered"
+    },
+    {
+      "id": "agent_failure_domain",
+      "command": "agent",
+      "flag": "--failure-domain",
+      "modules": [
+        ".",
+        "modules/alicloud",
+        "modules/aws",
+        "modules/azure",
+        "modules/bare-metal",
+        "modules/digitalocean",
+        "modules/exoscale",
+        "modules/gcp",
+        "modules/hcloud",
+        "modules/libvirt",
+        "modules/linode",
+        "modules/nutanix",
+        "modules/oci",
+        "modules/openstack",
+        "modules/ovh",
+        "modules/proxmox",
+        "modules/scaleway",
+        "modules/vsphere",
+        "modules/vultr"
+      ],
+      "provider_modules_covered": true,
+      "variable": "worker_failure_domain",
+      "status": "covered"
+    },
+    {
+      "id": "join_failure_domain",
+      "command": "join",
+      "flag": "--failure-domain",
+      "modules": [
+        ".",
+        "modules/alicloud",
+        "modules/aws",
+        "modules/azure",
+        "modules/bare-metal",
+        "modules/digitalocean",
+        "modules/exoscale",
+        "modules/gcp",
+        "modules/hcloud",
+        "modules/libvirt",
+        "modules/linode",
+        "modules/nutanix",
+        "modules/oci",
+        "modules/openstack",
+        "modules/ovh",
+        "modules/proxmox",
+        "modules/scaleway",
+        "modules/vsphere",
+        "modules/vultr",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "worker_failure_domain",
+      "status": "covered"
+    },
+    {
+      "id": "serve_cloud_provider",
+      "command": "serve",
+      "flag": "--cloud-provider",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "cloud_provider",
+      "status": "covered"
+    },
+    {
+      "id": "serve_openstack_clouds_file",
+      "command": "serve",
+      "flag": "--openstack-clouds-file",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "openstack_clouds_file",
+      "status": "covered"
+    },
+    {
+      "id": "serve_openstack_cloud",
+      "command": "serve",
+      "flag": "--openstack-cloud",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "openstack_cloud",
+      "status": "covered"
+    },
+    {
+      "id": "serve_openstack_region",
+      "command": "serve",
+      "flag": "--openstack-region",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "openstack_region",
+      "status": "covered"
+    },
+    {
+      "id": "agent_cloud_provider",
+      "command": "agent",
+      "flag": "--cloud-provider",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "cloud_provider",
+      "status": "covered"
+    },
+    {
+      "id": "join_cloud_provider",
+      "command": "join",
+      "flag": "--cloud-provider",
+      "modules": [
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "cloud_provider",
       "status": "covered"
     },
     {

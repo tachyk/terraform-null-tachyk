@@ -606,6 +606,51 @@ run "s3_encrypted_backup_flags_render" {
   }
 }
 
+run "s3_backup_tiered_retention_and_object_lock" {
+  command = plan
+
+  variables {
+    cluster_name               = "s3-backup-tiered-test"
+    api_endpoint_host          = "10.0.1.10"
+    control_plane_count        = 1
+    s3_backup_bucket           = "tachyk-dr"
+    s3_backup_interval         = "1h"
+    s3_backup_keep_last        = 3
+    s3_backup_keep_hourly      = 24
+    s3_backup_keep_daily       = 7
+    s3_backup_keep_weekly      = 4
+    s3_backup_object_lock_days = 30
+    s3_backup_object_lock_mode = "COMPLIANCE"
+  }
+
+  assert {
+    condition = (
+      strcontains(output.control_plane_user_data[0], "S3_BACKUP_KEEP_LAST=\"3\"") &&
+      strcontains(output.control_plane_user_data[0], "S3_BACKUP_KEEP_HOURLY=\"24\"") &&
+      strcontains(output.control_plane_user_data[0], "S3_BACKUP_KEEP_DAILY=\"7\"") &&
+      strcontains(output.control_plane_user_data[0], "S3_BACKUP_KEEP_WEEKLY=\"4\"") &&
+      strcontains(output.control_plane_user_data[0], "S3_BACKUP_OBJECT_LOCK_DAYS=\"30\"") &&
+      strcontains(output.control_plane_user_data[0], "S3_BACKUP_OBJECT_LOCK_MODE=\"COMPLIANCE\"") &&
+      strcontains(output.control_plane_user_data[0], "--s3-backup-keep-daily") &&
+      strcontains(output.control_plane_user_data[0], "--s3-backup-object-lock-days")
+    )
+    error_message = "Control-plane bootstrap must wire tiered retention and Object Lock flags for scheduled S3 backups."
+  }
+}
+
+run "s3_backup_rejects_invalid_object_lock_mode" {
+  command = plan
+
+  variables {
+    cluster_name               = "s3-backup-lock-mode-test"
+    api_endpoint_host          = "10.0.1.10"
+    control_plane_count        = 1
+    s3_backup_object_lock_mode = "WORM"
+  }
+
+  expect_failures = [var.s3_backup_object_lock_mode]
+}
+
 run "s3_backup_rejects_invalid_endpoint" {
   command = plan
 
@@ -798,6 +843,8 @@ run "node_problem_detector_and_auto_remediation" {
     remediation_provider          = "hetzner"
     remediation_webhook           = "https://ops.example.com/tachyk/replace"
     remediation_dry_run           = true
+    remediation_max_unhealthy     = "40%"
+    remediation_probe_target      = "probe.example.internal:443"
   }
 
   assert {
@@ -813,6 +860,16 @@ run "node_problem_detector_and_auto_remediation" {
   assert {
     condition     = strcontains(output.control_plane_user_data[0], "REMEDIATION_MAX_UNAVAILABLE=\"25%\"")
     error_message = "Expected REMEDIATION_MAX_UNAVAILABLE=25% in control-plane user-data."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "REMEDIATION_MAX_UNHEALTHY=\"40%\"")
+    error_message = "Expected REMEDIATION_MAX_UNHEALTHY=40% in control-plane user-data."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "REMEDIATION_PROBE_TARGET=\"probe.example.internal:443\"")
+    error_message = "Expected REMEDIATION_PROBE_TARGET=probe.example.internal:443 in control-plane user-data."
   }
 
   assert {
@@ -834,4 +891,136 @@ run "node_problem_detector_and_auto_remediation" {
     condition     = strcontains(output.worker_user_data, "NPD_DISK_PRESSURE_PCT=\"80\"")
     error_message = "Expected NPD_DISK_PRESSURE_PCT=80 in worker user-data."
   }
+}
+
+run "mtu_overrides_render" {
+  command = plan
+
+  variables {
+    cluster_name        = "mtu-test"
+    control_plane_count = 1
+    overlay_mode        = "vxlan"
+    pod_mtu             = 1380
+    overlay_mtu         = 1390
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "POD_MTU=\"1380\"") && strcontains(output.worker_user_data, "OVERLAY_MTU=\"1390\"") && strcontains(output.worker_user_data, "--pod-mtu") && strcontains(output.worker_user_data, "--overlay-mtu")
+    error_message = "Worker bootstrap must pass explicit MTU overrides."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "POD_MTU=\"1380\"") && strcontains(output.control_plane_user_data[0], "OVERLAY_MTU=\"1390\"")
+    error_message = "Control-plane bootstrap must pass explicit MTU overrides."
+  }
+}
+
+run "mtu_override_invalid" {
+  command = plan
+
+  variables {
+    cluster_name = "mtu-invalid"
+    pod_mtu      = 67
+  }
+
+  expect_failures = [var.pod_mtu]
+}
+
+run "openstack_cloud_provider_flags" {
+  command = plan
+
+  variables {
+    cluster_name          = "os-test"
+    control_plane_ips     = ["10.0.0.10"]
+    worker_ips            = ["10.0.0.11"]
+    cloud_provider        = "openstack"
+    openstack_clouds_file = "/etc/openstack/clouds.yaml"
+    openstack_cloud       = "production"
+    openstack_region      = "RegionOne"
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "CLOUD_PROVIDER=\"openstack\"")
+    error_message = "Expected CLOUD_PROVIDER=openstack in control-plane user-data."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "OPENSTACK_CLOUDS_FILE=\"/etc/openstack/clouds.yaml\"")
+    error_message = "Expected OPENSTACK_CLOUDS_FILE in control-plane user-data."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "OPENSTACK_CLOUD=\"production\"")
+    error_message = "Expected OPENSTACK_CLOUD in control-plane user-data."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "OPENSTACK_REGION=\"RegionOne\"")
+    error_message = "Expected OPENSTACK_REGION in control-plane user-data."
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "CLOUD_PROVIDER=\"openstack\"")
+    error_message = "Expected CLOUD_PROVIDER=openstack in worker user-data."
+  }
+}
+run "failure_domains_render_per_control_plane_and_worker_pool" {
+  command = plan
+
+  variables {
+    cluster_name                  = "fd-ha"
+    tachyk_version                = "0.5.0"
+    control_plane_count           = 3
+    control_plane_private_ips     = ["10.0.5.10", "10.0.5.11", "10.0.5.12"]
+    api_endpoint_host             = "10.0.5.10"
+    control_plane_failure_domains = ["zone-a", "zone-b", "zone-c"]
+    worker_failure_domain         = "zone-a"
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "FAILURE_DOMAIN=\"zone-a\"") && strcontains(output.control_plane_user_data[1], "FAILURE_DOMAIN=\"zone-b\"") && strcontains(output.control_plane_user_data[2], "FAILURE_DOMAIN=\"zone-c\"")
+    error_message = "Each control-plane bootstrap must carry its own failure domain."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "--failure-domain $${FAILURE_DOMAIN}")
+    error_message = "Bootstrap must pass --failure-domain to tachyk serve and tachyk agent when supported."
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "FAILURE_DOMAIN=\"zone-a\"")
+    error_message = "Worker bootstrap must carry worker_failure_domain."
+  }
+}
+
+run "failure_domains_default_to_unset" {
+  command = plan
+
+  variables {
+    cluster_name              = "fd-default"
+    tachyk_version            = "0.5.0"
+    control_plane_count       = 1
+    control_plane_private_ips = ["10.0.6.10"]
+    api_endpoint_host         = "10.0.6.10"
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "FAILURE_DOMAIN=\"\"") && strcontains(output.worker_user_data, "FAILURE_DOMAIN=\"\"")
+    error_message = "Failure domains must default to empty."
+  }
+}
+
+run "failure_domains_reject_count_mismatch" {
+  command = plan
+
+  variables {
+    cluster_name                  = "fd-mismatch"
+    tachyk_version                = "0.5.0"
+    control_plane_count           = 3
+    control_plane_private_ips     = ["10.0.7.10", "10.0.7.11", "10.0.7.12"]
+    api_endpoint_host             = "10.0.7.10"
+    control_plane_failure_domains = ["zone-a", "zone-b"]
+  }
+
+  expect_failures = [var.control_plane_failure_domains]
 }

@@ -14,17 +14,21 @@ IMAGE_STORE="${image_store}"
 ENABLE_LOCAL_CSI="${enable_local_csi}"
 LOCAL_STORAGE_PATH="${local_storage_path}"
 NODE_PROBLEM_DETECTOR="${node_problem_detector}"
+FAILURE_DOMAIN="${failure_domain}"
 NPD_INTERVAL_SECS="${npd_interval_secs}"
 NPD_DISK_PRESSURE_PCT="${npd_disk_pressure_pct}"
 NPD_MEMORY_PRESSURE_PCT="${npd_memory_pressure_pct}"
 NPD_PID_PRESSURE_PCT="${npd_pid_pressure_pct}"
 NPD_OOM_BURST_THRESHOLD="${npd_oom_burst_threshold}"
+CLOUD_PROVIDER="${cloud_provider}"
 REGISTRY_MIRROR="${registry_mirror}"
 ENABLE_GPU_CDI="${enable_gpu_cdi}"
 GPU_CDI_DIR="${gpu_cdi_dir}"
 GPU_TIME_SLICING_REPLICAS="${gpu_time_slicing_replicas}"
 OVERLAY_MODE="${overlay_mode}"
 OVERLAY_INTERFACE="${overlay_interface}"
+POD_MTU="${pod_mtu}"
+OVERLAY_MTU="${overlay_mtu}"
 OVERLAY_PORT="${overlay_port}"
 OVERLAY_WG_KEY_FILE="${overlay_wg_key_file}"
 ENABLE_WG_AUTO_MESH="${enable_wg_auto_mesh}"
@@ -111,6 +115,9 @@ fi
 if has_flag "$${JOIN_HELP}" "--node-problem-detector"; then
   JOIN_FLAGS="$${JOIN_FLAGS} --node-problem-detector=$${NODE_PROBLEM_DETECTOR}"
 fi
+if [ -n "$${FAILURE_DOMAIN}" ] && has_flag "$${JOIN_HELP}" "--failure-domain"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --failure-domain $${FAILURE_DOMAIN}"
+fi
 if [ -n "$${NPD_INTERVAL_SECS}" ] && has_flag "$${JOIN_HELP}" "--npd-interval-secs"; then
   JOIN_FLAGS="$${JOIN_FLAGS} --npd-interval-secs $${NPD_INTERVAL_SECS}"
 fi
@@ -125,6 +132,9 @@ if [ -n "$${NPD_PID_PRESSURE_PCT}" ] && has_flag "$${JOIN_HELP}" "--npd-pid-pres
 fi
 if [ -n "$${NPD_OOM_BURST_THRESHOLD}" ] && has_flag "$${JOIN_HELP}" "--npd-oom-burst-threshold"; then
   JOIN_FLAGS="$${JOIN_FLAGS} --npd-oom-burst-threshold $${NPD_OOM_BURST_THRESHOLD}"
+fi
+if [ -n "$${CLOUD_PROVIDER}" ] && [ "$${CLOUD_PROVIDER}" != "none" ] && has_flag "$${JOIN_HELP}" "--cloud-provider"; then
+  JOIN_FLAGS="$${JOIN_FLAGS} --cloud-provider $${CLOUD_PROVIDER}"
 fi
 if [ -n "$${REGISTRY_MIRROR}" ] && has_flag "$${JOIN_HELP}" "--registry-mirror"; then
   JOIN_FLAGS="$${JOIN_FLAGS} --registry-mirror $${REGISTRY_MIRROR}"
@@ -146,6 +156,22 @@ if has_flag "$${JOIN_HELP}" "--overlay-mode"; then
 fi
 if has_flag "$${JOIN_HELP}" "--overlay-port"; then
   JOIN_FLAGS="$${JOIN_FLAGS} --overlay-port $${OVERLAY_PORT}"
+fi
+if [ -n "$${POD_MTU}" ]; then
+  if has_flag "$${JOIN_HELP}" "--pod-mtu"; then
+    JOIN_FLAGS="$${JOIN_FLAGS} --pod-mtu $${POD_MTU}"
+  else
+    echo "error: the installed tachyk version does not support --pod-mtu" >&2
+    exit 1
+  fi
+fi
+if [ -n "$${OVERLAY_MTU}" ]; then
+  if has_flag "$${JOIN_HELP}" "--overlay-mtu"; then
+    JOIN_FLAGS="$${JOIN_FLAGS} --overlay-mtu $${OVERLAY_MTU}"
+  else
+    echo "error: the installed tachyk version does not support --overlay-mtu" >&2
+    exit 1
+  fi
 fi
 if [ -n "$${OVERLAY_INTERFACE}" ] && has_flag "$${JOIN_HELP}" "--overlay-interface"; then
   JOIN_FLAGS="$${JOIN_FLAGS} --overlay-interface $${OVERLAY_INTERFACE}"

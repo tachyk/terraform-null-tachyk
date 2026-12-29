@@ -118,6 +118,12 @@ locals {
               s3_backup_prefix                = var.s3_backup_prefix
               s3_backup_interval              = var.s3_backup_interval
               s3_backup_retention             = tostring(var.s3_backup_retention)
+              s3_backup_keep_last             = var.s3_backup_keep_last == null ? "" : tostring(var.s3_backup_keep_last)
+              s3_backup_keep_hourly           = var.s3_backup_keep_hourly == null ? "" : tostring(var.s3_backup_keep_hourly)
+              s3_backup_keep_daily            = var.s3_backup_keep_daily == null ? "" : tostring(var.s3_backup_keep_daily)
+              s3_backup_keep_weekly           = var.s3_backup_keep_weekly == null ? "" : tostring(var.s3_backup_keep_weekly)
+              s3_backup_object_lock_days      = var.s3_backup_object_lock_days == null ? "" : tostring(var.s3_backup_object_lock_days)
+              s3_backup_object_lock_mode      = var.s3_backup_object_lock_mode
               s3_backup_encryption_key_file   = var.s3_backup_encryption_key_file
               s3_credentials_file             = var.s3_credentials_file
               maintenance_window              = var.maintenance_window
@@ -137,6 +143,7 @@ locals {
               image_store                     = var.image_store
               enable_local_csi                = var.enable_local_csi ? "true" : "false"
               node_problem_detector           = var.node_problem_detector ? "true" : "false"
+              failure_domain                  = length(var.control_plane_failure_domains) > idx ? var.control_plane_failure_domains[idx] : ""
               npd_interval_secs               = tostring(var.npd_interval_secs)
               npd_disk_pressure_pct           = tostring(var.npd_disk_pressure_pct)
               npd_memory_pressure_pct         = tostring(var.npd_memory_pressure_pct)
@@ -150,6 +157,12 @@ locals {
               remediation_provider            = var.remediation_provider
               remediation_webhook             = var.remediation_webhook
               remediation_dry_run             = var.remediation_dry_run ? "true" : "false"
+              remediation_max_unhealthy       = var.remediation_max_unhealthy
+              remediation_probe_target        = var.remediation_probe_target
+              cloud_provider                  = var.cloud_provider
+              openstack_clouds_file           = var.openstack_clouds_file
+              openstack_cloud                 = var.openstack_cloud
+              openstack_region                = var.openstack_region
               local_storage_path              = var.local_storage_path
               registry_mirror                 = var.registry_mirror
               enable_registry_mirror          = var.enable_registry_mirror ? "true" : "false"
@@ -161,6 +174,8 @@ locals {
               enable_gpu_cdi                  = var.enable_gpu_cdi ? "true" : "false"
               gpu_cdi_dir                     = var.gpu_cdi_dir
               gpu_time_slicing_replicas       = tostring(var.gpu_time_slicing_replicas)
+              pod_mtu                         = var.pod_mtu == null ? "" : tostring(var.pod_mtu)
+              overlay_mtu                     = var.overlay_mtu == null ? "" : tostring(var.overlay_mtu)
               overlay_interface               = var.overlay_interface
               overlay_wg_key_file             = var.overlay_wg_key_file
               enable_wg_auto_mesh             = var.enable_wg_auto_mesh ? "true" : "false"
@@ -249,6 +264,12 @@ locals {
             s3_backup_prefix                = "tachyk-backups"
             s3_backup_interval              = ""
             s3_backup_retention             = "24"
+            s3_backup_keep_last             = ""
+            s3_backup_keep_hourly           = ""
+            s3_backup_keep_daily            = ""
+            s3_backup_keep_weekly           = ""
+            s3_backup_object_lock_days      = ""
+            s3_backup_object_lock_mode      = "GOVERNANCE"
             s3_backup_encryption_key_file   = ""
             s3_credentials_file             = ""
             maintenance_window              = ""
@@ -268,6 +289,7 @@ locals {
             image_store                     = var.image_store
             enable_local_csi                = var.enable_local_csi ? "true" : "false"
             node_problem_detector           = var.node_problem_detector ? "true" : "false"
+            failure_domain                  = var.worker_failure_domain
             npd_interval_secs               = tostring(var.npd_interval_secs)
             npd_disk_pressure_pct           = tostring(var.npd_disk_pressure_pct)
             npd_memory_pressure_pct         = tostring(var.npd_memory_pressure_pct)
@@ -281,6 +303,12 @@ locals {
             remediation_provider            = "none"
             remediation_webhook             = ""
             remediation_dry_run             = "false"
+            remediation_max_unhealthy       = "30%"
+            remediation_probe_target        = ""
+            cloud_provider                  = var.cloud_provider
+            openstack_clouds_file           = ""
+            openstack_cloud                 = ""
+            openstack_region                = ""
             local_storage_path              = var.local_storage_path
             registry_mirror                 = var.registry_mirror
             enable_registry_mirror          = "false"
@@ -292,6 +320,8 @@ locals {
             enable_gpu_cdi                  = var.enable_gpu_cdi ? "true" : "false"
             gpu_cdi_dir                     = var.gpu_cdi_dir
             gpu_time_slicing_replicas       = tostring(var.gpu_time_slicing_replicas)
+            pod_mtu                         = var.pod_mtu == null ? "" : tostring(var.pod_mtu)
+            overlay_mtu                     = var.overlay_mtu == null ? "" : tostring(var.overlay_mtu)
             overlay_interface               = var.overlay_interface
             overlay_wg_key_file             = var.overlay_wg_key_file
             enable_wg_auto_mesh             = var.enable_wg_auto_mesh ? "true" : "false"

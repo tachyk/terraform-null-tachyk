@@ -180,3 +180,32 @@ run "worker_join_local_path_csi_flags" {
     error_message = "Worker join script must wire ENABLE_LOCAL_CSI and LOCAL_STORAGE_PATH."
   }
 }
+
+run "mtu_overrides" {
+  command = plan
+
+  variables {
+    control_plane_url = "10.0.1.10:7443"
+    pod_mtu           = 1380
+    overlay_mtu       = 1390
+  }
+
+  assert {
+    condition     = strcontains(output.bootstrap_script, "POD_MTU=\"1380\"") && strcontains(output.bootstrap_script, "OVERLAY_MTU=\"1390\"")
+    error_message = "Worker join script must pass explicit MTU overrides."
+  }
+}
+
+run "mtu_automatic_by_default" {
+  command = plan
+
+  variables {
+    control_plane_url = "10.0.1.10:7443"
+  }
+
+  assert {
+    condition     = strcontains(output.bootstrap_script, "POD_MTU=\"\"") && strcontains(output.bootstrap_script, "OVERLAY_MTU=\"\"")
+    error_message = "Worker join script must leave MTU automatic by default."
+  }
+}
+

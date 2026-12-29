@@ -60,6 +60,28 @@ variable "overlay_mode" {
   }
 }
 
+variable "pod_mtu" {
+  description = "Optional MTU in bytes for pod interfaces, veth pairs, and the pod bridge (--pod-mtu). Null detects the MTU automatically from the uplink."
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.pod_mtu == null ? true : try(var.pod_mtu >= 68 && var.pod_mtu <= 65535 && floor(var.pod_mtu) == var.pod_mtu, false)
+    error_message = "pod_mtu must be null or an integer between 68 and 65535."
+  }
+}
+
+variable "overlay_mtu" {
+  description = "Optional MTU in bytes for the VXLAN or WireGuard overlay device (--overlay-mtu). Null detects the MTU automatically from the uplink."
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.overlay_mtu == null ? true : try(var.overlay_mtu >= 68 && var.overlay_mtu <= 65535 && floor(var.overlay_mtu) == var.overlay_mtu, false)
+    error_message = "overlay_mtu must be null or an integer between 68 and 65535."
+  }
+}
+
 variable "overlay_interface" {
   description = "Optional underlay parent interface for VXLAN overlay (--overlay-interface)."
   type        = string
@@ -356,4 +378,26 @@ variable "npd_oom_burst_threshold" {
   description = "Number of OOM kills within the sliding window triggering FrequentOOM (--npd-oom-burst-threshold)."
   type        = number
   default     = 3
+}
+
+variable "cloud_provider" {
+  description = "Opt-in cloud provider metadata discovery (--cloud-provider: none or openstack; default: none)."
+  type        = string
+  default     = "none"
+
+  validation {
+    condition     = contains(["none", "openstack"], var.cloud_provider)
+    error_message = "cloud_provider must be one of: none, openstack."
+  }
+}
+
+variable "failure_domain" {
+  description = "Failure domain (zone, site, or rack) of this worker, stored as the node label topology.kubernetes.io/zone (tachyk join --failure-domain). Empty leaves the label unset."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.failure_domain == "" || can(regex("^[A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$", var.failure_domain))
+    error_message = "failure_domain must be empty or a valid Kubernetes label value (letters, digits, '-', '_', '.', at most 63 characters)."
+  }
 }

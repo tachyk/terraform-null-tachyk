@@ -43,17 +43,21 @@ locals {
     image_store               = var.image_store
     enable_local_csi          = var.enable_local_csi ? "true" : "false"
     node_problem_detector     = var.node_problem_detector ? "true" : "false"
+    failure_domain            = var.failure_domain
     npd_interval_secs         = tostring(var.npd_interval_secs)
     npd_disk_pressure_pct     = tostring(var.npd_disk_pressure_pct)
     npd_memory_pressure_pct   = tostring(var.npd_memory_pressure_pct)
     npd_pid_pressure_pct      = tostring(var.npd_pid_pressure_pct)
     npd_oom_burst_threshold   = tostring(var.npd_oom_burst_threshold)
+    cloud_provider            = var.cloud_provider
     local_storage_path        = var.local_storage_path
     registry_mirror           = var.registry_mirror
     enable_gpu_cdi            = var.enable_gpu_cdi ? "true" : "false"
     gpu_cdi_dir               = var.gpu_cdi_dir
     gpu_time_slicing_replicas = tostring(var.gpu_time_slicing_replicas)
     overlay_mode              = var.overlay_mode
+    pod_mtu                   = var.pod_mtu == null ? "" : tostring(var.pod_mtu)
+    overlay_mtu               = var.overlay_mtu == null ? "" : tostring(var.overlay_mtu)
     overlay_interface         = var.overlay_interface
     overlay_port              = var.overlay_port
     overlay_wg_key_file       = var.overlay_wg_key_file
