@@ -928,3 +928,63 @@ run "mtu_override_invalid" {
   expect_failures = [var.pod_mtu]
 }
 
+run "failure_domains_render_per_control_plane_and_worker_pool" {
+  command = plan
+
+  variables {
+    cluster_name                  = "fd-ha"
+    tachyk_version                = "0.5.0"
+    control_plane_count           = 3
+    control_plane_private_ips     = ["10.0.5.10", "10.0.5.11", "10.0.5.12"]
+    api_endpoint_host             = "10.0.5.10"
+    control_plane_failure_domains = ["zone-a", "zone-b", "zone-c"]
+    worker_failure_domain         = "zone-a"
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "FAILURE_DOMAIN=\"zone-a\"") && strcontains(output.control_plane_user_data[1], "FAILURE_DOMAIN=\"zone-b\"") && strcontains(output.control_plane_user_data[2], "FAILURE_DOMAIN=\"zone-c\"")
+    error_message = "Each control-plane bootstrap must carry its own failure domain."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "--failure-domain $${FAILURE_DOMAIN}")
+    error_message = "Bootstrap must pass --failure-domain to tachyk serve and tachyk agent when supported."
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "FAILURE_DOMAIN=\"zone-a\"")
+    error_message = "Worker bootstrap must carry worker_failure_domain."
+  }
+}
+
+run "failure_domains_default_to_unset" {
+  command = plan
+
+  variables {
+    cluster_name              = "fd-default"
+    tachyk_version            = "0.5.0"
+    control_plane_count       = 1
+    control_plane_private_ips = ["10.0.6.10"]
+    api_endpoint_host         = "10.0.6.10"
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "FAILURE_DOMAIN=\"\"") && strcontains(output.worker_user_data, "FAILURE_DOMAIN=\"\"")
+    error_message = "Failure domains must default to empty."
+  }
+}
+
+run "failure_domains_reject_count_mismatch" {
+  command = plan
+
+  variables {
+    cluster_name                  = "fd-mismatch"
+    tachyk_version                = "0.5.0"
+    control_plane_count           = 3
+    control_plane_private_ips     = ["10.0.7.10", "10.0.7.11", "10.0.7.12"]
+    api_endpoint_host             = "10.0.7.10"
+    control_plane_failure_domains = ["zone-a", "zone-b"]
+  }
+
+  expect_failures = [var.control_plane_failure_domains]
+}

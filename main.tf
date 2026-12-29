@@ -147,6 +147,7 @@ locals {
               image_store                     = var.image_store
               enable_local_csi                = var.enable_local_csi ? "true" : "false"
               node_problem_detector           = var.node_problem_detector ? "true" : "false"
+              failure_domain                  = length(var.control_plane_failure_domains) > idx ? var.control_plane_failure_domains[idx] : ""
               npd_interval_secs               = tostring(var.npd_interval_secs)
               npd_disk_pressure_pct           = tostring(var.npd_disk_pressure_pct)
               npd_memory_pressure_pct         = tostring(var.npd_memory_pressure_pct)
@@ -292,6 +293,7 @@ locals {
             image_store                     = var.image_store
             enable_local_csi                = var.enable_local_csi ? "true" : "false"
             node_problem_detector           = var.node_problem_detector ? "true" : "false"
+            failure_domain                  = var.worker_failure_domain
             npd_interval_secs               = tostring(var.npd_interval_secs)
             npd_disk_pressure_pct           = tostring(var.npd_disk_pressure_pct)
             npd_memory_pressure_pct         = tostring(var.npd_memory_pressure_pct)
