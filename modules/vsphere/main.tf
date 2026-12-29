@@ -71,6 +71,8 @@ module "bootstrap" {
   s3_backup_retention             = var.s3_backup_retention
   s3_backup_encryption_key_file   = var.s3_backup_encryption_key_file
   s3_credentials_file             = var.s3_credentials_file
+  maintenance_window              = var.maintenance_window
+  auto_upgrade                    = var.auto_upgrade
   audit_webhook_url               = var.audit_webhook_url
   audit_otlp_endpoint             = var.audit_otlp_endpoint
   audit_s3_bucket                 = var.audit_s3_bucket
