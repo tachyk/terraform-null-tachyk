@@ -2,6 +2,7 @@ locals {
   serve_args = compact([
     var.enable_pin_cores ? "--pin-cores" : "",
     var.enable_mlock ? "--mlock" : "",
+    var.secret_memory != "auto" ? "--secret-memory ${var.secret_memory}" : "",
     var.enable_landlock ? "--landlock" : "",
     var.enable_seccomp ? "--seccomp" : "",
     var.disable_io_uring ? "--disable-io-uring" : "",

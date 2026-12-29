@@ -8,6 +8,8 @@
 - Added `maintenance_window` and `auto_upgrade` variables across the root module and all 18 provider modules. On the first control-plane node the bootstrap installs and starts `tachyk-maintenance.service` (`tachyk maintenance controller`) when the installed release supports `tachyk maintenance`, and stores the maintenance window and automatic upgrade policy in the cluster with `tachyk maintenance set`. Automatic upgrades stay disabled unless `auto_upgrade` is `patch` or `minor`. Added `tofu test` assertions in `tests/maintenance_window.tftest.hcl`.
 - Added optional `enable_xdp_nodeport` (`tachyk net --xdp-nodeport`, default `false`) and `xdp_iface` (`tachyk net --xdp-iface`, default empty, auto-detects the default-route uplink) across the root module, all 18 provider modules, and `modules/cloud-init-worker-join`. The generated `tachyk-net.service` receives each flag only when enabled or non-empty and `tachyk net --help` lists the flag, so older binaries still boot.
 
+- Added the `secret_memory` variable (`auto`, `memfd-secret`, or `mmap`, default `auto`) across the root module and all 18 provider modules, passed to `tachyk serve --secret-memory` with a `has_flag` guard in `templates/install.sh.tftpl` and exposed by `modules/kernel-hardening`, and recorded `--secret-memory` in `feature-manifest.json`.
+
 ### Changed
 - Bump default `tachyk_version` across the root module, provider modules, and examples to `0.5.0`.
 

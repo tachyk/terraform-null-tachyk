@@ -19,6 +19,7 @@ ENABLE_RBAC="${enable_rbac}"
 ENABLE_AUDIT_LOG="${enable_audit_log}"
 ENABLE_PIN_CORES="${enable_pin_cores}"
 ENABLE_MLOCK="${enable_mlock}"
+SECRET_MEMORY="${secret_memory}"
 ENABLE_LANDLOCK="${enable_landlock}"
 ENABLE_SECCOMP="${enable_seccomp}"
 ENABLE_WORKLOAD_SECCOMP="${enable_workload_seccomp}"
@@ -359,6 +360,9 @@ if [ "$${ENABLE_PIN_CORES}" = "true" ] && has_flag "$${SERVE_HELP}" "--pin-cores
 fi
 if [ "$${ENABLE_MLOCK}" = "true" ] && has_flag "$${SERVE_HELP}" "--mlock"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --mlock"
+fi
+if [ -n "$${SECRET_MEMORY}" ] && [ "$${SECRET_MEMORY}" != "auto" ] && has_flag "$${SERVE_HELP}" "--secret-memory"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --secret-memory $${SECRET_MEMORY}"
 fi
 if [ "$${ENABLE_LANDLOCK}" = "true" ] && has_flag "$${SERVE_HELP}" "--landlock"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --landlock"

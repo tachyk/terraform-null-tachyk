@@ -89,6 +89,7 @@ locals {
               enable_audit_log                = var.enable_audit_log ? "true" : "false"
               enable_pin_cores                = var.enable_pin_cores ? "true" : "false"
               enable_mlock                    = var.enable_mlock ? "true" : "false"
+              secret_memory                   = var.secret_memory
               enable_landlock                 = var.enable_landlock ? "true" : "false"
               enable_seccomp                  = var.enable_seccomp ? "true" : "false"
               enable_workload_seccomp         = var.enable_workload_seccomp ? "true" : "false"
@@ -223,6 +224,7 @@ locals {
             enable_audit_log                = var.enable_audit_log ? "true" : "false"
             enable_pin_cores                = var.enable_pin_cores ? "true" : "false"
             enable_mlock                    = var.enable_mlock ? "true" : "false"
+            secret_memory                   = var.secret_memory
             enable_landlock                 = var.enable_landlock ? "true" : "false"
             enable_seccomp                  = var.enable_seccomp ? "true" : "false"
             enable_workload_seccomp         = var.enable_workload_seccomp ? "true" : "false"
