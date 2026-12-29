@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "tachyk_source_repo": "tachyk/tachyk",
-  "tachyk_synced_commit": "3dd7c05c3980a28849310b8ca767458cbd0a50b9",
+  "tachyk_synced_commit": "1d781a3f93bdfab884121772c884a157766c21d0",
   "features": [
     {
       "id": "kernel_pin_cores",
@@ -73,6 +73,18 @@
       ],
       "provider_modules_covered": true,
       "variable": "disable_io_uring",
+      "status": "covered"
+    },
+    {
+      "id": "kernel_io_uring_net",
+      "command": "serve",
+      "flag": "--io-uring-net",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "io_uring_net",
       "status": "covered"
     },
     {

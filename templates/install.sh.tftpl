@@ -61,6 +61,7 @@ SECRET_MEMORY="${secret_memory}"
 ENABLE_LANDLOCK="${enable_landlock}"
 ENABLE_SECCOMP="${enable_seccomp}"
 DISABLE_IO_URING="${disable_io_uring}"
+IO_URING_NET="${io_uring_net}"
 ENABLE_DURABLE_BINDINGS="${enable_durable_bindings}"
 GATEWAY_BIND="${gateway_bind}"
 GATEWAY_HTTPS_BIND="${gateway_https_bind}"
@@ -403,6 +404,9 @@ if [ "$${ENABLE_SECCOMP}" = "true" ] && has_flag "$${SERVE_HELP}" "--seccomp"; t
 fi
 if [ "$${DISABLE_IO_URING}" = "true" ] && has_flag "$${SERVE_HELP}" "--disable-io-uring"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --disable-io-uring"
+fi
+if [ -n "$${IO_URING_NET}" ] && [ "$${IO_URING_NET}" != "off" ] && has_flag "$${SERVE_HELP}" "--io-uring-net"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --io-uring-net $${IO_URING_NET}"
 fi
 if [ "$${ENABLE_DURABLE_BINDINGS}" = "true" ] && has_flag "$${SERVE_HELP}" "--durable-bindings"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --durable-bindings"

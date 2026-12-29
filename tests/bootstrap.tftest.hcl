@@ -131,6 +131,7 @@ run "kernel_hardening_and_ebpf_flags" {
     enable_seccomp          = true
     enable_workload_seccomp = true
     disable_io_uring        = true
+    io_uring_net            = "on"
     enable_durable_bindings = true
     enable_sockmap          = true
     agent_runtime           = "linux-ns"
