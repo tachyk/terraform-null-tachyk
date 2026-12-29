@@ -853,6 +853,23 @@ variable "remediation_dry_run" {
   default     = false
 }
 
+variable "remediation_max_unhealthy" {
+  description = "Safety brake for automatic node remediation: pause all remediation while this many nodes (count or percentage, e.g. 3 or 30%) are simultaneously NotReady or heartbeat-stale (--remediation-max-unhealthy). Percentage mode also pauses at 3 or more nodes and never on a single node failure."
+  type        = string
+  default     = "30%"
+
+  validation {
+    condition     = can(regex("^([0-9]+|[0-9]{1,3}%)$", var.remediation_max_unhealthy))
+    error_message = "remediation_max_unhealthy must be a non-negative count (e.g. 3) or a percentage (e.g. 30%)."
+  }
+}
+
+variable "remediation_probe_target" {
+  description = "Safety brake for automatic node remediation: host:port or http(s) URL that the control plane must be able to reach before remediating nodes, so a partitioned control plane does not remediate healthy nodes (--remediation-probe-target). Empty disables the probe."
+  type        = string
+  default     = ""
+}
+
 variable "cloud_provider" {
   description = "Opt-in cloud provider integration (--cloud-provider: none or openstack; vendor-neutral default: none)."
   type        = string

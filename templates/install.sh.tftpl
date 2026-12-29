@@ -97,6 +97,8 @@ REMEDIATION_DRAIN_GRACE_SECS="${remediation_drain_grace_secs}"
 REMEDIATION_PROVIDER="${remediation_provider}"
 REMEDIATION_WEBHOOK="${remediation_webhook}"
 REMEDIATION_DRY_RUN="${remediation_dry_run}"
+REMEDIATION_MAX_UNHEALTHY="${remediation_max_unhealthy}"
+REMEDIATION_PROBE_TARGET="${remediation_probe_target}"
 OPENSTACK_CLOUDS_FILE="${openstack_clouds_file}"
 OPENSTACK_CLOUD="${openstack_cloud}"
 OPENSTACK_REGION="${openstack_region}"
@@ -433,6 +435,12 @@ if [ "$${AUTO_REMEDIATION}" = "true" ] && has_flag "$${SERVE_HELP}" "--auto-reme
   fi
   if [ "$${REMEDIATION_DRY_RUN}" = "true" ] && has_flag "$${SERVE_HELP}" "--remediation-dry-run"; then
     SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --remediation-dry-run"
+  fi
+  if [ -n "$${REMEDIATION_MAX_UNHEALTHY}" ] && has_flag "$${SERVE_HELP}" "--remediation-max-unhealthy"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --remediation-max-unhealthy $${REMEDIATION_MAX_UNHEALTHY}"
+  fi
+  if [ -n "$${REMEDIATION_PROBE_TARGET}" ] && has_flag "$${SERVE_HELP}" "--remediation-probe-target"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --remediation-probe-target $${REMEDIATION_PROBE_TARGET}"
   fi
 fi
 if [ -n "$${CLOUD_PROVIDER}" ] && [ "$${CLOUD_PROVIDER}" != "none" ] && has_flag "$${SERVE_HELP}" "--cloud-provider"; then

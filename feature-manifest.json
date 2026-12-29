@@ -1047,6 +1047,28 @@
       "status": "covered"
     },
     {
+      "id": "serve_remediation_max_unhealthy",
+      "command": "serve",
+      "flag": "--remediation-max-unhealthy",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "remediation_max_unhealthy",
+      "status": "covered"
+    },
+    {
+      "id": "serve_remediation_probe_target",
+      "command": "serve",
+      "flag": "--remediation-probe-target",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "remediation_probe_target",
+      "status": "covered"
+    },
+    {
       "id": "agent_node_problem_detector",
       "command": "agent",
       "flag": "--node-problem-detector",

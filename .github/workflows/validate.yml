@@ -110,6 +110,8 @@ jobs:
             openstack_region                = ""
             oidc_required_claims            = []
             secret_memory                   = "auto"
+            remediation_max_unhealthy       = "30%"
+            remediation_probe_target        = ""
             extra_agent_args          = ""
             encryption_provider_config      = ""
             secrets_encryption_key_file     = ""
@@ -229,6 +231,8 @@ jobs:
             openstack_region                = ""
             oidc_required_claims            = []
             secret_memory                   = "auto"
+            remediation_max_unhealthy       = "30%"
+            remediation_probe_target        = ""
             extra_agent_args          = ""
             encryption_provider_config      = ""
             secrets_encryption_key_file     = ""
