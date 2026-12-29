@@ -130,6 +130,17 @@ variable "enable_mlock" {
   default     = false
 }
 
+variable "secret_memory" {
+  description = "Storage backend for long-lived key material: auto, memfd-secret, or mmap (--secret-memory). auto uses memfd_secret(2) pages removed from the kernel direct map when available and falls back to mlock'ed memory excluded from core dumps."
+  type        = string
+  default     = "auto"
+
+  validation {
+    condition     = contains(["auto", "memfd-secret", "mmap"], var.secret_memory)
+    error_message = "secret_memory must be one of auto, memfd-secret, or mmap."
+  }
+}
+
 variable "enable_landlock" {
   description = "Enable Linux Landlock LSM self-sandboxing and PR_SET_NO_NEW_PRIVS on tachyk serve (--landlock)."
   type        = bool
@@ -906,4 +917,21 @@ variable "remediation_dry_run" {
   description = "Run automatic node remediation in dry-run mode (--remediation-dry-run)."
   type        = bool
   default     = false
+}
+
+variable "remediation_max_unhealthy" {
+  description = "Safety brake for automatic node remediation: pause all remediation while this many nodes (count or percentage, e.g. 3 or 30%) are simultaneously NotReady or heartbeat-stale (--remediation-max-unhealthy). Percentage mode also pauses at 3 or more nodes and never on a single node failure."
+  type        = string
+  default     = "30%"
+
+  validation {
+    condition     = can(regex("^([0-9]+|[0-9]{1,3}%)$", var.remediation_max_unhealthy))
+    error_message = "remediation_max_unhealthy must be a non-negative count (e.g. 3) or a percentage (e.g. 30%)."
+  }
+}
+
+variable "remediation_probe_target" {
+  description = "Safety brake for automatic node remediation: host:port or http(s) URL that the control plane must be able to reach before remediating nodes, so a partitioned control plane does not remediate healthy nodes (--remediation-probe-target). Empty disables the probe."
+  type        = string
+  default     = ""
 }

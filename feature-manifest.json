@@ -28,6 +28,18 @@
       "status": "covered"
     },
     {
+      "id": "kernel_secret_memory",
+      "command": "global",
+      "flag": "--secret-memory",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "secret_memory",
+      "status": "covered"
+    },
+    {
       "id": "kernel_landlock",
       "command": "serve",
       "flag": "--landlock",
@@ -1098,6 +1110,28 @@
       ],
       "provider_modules_covered": true,
       "variable": "remediation_dry_run",
+      "status": "covered"
+    },
+    {
+      "id": "serve_remediation_max_unhealthy",
+      "command": "serve",
+      "flag": "--remediation-max-unhealthy",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "remediation_max_unhealthy",
+      "status": "covered"
+    },
+    {
+      "id": "serve_remediation_probe_target",
+      "command": "serve",
+      "flag": "--remediation-probe-target",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "remediation_probe_target",
       "status": "covered"
     },
     {

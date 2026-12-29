@@ -89,6 +89,7 @@ locals {
               enable_audit_log                = var.enable_audit_log ? "true" : "false"
               enable_pin_cores                = var.enable_pin_cores ? "true" : "false"
               enable_mlock                    = var.enable_mlock ? "true" : "false"
+              secret_memory                   = var.secret_memory
               enable_landlock                 = var.enable_landlock ? "true" : "false"
               enable_seccomp                  = var.enable_seccomp ? "true" : "false"
               enable_workload_seccomp         = var.enable_workload_seccomp ? "true" : "false"
@@ -155,6 +156,8 @@ locals {
               remediation_provider            = var.remediation_provider
               remediation_webhook             = var.remediation_webhook
               remediation_dry_run             = var.remediation_dry_run ? "true" : "false"
+              remediation_max_unhealthy       = var.remediation_max_unhealthy
+              remediation_probe_target        = var.remediation_probe_target
               local_storage_path              = var.local_storage_path
               registry_mirror                 = var.registry_mirror
               enable_registry_mirror          = var.enable_registry_mirror ? "true" : "false"
@@ -225,6 +228,7 @@ locals {
             enable_audit_log                = var.enable_audit_log ? "true" : "false"
             enable_pin_cores                = var.enable_pin_cores ? "true" : "false"
             enable_mlock                    = var.enable_mlock ? "true" : "false"
+            secret_memory                   = var.secret_memory
             enable_landlock                 = var.enable_landlock ? "true" : "false"
             enable_seccomp                  = var.enable_seccomp ? "true" : "false"
             enable_workload_seccomp         = var.enable_workload_seccomp ? "true" : "false"
@@ -291,6 +295,8 @@ locals {
             remediation_provider            = "none"
             remediation_webhook             = ""
             remediation_dry_run             = "false"
+            remediation_max_unhealthy       = "30%"
+            remediation_probe_target        = ""
             local_storage_path              = var.local_storage_path
             registry_mirror                 = var.registry_mirror
             enable_registry_mirror          = "false"

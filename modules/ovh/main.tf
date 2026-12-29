@@ -71,6 +71,7 @@ module "bootstrap" {
   tls_client_key_pem              = var.tls_client_key_pem
   enable_pin_cores                = var.enable_pin_cores
   enable_mlock                    = var.enable_mlock
+  secret_memory                   = var.secret_memory
   enable_landlock                 = var.enable_landlock
   enable_seccomp                  = var.enable_seccomp
   enable_workload_seccomp         = var.enable_workload_seccomp
@@ -136,6 +137,8 @@ module "bootstrap" {
   remediation_provider            = var.remediation_provider
   remediation_webhook             = var.remediation_webhook
   remediation_dry_run             = var.remediation_dry_run
+  remediation_max_unhealthy       = var.remediation_max_unhealthy
+  remediation_probe_target        = var.remediation_probe_target
   local_storage_path              = var.local_storage_path
   registry_mirror                 = var.registry_mirror
   enable_registry_mirror          = var.enable_registry_mirror
