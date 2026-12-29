@@ -33,6 +33,7 @@ module "bootstrap" {
   enable_seccomp                  = var.enable_seccomp
   enable_workload_seccomp         = var.enable_workload_seccomp
   disable_io_uring                = var.disable_io_uring
+  io_uring_net                    = var.io_uring_net
   ktls                            = var.ktls
   raft_mtls                       = var.raft_mtls
   raft_mtls_client_cert           = var.raft_mtls_client_cert

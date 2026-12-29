@@ -94,6 +94,7 @@ locals {
               enable_seccomp                  = var.enable_seccomp ? "true" : "false"
               enable_workload_seccomp         = var.enable_workload_seccomp ? "true" : "false"
               disable_io_uring                = var.disable_io_uring ? "true" : "false"
+              io_uring_net                    = var.io_uring_net
               ktls                            = var.ktls
               raft_mtls                       = var.raft_mtls ? "true" : "false"
               raft_mtls_client_cert           = var.raft_mtls_client_cert
@@ -244,6 +245,7 @@ locals {
             enable_seccomp                  = var.enable_seccomp ? "true" : "false"
             enable_workload_seccomp         = var.enable_workload_seccomp ? "true" : "false"
             disable_io_uring                = var.disable_io_uring ? "true" : "false"
+            io_uring_net                    = var.io_uring_net
             ktls                            = var.ktls
             raft_mtls                       = var.raft_mtls ? "true" : "false"
             raft_mtls_client_cert           = var.raft_mtls_client_cert

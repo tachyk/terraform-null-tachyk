@@ -61,6 +61,7 @@ SECRET_MEMORY="${secret_memory}"
 ENABLE_LANDLOCK="${enable_landlock}"
 ENABLE_SECCOMP="${enable_seccomp}"
 DISABLE_IO_URING="${disable_io_uring}"
+IO_URING_NET="${io_uring_net}"
 KTLS="${ktls}"
 RAFT_MTLS="${raft_mtls}"
 RAFT_MTLS_CLIENT_CERT="${raft_mtls_client_cert}"
@@ -407,6 +408,9 @@ if [ "$${ENABLE_SECCOMP}" = "true" ] && has_flag "$${SERVE_HELP}" "--seccomp"; t
 fi
 if [ "$${DISABLE_IO_URING}" = "true" ] && has_flag "$${SERVE_HELP}" "--disable-io-uring"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --disable-io-uring"
+fi
+if [ -n "$${IO_URING_NET}" ] && [ "$${IO_URING_NET}" != "off" ] && has_flag "$${SERVE_HELP}" "--io-uring-net"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --io-uring-net $${IO_URING_NET}"
 fi
 if [ -n "$${KTLS}" ] && [ "$${KTLS}" != "off" ] && has_flag "$${SERVE_HELP}" "--ktls"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --ktls $${KTLS}"

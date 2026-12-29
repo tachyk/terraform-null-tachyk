@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Added `io_uring_net` variable (`auto`, `on`, `off`; default `"off"`) across the root module, `modules/kernel-hardening`, all provider wrapper modules, `templates/install.sh.tftpl`, and `feature-manifest.json` for `tachyk serve --io-uring-net`.
 - Added `ktls` variable (`off` | `auto` | `on`, default `"off"`) to the root module, `modules/kernel-hardening`, and all 18 provider modules, wired to `tachyk serve --ktls`.
 - Added `raft_mtls` (default `false`) and optional `raft_mtls_client_cert` / `raft_mtls_client_key` variables to the root module, `modules/kernel-hardening`, and all provider modules, wired to `tachyk serve --raft-mtls`. When `raft_mtls` is true and no client certificate path is set, the bootstrap script uses `/etc/tachyk/pki/admin.crt` and `admin.key` when those files exist.
 - Documented manual two-phase cluster CA rotation and kubeconfig refresh, and recorded `tachyk cert rotate-ca start|status|complete` and `tachyk kubeconfig --out` in `feature-manifest.json` as manual operations.
