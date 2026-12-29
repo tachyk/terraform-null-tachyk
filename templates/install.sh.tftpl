@@ -82,6 +82,8 @@ REMEDIATION_DRAIN_GRACE_SECS="${remediation_drain_grace_secs}"
 REMEDIATION_PROVIDER="${remediation_provider}"
 REMEDIATION_WEBHOOK="${remediation_webhook}"
 REMEDIATION_DRY_RUN="${remediation_dry_run}"
+REMEDIATION_MAX_UNHEALTHY="${remediation_max_unhealthy}"
+REMEDIATION_PROBE_TARGET="${remediation_probe_target}"
 REGISTRY_MIRROR="${registry_mirror}"
 ENABLE_REGISTRY_MIRROR="${enable_registry_mirror}"
 REGISTRY_MIRROR_BIND="${registry_mirror_bind}"
@@ -427,6 +429,12 @@ if [ "$${AUTO_REMEDIATION}" = "true" ] && has_flag "$${SERVE_HELP}" "--auto-reme
   fi
   if [ "$${REMEDIATION_DRY_RUN}" = "true" ] && has_flag "$${SERVE_HELP}" "--remediation-dry-run"; then
     SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --remediation-dry-run"
+  fi
+  if [ -n "$${REMEDIATION_MAX_UNHEALTHY}" ] && has_flag "$${SERVE_HELP}" "--remediation-max-unhealthy"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --remediation-max-unhealthy $${REMEDIATION_MAX_UNHEALTHY}"
+  fi
+  if [ -n "$${REMEDIATION_PROBE_TARGET}" ] && has_flag "$${SERVE_HELP}" "--remediation-probe-target"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --remediation-probe-target $${REMEDIATION_PROBE_TARGET}"
   fi
 fi
 if [ -n "$${OIDC_ISSUER_URL}" ] && has_flag "$${SERVE_HELP}" "--oidc-issuer-url"; then
