@@ -132,6 +132,8 @@ run "kernel_hardening_and_ebpf_flags" {
     enable_workload_seccomp = true
     disable_io_uring        = true
     io_uring_net            = "on"
+    ktls                    = "auto"
+    raft_mtls               = true
     enable_durable_bindings = true
     enable_sockmap          = true
     agent_runtime           = "linux-ns"
@@ -142,7 +144,7 @@ run "kernel_hardening_and_ebpf_flags" {
   }
 
   assert {
-    condition     = strcontains(output.control_plane_user_data[0], "ENABLE_PIN_CORES=\"true\"") && strcontains(output.control_plane_user_data[0], "ENABLE_LANDLOCK=\"true\"") && strcontains(output.control_plane_user_data[0], "ENABLE_SECCOMP=\"true\"")
+    condition     = strcontains(output.control_plane_user_data[0], "ENABLE_PIN_CORES=\"true\"") && strcontains(output.control_plane_user_data[0], "ENABLE_LANDLOCK=\"true\"") && strcontains(output.control_plane_user_data[0], "ENABLE_SECCOMP=\"true\"") && strcontains(output.control_plane_user_data[0], "KTLS=\"auto\"") && strcontains(output.control_plane_user_data[0], "RAFT_MTLS=\"true\"")
     error_message = "Control-plane bootstrap must wire Kernel Phase 1-4 hardening flags."
   }
 

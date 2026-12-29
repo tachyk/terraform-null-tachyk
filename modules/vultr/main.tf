@@ -92,6 +92,10 @@ module "bootstrap_cp" {
   enable_workload_seccomp         = var.enable_workload_seccomp
   disable_io_uring                = var.disable_io_uring
   io_uring_net                    = var.io_uring_net
+  ktls                            = var.ktls
+  raft_mtls                       = var.raft_mtls
+  raft_mtls_client_cert           = var.raft_mtls_client_cert
+  raft_mtls_client_key            = var.raft_mtls_client_key
   enable_durable_bindings         = var.enable_durable_bindings
   enable_sockmap                  = var.enable_sockmap
   enable_ebpf_lb                  = var.enable_ebpf_lb
@@ -249,6 +253,10 @@ module "bootstrap_worker" {
   enable_seccomp                  = var.enable_seccomp
   enable_workload_seccomp         = var.enable_workload_seccomp
   disable_io_uring                = var.disable_io_uring
+  ktls                            = var.ktls
+  raft_mtls                       = var.raft_mtls
+  raft_mtls_client_cert           = var.raft_mtls_client_cert
+  raft_mtls_client_key            = var.raft_mtls_client_key
   enable_durable_bindings         = var.enable_durable_bindings
   enable_sockmap                  = var.enable_sockmap
   enable_ebpf_lb                  = var.enable_ebpf_lb

@@ -7,6 +7,10 @@ locals {
     var.enable_seccomp ? "--seccomp" : "",
     var.disable_io_uring ? "--disable-io-uring" : "",
     var.io_uring_net != "auto" ? "--io-uring-net=${var.io_uring_net}" : "",
+    var.ktls != "off" ? "--ktls=${var.ktls}" : "",
+    var.raft_mtls ? "--raft-mtls" : "",
+    var.raft_mtls && var.raft_mtls_client_cert != "" ? "--raft-mtls-client-cert=${var.raft_mtls_client_cert}" : "",
+    var.raft_mtls && var.raft_mtls_client_key != "" ? "--raft-mtls-client-key=${var.raft_mtls_client_key}" : "",
     var.enable_durable_bindings ? "--durable-bindings" : "",
   ])
 
