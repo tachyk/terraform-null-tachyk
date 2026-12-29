@@ -94,6 +94,8 @@ module "bootstrap" {
   enable_sockmap                  = var.enable_sockmap
   enable_ebpf_lb                  = var.enable_ebpf_lb
   enable_ebpf_policy              = var.enable_ebpf_policy
+  enable_xdp_nodeport             = var.enable_xdp_nodeport
+  xdp_iface                       = var.xdp_iface
   proxy_bind                      = var.proxy_bind
   proxy_service                   = var.proxy_service
   dns_upstreams                   = var.dns_upstreams
