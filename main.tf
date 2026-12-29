@@ -93,7 +93,7 @@ locals {
               enable_seccomp                  = var.enable_seccomp ? "true" : "false"
               enable_workload_seccomp         = var.enable_workload_seccomp ? "true" : "false"
               disable_io_uring                = var.disable_io_uring ? "true" : "false"
-            io_uring_net                    = var.io_uring_net
+              io_uring_net                    = var.io_uring_net
               enable_durable_bindings         = var.enable_durable_bindings ? "true" : "false"
               enable_sockmap                  = var.enable_sockmap ? "true" : "false"
               enable_ebpf_lb                  = var.enable_ebpf_lb ? "true" : "false"
