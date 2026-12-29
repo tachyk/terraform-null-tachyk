@@ -28,6 +28,8 @@ ENABLE_DURABLE_BINDINGS="${enable_durable_bindings}"
 ENABLE_SOCKMAP="${enable_sockmap}"
 ENABLE_EBPF_LB="${enable_ebpf_lb}"
 ENABLE_EBPF_POLICY="${enable_ebpf_policy}"
+ENABLE_XDP_NODEPORT="${enable_xdp_nodeport}"
+XDP_IFACE="${xdp_iface}"
 PROXY_BIND="${proxy_bind}"
 PROXY_SERVICE="${proxy_service}"
 DNS_UPSTREAMS="${dns_upstreams}"
@@ -667,6 +669,12 @@ if [ "$${ENABLE_EBPF_LB}" = "true" ] && has_flag "$${NET_HELP}" "--ebpf-lb"; the
 fi
 if [ "$${ENABLE_EBPF_POLICY}" = "true" ] && has_flag "$${NET_HELP}" "--ebpf-policy"; then
   NET_CMD_FLAGS="$${NET_CMD_FLAGS} --ebpf-policy"
+fi
+if [ "$${ENABLE_XDP_NODEPORT}" = "true" ] && has_flag "$${NET_HELP}" "--xdp-nodeport"; then
+  NET_CMD_FLAGS="$${NET_CMD_FLAGS} --xdp-nodeport"
+fi
+if [ -n "$${XDP_IFACE}" ] && has_flag "$${NET_HELP}" "--xdp-iface"; then
+  NET_CMD_FLAGS="$${NET_CMD_FLAGS} --xdp-iface $${XDP_IFACE}"
 fi
 if [ -n "$${PROXY_BIND}" ] && has_flag "$${NET_HELP}" "--proxy-bind"; then
   NET_CMD_FLAGS="$${NET_CMD_FLAGS} --proxy-bind $${PROXY_BIND}"

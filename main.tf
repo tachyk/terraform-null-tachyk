@@ -98,6 +98,8 @@ locals {
               enable_sockmap                  = var.enable_sockmap ? "true" : "false"
               enable_ebpf_lb                  = var.enable_ebpf_lb ? "true" : "false"
               enable_ebpf_policy              = var.enable_ebpf_policy ? "true" : "false"
+              enable_xdp_nodeport             = var.enable_xdp_nodeport ? "true" : "false"
+              xdp_iface                       = var.xdp_iface
               proxy_bind                      = var.proxy_bind
               proxy_service                   = var.proxy_service
               dns_upstreams                   = join(" ", var.dns_upstreams)
@@ -225,6 +227,8 @@ locals {
             enable_sockmap                  = var.enable_sockmap ? "true" : "false"
             enable_ebpf_lb                  = var.enable_ebpf_lb ? "true" : "false"
             enable_ebpf_policy              = var.enable_ebpf_policy ? "true" : "false"
+            enable_xdp_nodeport             = var.enable_xdp_nodeport ? "true" : "false"
+            xdp_iface                       = var.xdp_iface
             proxy_bind                      = var.proxy_bind
             proxy_service                   = var.proxy_service
             dns_upstreams                   = join(" ", var.dns_upstreams)
