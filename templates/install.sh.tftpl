@@ -25,6 +25,7 @@ IMAGE_STORE="${image_store}"
 ENABLE_LOCAL_CSI="${enable_local_csi}"
 LOCAL_STORAGE_PATH="${local_storage_path}"
 NODE_PROBLEM_DETECTOR="${node_problem_detector}"
+FAILURE_DOMAIN="${failure_domain}"
 NPD_INTERVAL_SECS="${npd_interval_secs}"
 NPD_DISK_PRESSURE_PCT="${npd_disk_pressure_pct}"
 NPD_MEMORY_PRESSURE_PCT="${npd_memory_pressure_pct}"
@@ -439,6 +440,9 @@ fi
 if has_flag "$${SERVE_HELP}" "--node-problem-detector"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --node-problem-detector=$${NODE_PROBLEM_DETECTOR}"
 fi
+if [ -n "$${FAILURE_DOMAIN}" ] && has_flag "$${SERVE_HELP}" "--failure-domain"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --failure-domain $${FAILURE_DOMAIN}"
+fi
 if [ "$${AUTO_REMEDIATION}" = "true" ] && has_flag "$${SERVE_HELP}" "--auto-remediation"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --auto-remediation"
   if [ -n "$${REMEDIATION_MAX_UNAVAILABLE}" ] && has_flag "$${SERVE_HELP}" "--remediation-max-unavailable"; then
@@ -632,6 +636,9 @@ if [ -n "$${LOCAL_STORAGE_PATH}" ] && has_flag "$${AGENT_HELP}" "--local-storage
 fi
 if has_flag "$${AGENT_HELP}" "--node-problem-detector"; then
   AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --node-problem-detector=$${NODE_PROBLEM_DETECTOR}"
+fi
+if [ -n "$${FAILURE_DOMAIN}" ] && has_flag "$${AGENT_HELP}" "--failure-domain"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --failure-domain $${FAILURE_DOMAIN}"
 fi
 if [ -n "$${NPD_INTERVAL_SECS}" ] && has_flag "$${AGENT_HELP}" "--npd-interval-secs"; then
   AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --npd-interval-secs $${NPD_INTERVAL_SECS}"

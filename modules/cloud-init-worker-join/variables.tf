@@ -390,3 +390,14 @@ variable "cloud_provider" {
     error_message = "cloud_provider must be one of: none, openstack."
   }
 }
+
+variable "failure_domain" {
+  description = "Failure domain (zone, site, or rack) of this worker, stored as the node label topology.kubernetes.io/zone (tachyk join --failure-domain). Empty leaves the label unset."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.failure_domain == "" || can(regex("^[A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$", var.failure_domain))
+    error_message = "failure_domain must be empty or a valid Kubernetes label value (letters, digits, '-', '_', '.', at most 63 characters)."
+  }
+}
