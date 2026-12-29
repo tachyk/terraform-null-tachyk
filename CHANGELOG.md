@@ -18,6 +18,7 @@
 - Added failure-domain variables `control_plane_failure_domains` (one entry per control-plane server, passed to `tachyk serve --failure-domain` and the control-plane `tachyk agent`) and `worker_failure_domain` (worker pool, passed to `tachyk agent --failure-domain`) across the root module and all 18 provider modules, plus `failure_domain` in `modules/cloud-init-worker-join` (passed to `tachyk join --failure-domain`). Flags are added only when the installed binary lists `--failure-domain`. Added `tofu test` assertions and synced `feature-manifest.json`.
 
 ### Changed
+- Updated `tachyk_synced_commit` in `feature-manifest.json` to `ab8206b138436075bb8abf02b8576a797c475477`, the tachyk/tachyk main merge commit that added kernel TLS offload.
 - Updated `tachyk_synced_commit` in `feature-manifest.json` to `3dd7c05c3980a28849310b8ca767458cbd0a50b9`, the tachyk/tachyk main merge commit that added two-phase CA rotation.
 - Bump default `tachyk_version` across the root module, provider modules, and examples to `0.5.0`.
 
