@@ -848,6 +848,39 @@ run "node_problem_detector_and_auto_remediation" {
   }
 }
 
+run "mtu_overrides_render" {
+  command = plan
+
+  variables {
+    cluster_name        = "mtu-test"
+    control_plane_count = 1
+    overlay_mode        = "vxlan"
+    pod_mtu             = 1380
+    overlay_mtu         = 1390
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "POD_MTU=\"1380\"") && strcontains(output.worker_user_data, "OVERLAY_MTU=\"1390\"") && strcontains(output.worker_user_data, "--pod-mtu") && strcontains(output.worker_user_data, "--overlay-mtu")
+    error_message = "Worker bootstrap must pass explicit MTU overrides."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "POD_MTU=\"1380\"") && strcontains(output.control_plane_user_data[0], "OVERLAY_MTU=\"1390\"")
+    error_message = "Control-plane bootstrap must pass explicit MTU overrides."
+  }
+}
+
+run "mtu_override_invalid" {
+  command = plan
+
+  variables {
+    cluster_name = "mtu-invalid"
+    pod_mtu      = 67
+  }
+
+  expect_failures = [var.pod_mtu]
+}
+
 run "openstack_cloud_provider_flags" {
   command = plan
 

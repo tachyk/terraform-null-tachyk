@@ -283,6 +283,28 @@ variable "agent_runtime" {
   }
 }
 
+variable "pod_mtu" {
+  description = "Optional MTU in bytes for pod interfaces, veth pairs, and the pod bridge (--pod-mtu). Null detects the MTU automatically from the uplink."
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.pod_mtu == null ? true : try(var.pod_mtu >= 68 && var.pod_mtu <= 65535 && floor(var.pod_mtu) == var.pod_mtu, false)
+    error_message = "pod_mtu must be null or an integer between 68 and 65535."
+  }
+}
+
+variable "overlay_mtu" {
+  description = "Optional MTU in bytes for the VXLAN or WireGuard overlay device (--overlay-mtu). Null detects the MTU automatically from the uplink."
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.overlay_mtu == null ? true : try(var.overlay_mtu >= 68 && var.overlay_mtu <= 65535 && floor(var.overlay_mtu) == var.overlay_mtu, false)
+    error_message = "overlay_mtu must be null or an integer between 68 and 65535."
+  }
+}
+
 variable "overlay_interface" {
   description = "Optional underlay parent network interface for VXLAN overlay (--overlay-interface)."
   type        = string

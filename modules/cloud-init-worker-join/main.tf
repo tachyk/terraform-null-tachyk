@@ -55,6 +55,8 @@ locals {
     gpu_cdi_dir               = var.gpu_cdi_dir
     gpu_time_slicing_replicas = tostring(var.gpu_time_slicing_replicas)
     overlay_mode              = var.overlay_mode
+    pod_mtu                   = var.pod_mtu == null ? "" : tostring(var.pod_mtu)
+    overlay_mtu               = var.overlay_mtu == null ? "" : tostring(var.overlay_mtu)
     overlay_interface         = var.overlay_interface
     overlay_port              = var.overlay_port
     overlay_wg_key_file       = var.overlay_wg_key_file
