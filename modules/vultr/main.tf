@@ -143,6 +143,8 @@ module "bootstrap_cp" {
   remediation_provider            = var.remediation_provider
   remediation_webhook             = var.remediation_webhook
   remediation_dry_run             = var.remediation_dry_run
+  remediation_max_unhealthy       = var.remediation_max_unhealthy
+  remediation_probe_target        = var.remediation_probe_target
   local_storage_path              = var.local_storage_path
   registry_mirror                 = var.registry_mirror
   enable_registry_mirror          = var.enable_registry_mirror

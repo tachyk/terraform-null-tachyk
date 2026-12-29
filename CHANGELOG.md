@@ -4,6 +4,7 @@
 
 ### Added
 - Added optional `enable_xdp_nodeport` (`tachyk net --xdp-nodeport`, default `false`) and `xdp_iface` (`tachyk net --xdp-iface`, default empty, auto-detects the default-route uplink) across the root module, all 18 provider modules, and `modules/cloud-init-worker-join`. The generated `tachyk-net.service` receives each flag only when enabled or non-empty and `tachyk net --help` lists the flag, so older binaries still boot.
+- Added remediation safety-brake variables `remediation_max_unhealthy` (`--remediation-max-unhealthy`, default `30%`) and `remediation_probe_target` (`--remediation-probe-target`) across the root module and all 18 provider modules, wired into `tachyk serve` with `has_flag` guards in `templates/install.sh.tftpl`, added `tofu test` assertions, and synced `feature-manifest.json`.
 
 ### Changed
 - Bump default `tachyk_version` across the root module, provider modules, and examples to `0.5.0`.
