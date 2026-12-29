@@ -799,6 +799,8 @@ run "node_problem_detector_and_auto_remediation" {
     remediation_provider          = "hetzner"
     remediation_webhook           = "https://ops.example.com/tachyk/replace"
     remediation_dry_run           = true
+    remediation_max_unhealthy     = "40%"
+    remediation_probe_target      = "probe.example.internal:443"
   }
 
   assert {
@@ -814,6 +816,16 @@ run "node_problem_detector_and_auto_remediation" {
   assert {
     condition     = strcontains(output.control_plane_user_data[0], "REMEDIATION_MAX_UNAVAILABLE=\"25%\"")
     error_message = "Expected REMEDIATION_MAX_UNAVAILABLE=25% in control-plane user-data."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "REMEDIATION_MAX_UNHEALTHY=\"40%\"")
+    error_message = "Expected REMEDIATION_MAX_UNHEALTHY=40% in control-plane user-data."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "REMEDIATION_PROBE_TARGET=\"probe.example.internal:443\"")
+    error_message = "Expected REMEDIATION_PROBE_TARGET=probe.example.internal:443 in control-plane user-data."
   }
 
   assert {
@@ -836,3 +848,37 @@ run "node_problem_detector_and_auto_remediation" {
     error_message = "Expected NPD_DISK_PRESSURE_PCT=80 in worker user-data."
   }
 }
+
+run "mtu_overrides_render" {
+  command = plan
+
+  variables {
+    cluster_name        = "mtu-test"
+    control_plane_count = 1
+    overlay_mode        = "vxlan"
+    pod_mtu             = 1380
+    overlay_mtu         = 1390
+  }
+
+  assert {
+    condition     = strcontains(output.worker_user_data, "POD_MTU=\"1380\"") && strcontains(output.worker_user_data, "OVERLAY_MTU=\"1390\"") && strcontains(output.worker_user_data, "--pod-mtu") && strcontains(output.worker_user_data, "--overlay-mtu")
+    error_message = "Worker bootstrap must pass explicit MTU overrides."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "POD_MTU=\"1380\"") && strcontains(output.control_plane_user_data[0], "OVERLAY_MTU=\"1390\"")
+    error_message = "Control-plane bootstrap must pass explicit MTU overrides."
+  }
+}
+
+run "mtu_override_invalid" {
+  command = plan
+
+  variables {
+    cluster_name = "mtu-invalid"
+    pod_mtu      = 67
+  }
+
+  expect_failures = [var.pod_mtu]
+}
+

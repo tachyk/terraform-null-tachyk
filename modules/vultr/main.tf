@@ -86,6 +86,7 @@ module "bootstrap_cp" {
   tls_client_key_pem              = var.tls_client_key_pem
   enable_pin_cores                = var.enable_pin_cores
   enable_mlock                    = var.enable_mlock
+  secret_memory                   = var.secret_memory
   enable_landlock                 = var.enable_landlock
   enable_seccomp                  = var.enable_seccomp
   enable_workload_seccomp         = var.enable_workload_seccomp
@@ -146,6 +147,8 @@ module "bootstrap_cp" {
   remediation_provider            = var.remediation_provider
   remediation_webhook             = var.remediation_webhook
   remediation_dry_run             = var.remediation_dry_run
+  remediation_max_unhealthy       = var.remediation_max_unhealthy
+  remediation_probe_target        = var.remediation_probe_target
   local_storage_path              = var.local_storage_path
   registry_mirror                 = var.registry_mirror
   enable_registry_mirror          = var.enable_registry_mirror
@@ -158,6 +161,8 @@ module "bootstrap_cp" {
   gpu_cdi_dir                     = var.gpu_cdi_dir
   gpu_time_slicing_replicas       = var.gpu_time_slicing_replicas
   agent_runtime                   = var.agent_runtime
+  pod_mtu                         = var.pod_mtu
+  overlay_mtu                     = var.overlay_mtu
   overlay_interface               = var.overlay_interface
   overlay_wg_key_file             = var.overlay_wg_key_file
   enable_wg_auto_mesh             = var.enable_wg_auto_mesh
@@ -227,6 +232,7 @@ module "bootstrap_worker" {
   tls_client_key_pem              = var.tls_client_key_pem
   enable_pin_cores                = var.enable_pin_cores
   enable_mlock                    = var.enable_mlock
+  secret_memory                   = var.secret_memory
   enable_landlock                 = var.enable_landlock
   enable_seccomp                  = var.enable_seccomp
   enable_workload_seccomp         = var.enable_workload_seccomp
@@ -258,6 +264,8 @@ module "bootstrap_worker" {
   registry_mirror_upstreams       = var.registry_mirror_upstreams
   registry_mirror_offline         = var.registry_mirror_offline
   agent_runtime                   = var.agent_runtime
+  pod_mtu                         = var.pod_mtu
+  overlay_mtu                     = var.overlay_mtu
   overlay_interface               = var.overlay_interface
   overlay_wg_key_file             = var.overlay_wg_key_file
   enable_wg_auto_mesh             = var.enable_wg_auto_mesh
