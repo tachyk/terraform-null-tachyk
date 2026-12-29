@@ -159,6 +159,10 @@ locals {
               remediation_dry_run             = var.remediation_dry_run ? "true" : "false"
               remediation_max_unhealthy       = var.remediation_max_unhealthy
               remediation_probe_target        = var.remediation_probe_target
+              cloud_provider                  = var.cloud_provider
+              openstack_clouds_file           = var.openstack_clouds_file
+              openstack_cloud                 = var.openstack_cloud
+              openstack_region                = var.openstack_region
               local_storage_path              = var.local_storage_path
               registry_mirror                 = var.registry_mirror
               enable_registry_mirror          = var.enable_registry_mirror ? "true" : "false"
@@ -301,6 +305,10 @@ locals {
             remediation_dry_run             = "false"
             remediation_max_unhealthy       = "30%"
             remediation_probe_target        = ""
+            cloud_provider                  = var.cloud_provider
+            openstack_clouds_file           = ""
+            openstack_cloud                 = ""
+            openstack_region                = ""
             local_storage_path              = var.local_storage_path
             registry_mirror                 = var.registry_mirror
             enable_registry_mirror          = "false"

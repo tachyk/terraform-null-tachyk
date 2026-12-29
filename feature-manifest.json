@@ -1401,6 +1401,72 @@
       "provider_modules_covered": true,
       "variable": "worker_failure_domain",
       "status": "covered"
+    },
+    {
+      "id": "serve_cloud_provider",
+      "command": "serve",
+      "flag": "--cloud-provider",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "cloud_provider",
+      "status": "covered"
+    },
+    {
+      "id": "serve_openstack_clouds_file",
+      "command": "serve",
+      "flag": "--openstack-clouds-file",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "openstack_clouds_file",
+      "status": "covered"
+    },
+    {
+      "id": "serve_openstack_cloud",
+      "command": "serve",
+      "flag": "--openstack-cloud",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "openstack_cloud",
+      "status": "covered"
+    },
+    {
+      "id": "serve_openstack_region",
+      "command": "serve",
+      "flag": "--openstack-region",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "openstack_region",
+      "status": "covered"
+    },
+    {
+      "id": "agent_cloud_provider",
+      "command": "agent",
+      "flag": "--cloud-provider",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "cloud_provider",
+      "status": "covered"
+    },
+    {
+      "id": "join_cloud_provider",
+      "command": "join",
+      "flag": "--cloud-provider",
+      "modules": [
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "cloud_provider",
+      "status": "covered"
     }
   ]
 }

@@ -7,24 +7,10 @@ TARBALL="tachyk-v$${VERSION}-linux-$${ARCH}.tar.gz"
 BASE_URL="https://github.com/tachyk/tachyk/releases/download/v$${VERSION}"
 
 NATIVE_API_PORT="${native_api_port}"
-K8S_API_PORT="${k8s_api_port}"
 API_ENDPOINT_HOST="${api_endpoint_host}"
 KUBECONFIG_ENDPOINT_HOST="${kubeconfig_endpoint_host}"
-CLUSTER_NAME="${cluster_name}"
-CLUSTER_CIDR="${cluster_cidr}"
-NODE_CIDR_MASK_SIZE="${node_cidr_mask_size}"
-OVERLAY_MODE="${overlay_mode}"
 OVERLAY_PORT="${overlay_port}"
-ENABLE_RBAC="${enable_rbac}"
-ENABLE_AUDIT_LOG="${enable_audit_log}"
-ENABLE_PIN_CORES="${enable_pin_cores}"
-ENABLE_MLOCK="${enable_mlock}"
-SECRET_MEMORY="${secret_memory}"
-ENABLE_LANDLOCK="${enable_landlock}"
-ENABLE_SECCOMP="${enable_seccomp}"
 ENABLE_WORKLOAD_SECCOMP="${enable_workload_seccomp}"
-DISABLE_IO_URING="${disable_io_uring}"
-ENABLE_DURABLE_BINDINGS="${enable_durable_bindings}"
 ENABLE_SOCKMAP="${enable_sockmap}"
 ENABLE_EBPF_LB="${enable_ebpf_lb}"
 ENABLE_EBPF_POLICY="${enable_ebpf_policy}"
@@ -34,6 +20,48 @@ PROXY_BIND="${proxy_bind}"
 PROXY_SERVICE="${proxy_service}"
 DNS_UPSTREAMS="${dns_upstreams}"
 DNS_CACHE_SIZE="${dns_cache_size}"
+AGENT_RUNTIME="${agent_runtime}"
+IMAGE_STORE="${image_store}"
+ENABLE_LOCAL_CSI="${enable_local_csi}"
+LOCAL_STORAGE_PATH="${local_storage_path}"
+NODE_PROBLEM_DETECTOR="${node_problem_detector}"
+FAILURE_DOMAIN="${failure_domain}"
+NPD_INTERVAL_SECS="${npd_interval_secs}"
+NPD_DISK_PRESSURE_PCT="${npd_disk_pressure_pct}"
+NPD_MEMORY_PRESSURE_PCT="${npd_memory_pressure_pct}"
+NPD_PID_PRESSURE_PCT="${npd_pid_pressure_pct}"
+NPD_OOM_BURST_THRESHOLD="${npd_oom_burst_threshold}"
+CLOUD_PROVIDER="${cloud_provider}"
+REGISTRY_MIRROR="${registry_mirror}"
+ENABLE_GPU_CDI="${enable_gpu_cdi}"
+GPU_CDI_DIR="${gpu_cdi_dir}"
+GPU_TIME_SLICING_REPLICAS="${gpu_time_slicing_replicas}"
+OVERLAY_INTERFACE="${overlay_interface}"
+POD_MTU="${pod_mtu}"
+OVERLAY_MTU="${overlay_mtu}"
+OVERLAY_WG_KEY_FILE="${overlay_wg_key_file}"
+ENABLE_WG_AUTO_MESH="${enable_wg_auto_mesh}"
+ENABLE_WG_RELAY="${enable_wg_relay}"
+WG_RELAY_ADDR="${wg_relay_addr}"
+CNI_MODE="${cni_mode}"
+CNI_CONF_DIR="${cni_conf_dir}"
+CNI_BIN_DIR="${cni_bin_dir}"
+EXTRA_AGENT_ARGS="${extra_agent_args}"
+
+%{ if role == "control-plane" ~}
+K8S_API_PORT="${k8s_api_port}"
+CLUSTER_NAME="${cluster_name}"
+CLUSTER_CIDR="${cluster_cidr}"
+NODE_CIDR_MASK_SIZE="${node_cidr_mask_size}"
+ENABLE_RBAC="${enable_rbac}"
+ENABLE_AUDIT_LOG="${enable_audit_log}"
+ENABLE_PIN_CORES="${enable_pin_cores}"
+ENABLE_MLOCK="${enable_mlock}"
+SECRET_MEMORY="${secret_memory}"
+ENABLE_LANDLOCK="${enable_landlock}"
+ENABLE_SECCOMP="${enable_seccomp}"
+DISABLE_IO_URING="${disable_io_uring}"
+ENABLE_DURABLE_BINDINGS="${enable_durable_bindings}"
 GATEWAY_BIND="${gateway_bind}"
 GATEWAY_HTTPS_BIND="${gateway_https_bind}"
 ACME_EMAIL="${acme_email}"
@@ -70,17 +98,6 @@ MULTI_TENANCY_ISOLATION="${multi_tenancy_isolation}"
 SPIFFE_TRUST_DOMAIN="${spiffe_trust_domain}"
 SPIFFE_SVID_TTL="${spiffe_svid_ttl}"
 ENABLE_POD_MTLS="${enable_pod_mtls}"
-AGENT_RUNTIME="${agent_runtime}"
-IMAGE_STORE="${image_store}"
-ENABLE_LOCAL_CSI="${enable_local_csi}"
-LOCAL_STORAGE_PATH="${local_storage_path}"
-NODE_PROBLEM_DETECTOR="${node_problem_detector}"
-FAILURE_DOMAIN="${failure_domain}"
-NPD_INTERVAL_SECS="${npd_interval_secs}"
-NPD_DISK_PRESSURE_PCT="${npd_disk_pressure_pct}"
-NPD_MEMORY_PRESSURE_PCT="${npd_memory_pressure_pct}"
-NPD_PID_PRESSURE_PCT="${npd_pid_pressure_pct}"
-NPD_OOM_BURST_THRESHOLD="${npd_oom_burst_threshold}"
 AUTO_REMEDIATION="${auto_remediation}"
 REMEDIATION_MAX_UNAVAILABLE="${remediation_max_unavailable}"
 REMEDIATION_COOLDOWN="${remediation_cooldown}"
@@ -91,26 +108,15 @@ REMEDIATION_WEBHOOK="${remediation_webhook}"
 REMEDIATION_DRY_RUN="${remediation_dry_run}"
 REMEDIATION_MAX_UNHEALTHY="${remediation_max_unhealthy}"
 REMEDIATION_PROBE_TARGET="${remediation_probe_target}"
-REGISTRY_MIRROR="${registry_mirror}"
+OPENSTACK_CLOUDS_FILE="${openstack_clouds_file}"
+OPENSTACK_CLOUD="${openstack_cloud}"
+OPENSTACK_REGION="${openstack_region}"
 ENABLE_REGISTRY_MIRROR="${enable_registry_mirror}"
 REGISTRY_MIRROR_BIND="${registry_mirror_bind}"
 REGISTRY_MIRROR_CACHE_DIR="${registry_mirror_cache_dir}"
 REGISTRY_MIRROR_MAX_CACHE_BYTES="${registry_mirror_max_cache_bytes}"
 REGISTRY_MIRROR_UPSTREAMS="${registry_mirror_upstreams}"
 REGISTRY_MIRROR_OFFLINE="${registry_mirror_offline}"
-ENABLE_GPU_CDI="${enable_gpu_cdi}"
-GPU_CDI_DIR="${gpu_cdi_dir}"
-GPU_TIME_SLICING_REPLICAS="${gpu_time_slicing_replicas}"
-OVERLAY_INTERFACE="${overlay_interface}"
-POD_MTU="${pod_mtu}"
-OVERLAY_MTU="${overlay_mtu}"
-OVERLAY_WG_KEY_FILE="${overlay_wg_key_file}"
-ENABLE_WG_AUTO_MESH="${enable_wg_auto_mesh}"
-ENABLE_WG_RELAY="${enable_wg_relay}"
-WG_RELAY_ADDR="${wg_relay_addr}"
-CNI_MODE="${cni_mode}"
-CNI_CONF_DIR="${cni_conf_dir}"
-CNI_BIN_DIR="${cni_bin_dir}"
 OIDC_ISSUER_URL="${oidc_issuer_url}"
 OIDC_CLIENT_ID="${oidc_client_id}"
 OIDC_USERNAME_CLAIM="${oidc_username_claim}"
@@ -119,7 +125,7 @@ OIDC_GROUPS_CLAIM="${oidc_groups_claim}"
 OIDC_GROUPS_PREFIX="${oidc_groups_prefix}"
 OIDC_CA_FILE="${oidc_ca_file}"
 EXTRA_SERVE_ARGS="${extra_serve_args}"
-EXTRA_AGENT_ARGS="${extra_agent_args}"
+%{ endif ~}
 
 has_flag() {
   printf '%s\n' "$1" | grep -Fq -- "$2"
@@ -467,6 +473,18 @@ if [ "$${AUTO_REMEDIATION}" = "true" ] && has_flag "$${SERVE_HELP}" "--auto-reme
     SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --remediation-probe-target $${REMEDIATION_PROBE_TARGET}"
   fi
 fi
+if [ -n "$${CLOUD_PROVIDER}" ] && [ "$${CLOUD_PROVIDER}" != "none" ] && has_flag "$${SERVE_HELP}" "--cloud-provider"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --cloud-provider $${CLOUD_PROVIDER}"
+fi
+if [ -n "$${OPENSTACK_CLOUDS_FILE}" ] && has_flag "$${SERVE_HELP}" "--openstack-clouds-file"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --openstack-clouds-file $${OPENSTACK_CLOUDS_FILE}"
+fi
+if [ -n "$${OPENSTACK_CLOUD}" ] && has_flag "$${SERVE_HELP}" "--openstack-cloud"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --openstack-cloud $${OPENSTACK_CLOUD}"
+fi
+if [ -n "$${OPENSTACK_REGION}" ] && has_flag "$${SERVE_HELP}" "--openstack-region"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --openstack-region $${OPENSTACK_REGION}"
+fi
 if [ -n "$${OIDC_ISSUER_URL}" ] && has_flag "$${SERVE_HELP}" "--oidc-issuer-url"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --oidc-issuer-url $${OIDC_ISSUER_URL}"
   if [ -n "$${OIDC_CLIENT_ID}" ] && has_flag "$${SERVE_HELP}" "--oidc-client-id"; then
@@ -636,6 +654,9 @@ if [ -n "$${NPD_PID_PRESSURE_PCT}" ] && has_flag "$${AGENT_HELP}" "--npd-pid-pre
 fi
 if [ -n "$${NPD_OOM_BURST_THRESHOLD}" ] && has_flag "$${AGENT_HELP}" "--npd-oom-burst-threshold"; then
   AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --npd-oom-burst-threshold $${NPD_OOM_BURST_THRESHOLD}"
+fi
+if [ -n "$${CLOUD_PROVIDER}" ] && [ "$${CLOUD_PROVIDER}" != "none" ] && has_flag "$${AGENT_HELP}" "--cloud-provider"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --cloud-provider $${CLOUD_PROVIDER}"
 fi
 if [ -n "$${REGISTRY_MIRROR}" ] && has_flag "$${AGENT_HELP}" "--registry-mirror"; then
   AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --registry-mirror $${REGISTRY_MIRROR}"
@@ -886,6 +907,7 @@ MAINT_EOF
   if [ -n "$${MAINTENANCE_WINDOW}" ] || [ "$${AUTO_UPGRADE}" != "none" ]; then
     MAINT_READY="false"
     for _ in $(seq 1 60); do
+      # shellcheck disable=SC2086
       if /usr/local/bin/tachyk --addr 127.0.0.1:$${NATIVE_API_PORT} $${CLIENT_TLS_FLAGS} maintenance status >/dev/null 2>&1; then
         MAINT_READY="true"
         break
@@ -898,8 +920,10 @@ MAINT_EOF
     fi
     MAINT_ARGS="--auto-upgrade $${AUTO_UPGRADE}"
     if [ -n "$${MAINTENANCE_WINDOW}" ]; then
+      # shellcheck disable=SC2086
       /usr/local/bin/tachyk --addr 127.0.0.1:$${NATIVE_API_PORT} $${CLIENT_TLS_FLAGS} maintenance set --window "$${MAINTENANCE_WINDOW}" $${MAINT_ARGS}
     else
+      # shellcheck disable=SC2086
       /usr/local/bin/tachyk --addr 127.0.0.1:$${NATIVE_API_PORT} $${CLIENT_TLS_FLAGS} maintenance set $${MAINT_ARGS}
     fi
   fi
