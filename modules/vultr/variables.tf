@@ -164,9 +164,9 @@ variable "disable_io_uring" {
 }
 
 variable "io_uring_net" {
-  description = "Linux io_uring network receive with provided buffer rings mode: auto, on, or off (--io-uring-net)."
+  description = "Linux io_uring network receive with provided buffer rings mode: auto, on, or off (--io-uring-net). Default off, matching tachyk serve."
   type        = string
-  default     = "auto"
+  default     = "off"
 
   validation {
     condition     = contains(["auto", "on", "off"], var.io_uring_net)
