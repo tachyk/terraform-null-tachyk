@@ -98,6 +98,8 @@ module "bootstrap_cp" {
   enable_sockmap                  = var.enable_sockmap
   enable_ebpf_lb                  = var.enable_ebpf_lb
   enable_ebpf_policy              = var.enable_ebpf_policy
+  enable_xdp_nodeport             = var.enable_xdp_nodeport
+  xdp_iface                       = var.xdp_iface
   proxy_bind                      = var.proxy_bind
   proxy_service                   = var.proxy_service
   dns_upstreams                   = var.dns_upstreams
@@ -118,6 +120,8 @@ module "bootstrap_cp" {
   s3_backup_retention             = var.s3_backup_retention
   s3_backup_encryption_key_file   = var.s3_backup_encryption_key_file
   s3_credentials_file             = var.s3_credentials_file
+  maintenance_window              = var.maintenance_window
+  auto_upgrade                    = var.auto_upgrade
   audit_webhook_url               = var.audit_webhook_url
   audit_otlp_endpoint             = var.audit_otlp_endpoint
   audit_s3_bucket                 = var.audit_s3_bucket
@@ -238,6 +242,8 @@ module "bootstrap_worker" {
   enable_sockmap                  = var.enable_sockmap
   enable_ebpf_lb                  = var.enable_ebpf_lb
   enable_ebpf_policy              = var.enable_ebpf_policy
+  enable_xdp_nodeport             = var.enable_xdp_nodeport
+  xdp_iface                       = var.xdp_iface
   proxy_bind                      = var.proxy_bind
   proxy_service                   = var.proxy_service
   dns_upstreams                   = var.dns_upstreams

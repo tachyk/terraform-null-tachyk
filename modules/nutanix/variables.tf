@@ -207,6 +207,24 @@ variable "enable_ebpf_policy" {
   default     = false
 }
 
+
+variable "enable_xdp_nodeport" {
+  description = "Enable the opt-in XDP NodePort and ClusterIP ingress fast path on tachyk net (--xdp-nodeport) with automatic native/generic XDP detection and fallback to the existing service proxy path."
+  type        = bool
+  default     = false
+}
+
+variable "xdp_iface" {
+  description = "Optional uplink network interface name for XDP NodePort attachment (tachyk net --xdp-iface). Empty auto-detects the default-route uplink."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.xdp_iface == "" || can(regex("^[A-Za-z0-9_.:-]{1,15}$", var.xdp_iface))
+    error_message = "xdp_iface must be empty or a Linux interface name of at most 15 characters."
+  }
+}
+
 variable "proxy_bind" {
   description = "Optional TCP bind address (host:port) for the tachyk net L4 service proxy (--proxy-bind). Empty keeps the proxy disabled unless proxy_service is set; when only proxy_service is set, tachyk net binds 127.0.0.1:8080."
   type        = string
@@ -569,6 +587,23 @@ variable "s3_credentials_file" {
   description = "Optional path on control-plane nodes to an S3 credentials file (JSON or INI/env KEY=VALUE format) for scheduled S3 backups."
   type        = string
   default     = ""
+}
+
+variable "maintenance_window" {
+  description = "Optional maintenance window for opt-in automatic upgrades, for example \"Sun 02:00-04:00 Europe/Berlin\" or \"Daily 23:30-01:00 UTC\". Empty leaves the cluster maintenance configuration unchanged."
+  type        = string
+  default     = ""
+}
+
+variable "auto_upgrade" {
+  description = "Automatic upgrade policy applied inside the maintenance window: none (default, opt-in), patch, or minor. Requires maintenance_window."
+  type        = string
+  default     = "none"
+
+  validation {
+    condition     = contains(["none", "patch", "minor"], var.auto_upgrade)
+    error_message = "auto_upgrade must be one of none, patch, or minor."
+  }
 }
 
 variable "multi_tenancy_isolation" {

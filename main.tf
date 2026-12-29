@@ -101,6 +101,8 @@ locals {
               enable_sockmap                  = var.enable_sockmap ? "true" : "false"
               enable_ebpf_lb                  = var.enable_ebpf_lb ? "true" : "false"
               enable_ebpf_policy              = var.enable_ebpf_policy ? "true" : "false"
+              enable_xdp_nodeport             = var.enable_xdp_nodeport ? "true" : "false"
+              xdp_iface                       = var.xdp_iface
               proxy_bind                      = var.proxy_bind
               proxy_service                   = var.proxy_service
               dns_upstreams                   = join(" ", var.dns_upstreams)
@@ -121,6 +123,8 @@ locals {
               s3_backup_retention             = tostring(var.s3_backup_retention)
               s3_backup_encryption_key_file   = var.s3_backup_encryption_key_file
               s3_credentials_file             = var.s3_credentials_file
+              maintenance_window              = var.maintenance_window
+              auto_upgrade                    = var.auto_upgrade
               audit_webhook_url               = var.audit_webhook_url
               audit_otlp_endpoint             = var.audit_otlp_endpoint
               audit_s3_bucket                 = var.audit_s3_bucket
@@ -231,6 +235,8 @@ locals {
             enable_sockmap                  = var.enable_sockmap ? "true" : "false"
             enable_ebpf_lb                  = var.enable_ebpf_lb ? "true" : "false"
             enable_ebpf_policy              = var.enable_ebpf_policy ? "true" : "false"
+            enable_xdp_nodeport             = var.enable_xdp_nodeport ? "true" : "false"
+            xdp_iface                       = var.xdp_iface
             proxy_bind                      = var.proxy_bind
             proxy_service                   = var.proxy_service
             dns_upstreams                   = join(" ", var.dns_upstreams)
@@ -251,6 +257,8 @@ locals {
             s3_backup_retention             = "24"
             s3_backup_encryption_key_file   = ""
             s3_credentials_file             = ""
+            maintenance_window              = ""
+            auto_upgrade                    = "none"
             audit_webhook_url               = ""
             audit_otlp_endpoint             = ""
             audit_s3_bucket                 = ""

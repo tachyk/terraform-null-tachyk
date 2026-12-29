@@ -5,6 +5,8 @@
 ### Added
 - Added `ktls` variable (`off` | `auto` | `on`, default `"off"`) to the root module, `modules/kernel-hardening`, and all 18 provider modules, wired to `tachyk serve --ktls`.
 - Added `raft_mtls` (default `false`) and optional `raft_mtls_client_cert` / `raft_mtls_client_key` variables to the root module, `modules/kernel-hardening`, and all provider modules, wired to `tachyk serve --raft-mtls`. When `raft_mtls` is true and no client certificate path is set, the bootstrap script uses `/etc/tachyk/pki/admin.crt` and `admin.key` when those files exist.
+- Added `maintenance_window` and `auto_upgrade` variables across the root module and all 18 provider modules. On the first control-plane node the bootstrap installs and starts `tachyk-maintenance.service` (`tachyk maintenance controller`) when the installed release supports `tachyk maintenance`, and stores the maintenance window and automatic upgrade policy in the cluster with `tachyk maintenance set`. Automatic upgrades stay disabled unless `auto_upgrade` is `patch` or `minor`. Added `tofu test` assertions in `tests/maintenance_window.tftest.hcl`.
+- Added optional `enable_xdp_nodeport` (`tachyk net --xdp-nodeport`, default `false`) and `xdp_iface` (`tachyk net --xdp-iface`, default empty, auto-detects the default-route uplink) across the root module, all 18 provider modules, and `modules/cloud-init-worker-join`. The generated `tachyk-net.service` receives each flag only when enabled or non-empty and `tachyk net --help` lists the flag, so older binaries still boot.
 
 ### Changed
 - Bump default `tachyk_version` across the root module, provider modules, and examples to `0.5.0`.
