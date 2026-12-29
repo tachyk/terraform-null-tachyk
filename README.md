@@ -195,6 +195,12 @@ The first control-plane node runs `tachyk-maintenance.service`, which evaluates 
 | `s3_backup_prefix` | `string` | `"tachyk-backups"` | Object key prefix for scheduled S3 cluster backups. |
 | `s3_backup_interval` | `string` | `""` | Interval between scheduled S3 cluster backups (e.g. `1h`, `6h`, `24h`). |
 | `s3_backup_retention` | `number` | `24` | Number of recent scheduled S3 backups to retain (`0` disables pruning). |
+| `s3_backup_keep_last` | `number` | `null` | Tiered retention for scheduled S3 backups: always keep the N newest backups (any tiered variable replaces `s3_backup_retention`). |
+| `s3_backup_keep_hourly` | `number` | `null` | Tiered retention: keep the newest backup in each of the N most recent UTC hours that contain a backup. |
+| `s3_backup_keep_daily` | `number` | `null` | Tiered retention: keep the newest backup in each of the N most recent UTC days that contain a backup. |
+| `s3_backup_keep_weekly` | `number` | `null` | Tiered retention: keep the newest backup in each of the N most recent ISO weeks (Monday 00:00 UTC) that contain a backup. |
+| `s3_backup_object_lock_days` | `number` | `null` | Protect each scheduled S3 backup with S3 Object Lock retention for this many days (bucket must be created with Object Lock enabled). |
+| `s3_backup_object_lock_mode` | `string` | `"GOVERNANCE"` | Object Lock retention mode for scheduled S3 backups: `GOVERNANCE` or `COMPLIANCE`. |
 | `s3_backup_encryption_key_file` | `string` | `""` | Path on control-plane nodes to a 256-bit AEAD backup encryption key file. |
 | `s3_credentials_file` | `string` | `""` | Path on control-plane nodes to an S3 credentials file (JSON or INI/env). |
 

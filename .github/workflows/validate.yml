@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   validate:
@@ -114,6 +114,12 @@ jobs:
             secret_memory                   = "auto"
             remediation_max_unhealthy       = "30%"
             remediation_probe_target        = ""
+            s3_backup_keep_last             = ""
+            s3_backup_keep_hourly           = ""
+            s3_backup_keep_daily            = ""
+            s3_backup_keep_weekly           = ""
+            s3_backup_object_lock_days      = ""
+            s3_backup_object_lock_mode      = "GOVERNANCE"
             extra_agent_args          = ""
             encryption_provider_config      = ""
             secrets_encryption_key_file     = ""
@@ -237,6 +243,12 @@ jobs:
             secret_memory                   = "auto"
             remediation_max_unhealthy       = "30%"
             remediation_probe_target        = ""
+            s3_backup_keep_last             = ""
+            s3_backup_keep_hourly           = ""
+            s3_backup_keep_daily            = ""
+            s3_backup_keep_weekly           = ""
+            s3_backup_object_lock_days      = ""
+            s3_backup_object_lock_mode      = "GOVERNANCE"
             extra_agent_args          = ""
             encryption_provider_config      = ""
             secrets_encryption_key_file     = ""
