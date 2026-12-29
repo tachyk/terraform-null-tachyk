@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- Added `io_uring_net` variable (`auto`, `on`, `off`; default `"auto"`) across the root module, `modules/kernel-hardening`, all provider wrapper modules, `templates/install.sh.tftpl`, and `feature-manifest.json` for `tachyk serve --io-uring-net`.
+
 ### Changed
 - Bump default `tachyk_version` across the root module, provider modules, and examples to `0.5.0`.
 

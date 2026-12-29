@@ -64,6 +64,18 @@
       "status": "covered"
     },
     {
+      "id": "kernel_io_uring_net",
+      "command": "serve",
+      "flag": "--io-uring-net",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "io_uring_net",
+      "status": "covered"
+    },
+    {
       "id": "scheduler_durable_bindings",
       "command": "serve",
       "flag": "--durable-bindings",

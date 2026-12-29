@@ -225,6 +225,17 @@ variable "disable_io_uring" {
   default     = false
 }
 
+variable "io_uring_net" {
+  description = "Linux io_uring network receive with provided buffer rings mode: auto, on, or off (--io-uring-net)."
+  type        = string
+  default     = "auto"
+
+  validation {
+    condition     = contains(["auto", "on", "off"], var.io_uring_net)
+    error_message = "io_uring_net must be one of: auto, on, off."
+  }
+}
+
 variable "enable_durable_bindings" {
   description = "Wait for fdatasync durability on every scheduler binding batch (--durable-bindings)."
   type        = bool

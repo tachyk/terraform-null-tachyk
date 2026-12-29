@@ -23,6 +23,7 @@ ENABLE_LANDLOCK="${enable_landlock}"
 ENABLE_SECCOMP="${enable_seccomp}"
 ENABLE_WORKLOAD_SECCOMP="${enable_workload_seccomp}"
 DISABLE_IO_URING="${disable_io_uring}"
+IO_URING_NET="${io_uring_net}"
 ENABLE_DURABLE_BINDINGS="${enable_durable_bindings}"
 ENABLE_SOCKMAP="${enable_sockmap}"
 ENABLE_EBPF_LB="${enable_ebpf_lb}"
@@ -357,8 +358,11 @@ fi
 if [ "$${ENABLE_SECCOMP}" = "true" ] && has_flag "$${SERVE_HELP}" "--seccomp"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --seccomp"
 fi
-if [ "$${DISABLE_IO_URING}" = "true" ] && has_flag "$${SERVE_HELP}" "--disable-io-uring"; then
-  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --disable-io-uring"
+if [ "${DISABLE_IO_URING}" = "true" ] && has_flag "${SERVE_HELP}" "--disable-io-uring"; then
+  SERVE_CMD_FLAGS="${SERVE_CMD_FLAGS} --disable-io-uring"
+fi
+if [ -n "${IO_URING_NET}" ] && [ "${IO_URING_NET}" != "auto" ] && has_flag "${SERVE_HELP}" "--io-uring-net"; then
+  SERVE_CMD_FLAGS="${SERVE_CMD_FLAGS} --io-uring-net ${IO_URING_NET}"
 fi
 if [ "$${ENABLE_DURABLE_BINDINGS}" = "true" ] && has_flag "$${SERVE_HELP}" "--durable-bindings"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --durable-bindings"
