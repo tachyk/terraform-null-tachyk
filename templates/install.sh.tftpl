@@ -92,6 +92,8 @@ ENABLE_GPU_CDI="${enable_gpu_cdi}"
 GPU_CDI_DIR="${gpu_cdi_dir}"
 GPU_TIME_SLICING_REPLICAS="${gpu_time_slicing_replicas}"
 OVERLAY_INTERFACE="${overlay_interface}"
+POD_MTU="${pod_mtu}"
+OVERLAY_MTU="${overlay_mtu}"
 OVERLAY_WG_KEY_FILE="${overlay_wg_key_file}"
 ENABLE_WG_AUTO_MESH="${enable_wg_auto_mesh}"
 ENABLE_WG_RELAY="${enable_wg_relay}"
@@ -612,6 +614,22 @@ if has_flag "$${AGENT_HELP}" "--overlay-mode"; then
 fi
 if has_flag "$${AGENT_HELP}" "--overlay-port"; then
   AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --overlay-port $${OVERLAY_PORT}"
+fi
+if [ -n "$${POD_MTU}" ]; then
+  if has_flag "$${AGENT_HELP}" "--pod-mtu"; then
+    AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --pod-mtu $${POD_MTU}"
+  else
+    echo "error: the installed tachyk version does not support --pod-mtu" >&2
+    exit 1
+  fi
+fi
+if [ -n "$${OVERLAY_MTU}" ]; then
+  if has_flag "$${AGENT_HELP}" "--overlay-mtu"; then
+    AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --overlay-mtu $${OVERLAY_MTU}"
+  else
+    echo "error: the installed tachyk version does not support --overlay-mtu" >&2
+    exit 1
+  fi
 fi
 if [ -n "$${OVERLAY_INTERFACE}" ] && has_flag "$${AGENT_HELP}" "--overlay-interface"; then
   AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --overlay-interface $${OVERLAY_INTERFACE}"

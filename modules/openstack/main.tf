@@ -136,6 +136,8 @@ module "bootstrap" {
   gpu_cdi_dir                     = var.gpu_cdi_dir
   gpu_time_slicing_replicas       = var.gpu_time_slicing_replicas
   agent_runtime                   = var.agent_runtime
+  pod_mtu                         = var.pod_mtu
+  overlay_mtu                     = var.overlay_mtu
   overlay_interface               = var.overlay_interface
   overlay_wg_key_file             = var.overlay_wg_key_file
   enable_wg_auto_mesh             = var.enable_wg_auto_mesh
