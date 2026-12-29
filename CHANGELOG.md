@@ -9,6 +9,7 @@
 - Added remediation safety-brake variables `remediation_max_unhealthy` (`--remediation-max-unhealthy`, default `30%`) and `remediation_probe_target` (`--remediation-probe-target`) across the root module and all 18 provider modules, wired into `tachyk serve` with `has_flag` guards in `templates/install.sh.tftpl`, added `tofu test` assertions, and synced `feature-manifest.json`.
 
 - Added the `secret_memory` variable (`auto`, `memfd-secret`, or `mmap`, default `auto`) across the root module and all 18 provider modules, passed to `tachyk serve --secret-memory` with a `has_flag` guard in `templates/install.sh.tftpl` and exposed by `modules/kernel-hardening`, and recorded `--secret-memory` in `feature-manifest.json`.
+- Added failure-domain variables `control_plane_failure_domains` (one entry per control-plane server, passed to `tachyk serve --failure-domain` and the control-plane `tachyk agent`) and `worker_failure_domain` (worker pool, passed to `tachyk agent --failure-domain`) across the root module and all 18 provider modules, plus `failure_domain` in `modules/cloud-init-worker-join` (passed to `tachyk join --failure-domain`). Flags are added only when the installed binary lists `--failure-domain`. Added `tofu test` assertions and synced `feature-manifest.json`.
 
 ### Changed
 - Bump default `tachyk_version` across the root module, provider modules, and examples to `0.5.0`.

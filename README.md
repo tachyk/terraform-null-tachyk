@@ -237,3 +237,7 @@ module "tachyk" {
 | `spiffe_trust_domain` | `string` | `"cluster.local"` | SPIFFE trust domain for the built-in workload identity CA (`--spiffe-trust-domain`). |
 | `spiffe_svid_ttl` | `string` | `"1h"` | Default lifetime for issued pod X.509-SVIDs and JWT-SVIDs (`--spiffe-svid-ttl`). |
 | `enable_pod_mtls` | `bool` | `false` | Automatically project SPIFFE X.509-SVID and JWT-SVID bundles into all pods (`--enable-pod-mtls`). |
+
+## Failure Domains for Raft HA
+
+`control_plane_failure_domains` assigns a failure domain (zone, site, or rack) to each control-plane server, indexed like the control-plane nodes, for example `["zone-a", "zone-b", "zone-c"]` for three servers. `worker_failure_domain` sets the domain of the worker pool. The bootstrap passes the value as `--failure-domain` to `tachyk serve` and `tachyk agent` when the installed binary supports the flag. `modules/cloud-init-worker-join` exposes `failure_domain` for `tachyk join --failure-domain`. The domains are operator-supplied; nothing is read from a cloud metadata service. `tachyk doctor` warns when Raft voters are concentrated in one failure domain. See the tachyk documentation on Raft high availability.
