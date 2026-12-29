@@ -182,6 +182,30 @@
       "status": "covered"
     },
     {
+      "id": "cni_pod_mtu",
+      "command": "agent",
+      "flag": "--pod-mtu",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "pod_mtu",
+      "status": "covered"
+    },
+    {
+      "id": "cni_overlay_mtu",
+      "command": "agent",
+      "flag": "--overlay-mtu",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "overlay_mtu",
+      "status": "covered"
+    },
+    {
       "id": "cni_overlay_wg_key_file",
       "command": "agent",
       "flag": "--overlay-wg-key-file",
@@ -727,6 +751,72 @@
       "status": "covered"
     },
     {
+      "id": "s3_backup_keep_last",
+      "command": "serve",
+      "flag": "--s3-backup-keep-last",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_keep_last",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_keep_hourly",
+      "command": "serve",
+      "flag": "--s3-backup-keep-hourly",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_keep_hourly",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_keep_daily",
+      "command": "serve",
+      "flag": "--s3-backup-keep-daily",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_keep_daily",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_keep_weekly",
+      "command": "serve",
+      "flag": "--s3-backup-keep-weekly",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_keep_weekly",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_object_lock_days",
+      "command": "serve",
+      "flag": "--s3-backup-object-lock-days",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_object_lock_days",
+      "status": "covered"
+    },
+    {
+      "id": "s3_backup_object_lock_mode",
+      "command": "serve",
+      "flag": "--s3-backup-object-lock-mode",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "s3_backup_object_lock_mode",
+      "status": "covered"
+    },
+    {
       "id": "s3_backup_encryption_key_file",
       "command": "serve",
       "flag": "--s3-backup-encryption-key-file",
@@ -1068,6 +1158,28 @@
       ],
       "provider_modules_covered": true,
       "variable": "remediation_dry_run",
+      "status": "covered"
+    },
+    {
+      "id": "serve_remediation_max_unhealthy",
+      "command": "serve",
+      "flag": "--remediation-max-unhealthy",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "remediation_max_unhealthy",
+      "status": "covered"
+    },
+    {
+      "id": "serve_remediation_probe_target",
+      "command": "serve",
+      "flag": "--remediation-probe-target",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "remediation_probe_target",
       "status": "covered"
     },
     {
