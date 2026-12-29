@@ -158,6 +158,30 @@
       "status": "covered"
     },
     {
+      "id": "cni_pod_mtu",
+      "command": "agent",
+      "flag": "--pod-mtu",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "pod_mtu",
+      "status": "covered"
+    },
+    {
+      "id": "cni_overlay_mtu",
+      "command": "agent",
+      "flag": "--overlay-mtu",
+      "modules": [
+        ".",
+        "modules/cloud-init-worker-join"
+      ],
+      "provider_modules_covered": true,
+      "variable": "overlay_mtu",
+      "status": "covered"
+    },
+    {
       "id": "cni_overlay_wg_key_file",
       "command": "agent",
       "flag": "--overlay-wg-key-file",
