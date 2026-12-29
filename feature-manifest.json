@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "tachyk_source_repo": "tachyk/tachyk",
-  "tachyk_synced_commit": "46a874b",
+  "tachyk_synced_commit": "3dd7c05c3980a28849310b8ca767458cbd0a50b9",
   "features": [
     {
       "id": "kernel_pin_cores",
@@ -1491,6 +1491,50 @@
       "provider_modules_covered": true,
       "variable": "cloud_provider",
       "status": "covered"
+    },
+    {
+      "id": "ca_rotation_start",
+      "command": "cert rotate-ca",
+      "flag": "start",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": false,
+      "variable": null,
+      "status": "manual_operation"
+    },
+    {
+      "id": "ca_rotation_status",
+      "command": "cert rotate-ca",
+      "flag": "status",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": false,
+      "variable": null,
+      "status": "manual_operation"
+    },
+    {
+      "id": "ca_rotation_complete",
+      "command": "cert rotate-ca",
+      "flag": "complete",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": false,
+      "variable": null,
+      "status": "manual_operation"
+    },
+    {
+      "id": "kubeconfig_refresh",
+      "command": "kubeconfig",
+      "flag": "--out",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": false,
+      "variable": null,
+      "status": "manual_operation"
     }
   ]
 }

@@ -1053,7 +1053,7 @@ variable "remediation_dry_run" {
 }
 
 variable "remediation_max_unhealthy" {
-  description = "Safety brake for automatic node remediation: pause all remediation while this many nodes (count or percentage, e.g. 3 or 30%) are simultaneously NotReady or heartbeat-stale (--remediation-max-unhealthy). Percentage mode also pauses at 3 or more nodes and never on a single node failure."
+  description = "Pause automatic remediation while more than this percentage, or at least this count, of the registered nodes are NotReady or have a stale heartbeat, for example 30% or 3 (--remediation-max-unhealthy). In percentage mode the brake also engages when three or more nodes are unhealthy at once, and it never engages for a single unhealthy node. Recovery handling (uncordoning nodes that became healthy again) is never blocked."
   type        = string
   default     = "30%"
 
@@ -1064,7 +1064,7 @@ variable "remediation_max_unhealthy" {
 }
 
 variable "remediation_probe_target" {
-  description = "Safety brake for automatic node remediation: host:port or http(s) URL that the control plane must be able to reach before remediating nodes, so a partitioned control plane does not remediate healthy nodes (--remediation-probe-target). Empty disables the probe."
+  description = "The control plane opens a TCP connection to this host:port or http(s) URL before each remediation evaluation; if the connection fails, remediation pauses because the control plane itself may be partitioned (--remediation-probe-target). Empty disables the probe."
   type        = string
   default     = ""
 }
