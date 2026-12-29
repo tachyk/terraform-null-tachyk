@@ -94,6 +94,9 @@ locals {
               enable_workload_seccomp         = var.enable_workload_seccomp ? "true" : "false"
               disable_io_uring                = var.disable_io_uring ? "true" : "false"
               ktls                            = var.ktls
+              raft_mtls                       = var.raft_mtls ? "true" : "false"
+              raft_mtls_client_cert           = var.raft_mtls_client_cert
+              raft_mtls_client_key            = var.raft_mtls_client_key
               enable_durable_bindings         = var.enable_durable_bindings ? "true" : "false"
               enable_sockmap                  = var.enable_sockmap ? "true" : "false"
               enable_ebpf_lb                  = var.enable_ebpf_lb ? "true" : "false"
@@ -221,6 +224,9 @@ locals {
             enable_workload_seccomp         = var.enable_workload_seccomp ? "true" : "false"
             disable_io_uring                = var.disable_io_uring ? "true" : "false"
             ktls                            = var.ktls
+            raft_mtls                       = var.raft_mtls ? "true" : "false"
+            raft_mtls_client_cert           = var.raft_mtls_client_cert
+            raft_mtls_client_key            = var.raft_mtls_client_key
             enable_durable_bindings         = var.enable_durable_bindings ? "true" : "false"
             enable_sockmap                  = var.enable_sockmap ? "true" : "false"
             enable_ebpf_lb                  = var.enable_ebpf_lb ? "true" : "false"

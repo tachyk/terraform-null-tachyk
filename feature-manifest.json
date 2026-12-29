@@ -76,6 +76,18 @@
       "status": "covered"
     },
     {
+      "id": "raft_mtls",
+      "command": "serve",
+      "flag": "--raft-mtls",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "raft_mtls",
+      "status": "covered"
+    },
+    {
       "id": "scheduler_durable_bindings",
       "command": "serve",
       "flag": "--durable-bindings",

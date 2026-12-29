@@ -4,6 +4,7 @@
 
 ### Added
 - Added `ktls` variable (`off` | `auto` | `on`, default `"off"`) to the root module, `modules/kernel-hardening`, and all 18 provider modules, wired to `tachyk serve --ktls`.
+- Added `raft_mtls` (default `false`) and optional `raft_mtls_client_cert` / `raft_mtls_client_key` variables to the root module, `modules/kernel-hardening`, and all provider modules, wired to `tachyk serve --raft-mtls`. When `raft_mtls` is true and no client certificate path is set, the bootstrap script uses `/etc/tachyk/pki/admin.crt` and `admin.key` when those files exist.
 
 ### Changed
 - Bump default `tachyk_version` across the root module, provider modules, and examples to `0.5.0`.

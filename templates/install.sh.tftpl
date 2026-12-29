@@ -24,6 +24,9 @@ ENABLE_SECCOMP="${enable_seccomp}"
 ENABLE_WORKLOAD_SECCOMP="${enable_workload_seccomp}"
 DISABLE_IO_URING="${disable_io_uring}"
 KTLS="${ktls}"
+RAFT_MTLS="${raft_mtls}"
+RAFT_MTLS_CLIENT_CERT="${raft_mtls_client_cert}"
+RAFT_MTLS_CLIENT_KEY="${raft_mtls_client_key}"
 ENABLE_DURABLE_BINDINGS="${enable_durable_bindings}"
 ENABLE_SOCKMAP="${enable_sockmap}"
 ENABLE_EBPF_LB="${enable_ebpf_lb}"
@@ -363,6 +366,14 @@ if [ "$${DISABLE_IO_URING}" = "true" ] && has_flag "$${SERVE_HELP}" "--disable-i
 fi
 if [ -n "$${KTLS}" ] && [ "$${KTLS}" != "off" ] && has_flag "$${SERVE_HELP}" "--ktls"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --ktls $${KTLS}"
+fi
+if [ "$${RAFT_MTLS}" = "true" ] && has_flag "$${SERVE_HELP}" "--raft-mtls"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --raft-mtls"
+  if [ -n "$${RAFT_MTLS_CLIENT_CERT}" ] && [ -n "$${RAFT_MTLS_CLIENT_KEY}" ]; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --raft-mtls-client-cert $${RAFT_MTLS_CLIENT_CERT} --raft-mtls-client-key $${RAFT_MTLS_CLIENT_KEY}"
+  elif [ -f /etc/tachyk/pki/admin.crt ] && [ -f /etc/tachyk/pki/admin.key ]; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --raft-mtls-client-cert /etc/tachyk/pki/admin.crt --raft-mtls-client-key /etc/tachyk/pki/admin.key"
+  fi
 fi
 if [ "$${ENABLE_DURABLE_BINDINGS}" = "true" ] && has_flag "$${SERVE_HELP}" "--durable-bindings"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --durable-bindings"

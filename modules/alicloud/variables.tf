@@ -180,6 +180,24 @@ variable "ktls" {
   }
 }
 
+variable "raft_mtls" {
+  description = "Enable mutual TLS on Raft peer connections for tachyk serve (--raft-mtls). Requires peer certificates whose SAN covers each peer IP."
+  type        = bool
+  default     = false
+}
+
+variable "raft_mtls_client_cert" {
+  description = "Optional client certificate path presented on outgoing Raft peer connections when raft_mtls is true (--raft-mtls-client-cert). Empty uses the serve TLS certificate, or /etc/tachyk/pki/admin.crt when that file exists and the serve certificate is server-auth only."
+  type        = string
+  default     = ""
+}
+
+variable "raft_mtls_client_key" {
+  description = "Optional private key path for raft_mtls_client_cert (--raft-mtls-client-key)."
+  type        = string
+  default     = ""
+}
+
 variable "enable_durable_bindings" {
   description = "Wait for fdatasync durability on every scheduler binding batch (--durable-bindings)."
   type        = bool
