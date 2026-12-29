@@ -5,6 +5,7 @@ locals {
     var.enable_landlock ? "--landlock" : "",
     var.enable_seccomp ? "--seccomp" : "",
     var.disable_io_uring ? "--disable-io-uring" : "",
+    var.ktls != "off" ? "--ktls=${var.ktls}" : "",
     var.enable_durable_bindings ? "--durable-bindings" : "",
   ])
 

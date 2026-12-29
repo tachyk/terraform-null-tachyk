@@ -190,6 +190,17 @@ variable "disable_io_uring" {
   default     = false
 }
 
+variable "ktls" {
+  description = "Linux kernel TLS (kTLS) offload mode for tachyk serve (--ktls): off, auto, or on (always off in FIPS builds)."
+  type        = string
+  default     = "off"
+
+  validation {
+    condition     = contains(["off", "auto", "on"], var.ktls)
+    error_message = "ktls must be one of: off, auto, on."
+  }
+}
+
 variable "enable_durable_bindings" {
   description = "Wait for fdatasync durability on every scheduler binding batch (--durable-bindings)."
   type        = bool

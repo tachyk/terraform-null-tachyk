@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- Added `ktls` variable (`off` | `auto` | `on`, default `"off"`) to the root module, `modules/kernel-hardening`, and all 18 provider modules, wired to `tachyk serve --ktls`.
+
 ### Changed
 - Bump default `tachyk_version` across the root module, provider modules, and examples to `0.5.0`.
 

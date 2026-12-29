@@ -64,6 +64,18 @@
       "status": "covered"
     },
     {
+      "id": "kernel_ktls",
+      "command": "serve",
+      "flag": "--ktls",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "ktls",
+      "status": "covered"
+    },
+    {
       "id": "scheduler_durable_bindings",
       "command": "serve",
       "flag": "--durable-bindings",
