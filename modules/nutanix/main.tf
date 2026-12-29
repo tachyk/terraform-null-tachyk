@@ -14,6 +14,7 @@ module "bootstrap" {
   tls_client_key_pem              = var.tls_client_key_pem
   enable_pin_cores                = var.enable_pin_cores
   enable_mlock                    = var.enable_mlock
+  secret_memory                   = var.secret_memory
   enable_landlock                 = var.enable_landlock
   enable_seccomp                  = var.enable_seccomp
   enable_workload_seccomp         = var.enable_workload_seccomp

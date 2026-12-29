@@ -214,6 +214,17 @@ variable "enable_mlock" {
   default     = false
 }
 
+variable "secret_memory" {
+  description = "Storage backend for long-lived key material: auto, memfd-secret, or mmap (--secret-memory). auto uses memfd_secret(2) pages removed from the kernel direct map when available and falls back to mlock'ed memory excluded from core dumps."
+  type        = string
+  default     = "auto"
+
+  validation {
+    condition     = contains(["auto", "memfd-secret", "mmap"], var.secret_memory)
+    error_message = "secret_memory must be one of auto, memfd-secret, or mmap."
+  }
+}
+
 variable "enable_landlock" {
   description = "Enable Linux Landlock LSM self-sandboxing and PR_SET_NO_NEW_PRIVS on tachyk serve (--landlock)."
   type        = bool
