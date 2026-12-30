@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Added optional `insecure_plaintext_secrets` (default `false`) across the root module and all 18 provider modules for `tachyk serve --insecure-plaintext-secrets`. Current tachyk builds encrypt Secrets at rest by default. The variable rejects combinations with `encryption_provider_config` or `secrets_encryption_key_file`. Recorded the flag in `feature-manifest.json`.
 - Added contributing instructions and a CI check requiring DCO sign-offs on pull request commits.
 - Added optional `s3_backup_ca_file` across the root module and all 18 provider modules, wired to `tachyk serve --s3-backup-ca-file` with a `has_flag` guard, to trust S3 backup endpoints signed by a private CA.
 - Added `io_uring_net` variable (`auto`, `on`, `off`; default `"off"`) across the root module, `modules/kernel-hardening`, all provider wrapper modules, `templates/install.sh.tftpl`, and `feature-manifest.json` for `tachyk serve --io-uring-net`.

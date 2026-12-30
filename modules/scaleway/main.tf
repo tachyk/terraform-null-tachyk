@@ -123,6 +123,7 @@ module "bootstrap" {
   acme_domains                    = var.acme_domains
   encryption_provider_config      = var.encryption_provider_config
   secrets_encryption_key_file     = var.secrets_encryption_key_file
+  insecure_plaintext_secrets      = var.insecure_plaintext_secrets
   s3_backup_endpoint              = var.s3_backup_endpoint
   s3_backup_bucket                = var.s3_backup_bucket
   s3_backup_region                = var.s3_backup_region
