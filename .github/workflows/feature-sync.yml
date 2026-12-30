@@ -93,7 +93,7 @@ jobs:
           git config user.email "maintainers@tachyk.dev"
           git checkout -B "$BRANCH"
           git add feature-manifest.json
-          git commit -m "chore(sync): track ${{ steps.drift.outputs.new_count }} new tachyk CLI feature(s) from ${SHORT_SHA}"
+          git commit -s -m "chore(sync): track ${{ steps.drift.outputs.new_count }} new tachyk CLI feature(s) from ${SHORT_SHA}"
           git push -u origin "$BRANCH" --force-with-lease
 
           EXISTING_PR="$(gh pr list --head "$BRANCH" --json number --jq '.[0].number // empty')"

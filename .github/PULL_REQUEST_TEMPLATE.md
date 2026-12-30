@@ -10,3 +10,4 @@
 - [ ] `tflint` passes for all cloud submodules
 - [ ] README and module documentation updated where inputs, outputs, or behavior change
 - [ ] One logical change per PR
+- [ ] Every commit is signed off with `git commit -s` under the [Developer Certificate of Origin](https://developercertificate.org).

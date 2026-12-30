@@ -96,6 +96,10 @@ tofu init -backend=false && tofu validate
 tofu test
 ```
 
+## Contributing
+
+Contributions are licensed under Apache-2.0. Sign off every commit under the [Developer Certificate of Origin](https://developercertificate.org); no contributor license agreement (CLA) is required. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
