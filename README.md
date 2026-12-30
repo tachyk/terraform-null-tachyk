@@ -202,6 +202,14 @@ sudo tachyk --addr 127.0.0.1:7443 --tls-ca /etc/tachyk/pki/ca.crt --tls-cert /et
 
 Adjust the ports to \`native_api_port\` and \`k8s_api_port\`, and use the cluster's original context name with \`--context\` when refreshing the kubeconfig. During the first phase both CAs are trusted; refresh every client kubeconfig before completing the rotation, then refresh them again to remove the old CA. The command changes the PKI directory on the host where it runs. Clusters provisioned with \`tls_ca_pem\`, \`tls_server_cert_pem\` and \`tls_client_cert_pem\` must also update those input values so that newly provisioned nodes receive the current certificates.
 
+### Secrets Encryption at Rest
+
+Current tachyk builds encrypt Kubernetes Secrets at rest by default and generate `<data-dir>/secrets.key` (mode `0600`) on first start unless `encryption_provider_config` or `secrets_encryption_key_file` is set. Back up whichever key is used.
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `insecure_plaintext_secrets` | `bool` | `false` | Explicit opt-in to `tachyk serve --insecure-plaintext-secrets`, for isolated development and testing only. It cannot be combined with `encryption_provider_config` or `secrets_encryption_key_file`. The installed binary must support the flag when this option is enabled. |
+
 ### Scheduled Encrypted S3 Backups
 
 | Variable | Type | Default | Description |
