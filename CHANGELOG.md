@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Added contributing instructions and a CI check requiring DCO sign-offs on pull request commits.
 - Added optional `s3_backup_ca_file` across the root module and all 18 provider modules, wired to `tachyk serve --s3-backup-ca-file` with a `has_flag` guard, to trust S3 backup endpoints signed by a private CA.
 - Added `io_uring_net` variable (`auto`, `on`, `off`; default `"off"`) across the root module, `modules/kernel-hardening`, all provider wrapper modules, `templates/install.sh.tftpl`, and `feature-manifest.json` for `tachyk serve --io-uring-net`.
 - Added `ktls` variable (`off` | `auto` | `on`, default `"off"`) to the root module, `modules/kernel-hardening`, and all 18 provider modules, wired to `tachyk serve --ktls`.

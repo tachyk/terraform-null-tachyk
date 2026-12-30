@@ -1,0 +1,43 @@
+name: DCO
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dco-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  dco:
+    runs-on: [self-hosted, Linux, X64, hetzner, tachyk]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Checkout DCO checker
+        uses: actions/checkout@v7
+        with:
+          repository: tachyk/tachyk
+          ref: 3698ab99adacdcdece8cf775f27f5d38d41b7de5
+          path: .dco-checker
+          persist-credentials: false
+
+      - name: Verify DCO sign-offs
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          set -euo pipefail
+          opts=()
+          if [ "$PR_AUTHOR" = "dependabot[bot]" ]; then
+            opts+=(--allow-dependabot)
+          fi
+          git -C .dco-checker fetch --no-tags "$GITHUB_WORKSPACE" "$BASE_SHA" "$HEAD_SHA"
+          cd .dco-checker
+          cargo xtask dco --range "$BASE_SHA..$HEAD_SHA" "${opts[@]}"
