@@ -413,16 +413,16 @@ fi
 if has_flag "$${SERVE_HELP}" "--node-cidr-mask-size"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --node-cidr-mask-size $${NODE_CIDR_MASK_SIZE}"
 fi
-if [ "${ENABLE_AUDIT_LOG}" = "true" ] && has_flag "${SERVE_HELP}" "--audit-log"; then
-  SERVE_CMD_FLAGS="${SERVE_CMD_FLAGS} --audit-log /var/log/tachyk/audit.jsonl"
-  if has_flag "${SERVE_HELP}" "--audit-policy-level"; then
-    SERVE_CMD_FLAGS="${SERVE_CMD_FLAGS} --audit-policy-level ${AUDIT_POLICY_LEVEL} --audit-log-max-size ${AUDIT_LOG_MAX_SIZE} --audit-log-max-backups ${AUDIT_LOG_MAX_BACKUPS} --audit-log-max-age ${AUDIT_LOG_MAX_AGE}"
+if [ "$${ENABLE_AUDIT_LOG}" = "true" ] && has_flag "$${SERVE_HELP}" "--audit-log"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --audit-log /var/log/tachyk/audit.jsonl"
+  if has_flag "$${SERVE_HELP}" "--audit-policy-level"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --audit-policy-level $${AUDIT_POLICY_LEVEL} --audit-log-max-size $${AUDIT_LOG_MAX_SIZE} --audit-log-max-backups $${AUDIT_LOG_MAX_BACKUPS} --audit-log-max-age $${AUDIT_LOG_MAX_AGE}"
   fi
-elif [ "${ENABLE_AUDIT_LOG}" != "true" ] && has_flag "${SERVE_HELP}" "--no-audit-log"; then
-  SERVE_CMD_FLAGS="${SERVE_CMD_FLAGS} --no-audit-log"
+elif [ "$${ENABLE_AUDIT_LOG}" != "true" ] && has_flag "$${SERVE_HELP}" "--no-audit-log"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --no-audit-log"
 fi
-if has_flag "${SERVE_HELP}" "--pod-security-default-level"; then
-  SERVE_CMD_FLAGS="${SERVE_CMD_FLAGS} --pod-security-default-level ${POD_SECURITY_DEFAULT_LEVEL} --pod-security-exempt-namespaces ${POD_SECURITY_EXEMPT_NAMESPACES} --default-seccomp-runtime-default ${DEFAULT_SECCOMP_RUNTIME_DEFAULT} --default-user-namespaces ${DEFAULT_USER_NAMESPACES}"
+if has_flag "$${SERVE_HELP}" "--pod-security-default-level"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --pod-security-default-level $${POD_SECURITY_DEFAULT_LEVEL} --pod-security-exempt-namespaces $${POD_SECURITY_EXEMPT_NAMESPACES} --default-seccomp-runtime-default $${DEFAULT_SECCOMP_RUNTIME_DEFAULT} --default-user-namespaces $${DEFAULT_USER_NAMESPACES}"
 fi
 if [ "$${ENABLE_PIN_CORES}" = "true" ] && has_flag "$${SERVE_HELP}" "--pin-cores"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --pin-cores"

@@ -239,6 +239,14 @@ Adjust the ports to \`native_api_port\` and \`k8s_api_port\`, and use the cluste
 | `audit_s3_region` | `string` | `"us-east-1"` | AWS/S3 region used for SigV4 signing of S3 SIEM audit uploads |
 | `audit_s3_prefix` | `string` | `"tachyk-audit"` | Key prefix for partitioned S3 JSONL SIEM audit objects |
 | `audit_policy_file` | `string` | `""` | Optional path to a Kubernetes `audit.k8s.io/v1` Policy YAML/JSON file |
+| `audit_policy_level` | `string` | `"metadata"` | Security audit policy level: `none`, `metadata`, `request`, or `request-response`. Passed to `tachyk serve --audit-policy-level` when the installed binary supports it. |
+| `audit_log_max_size` | `number` | `100` | Maximum audit log file size in MiB before rotation. |
+| `audit_log_max_backups` | `number` | `10` | Maximum number of rotated audit log backup files to retain. |
+| `audit_log_max_age` | `number` | `30` | Maximum age in days for rotated audit log backup files. |
+| `pod_security_default_level` | `string` | `"restricted"` | Cluster-wide default Pod Security Admission level (`restricted`, `baseline`, or `privileged`). |
+| `pod_security_exempt_namespaces` | `string` | `"kube-system,kube-public,kube-node-lease,tachyk-system"` | Comma-separated namespaces exempted from the cluster-wide Pod Security Admission default. |
+| `default_seccomp_runtime_default` | `bool` | `true` | Apply `seccompProfile.type=RuntimeDefault` when a pod specifies none. |
+| `default_user_namespaces` | `string` | `"auto"` | Set `hostUsers=false` on non-exempt pods when the kernel supports user namespaces (`auto`, `always`, or `never`). |
 
 - `registry_mirror` — optional mirror URL (e.g. `http://10.0.0.10:5000`) passed as `--registry-mirror` to `tachyk agent` and, through `modules/cloud-init-worker-join`, to `tachyk join`.
 
