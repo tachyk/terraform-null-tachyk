@@ -131,6 +131,54 @@ variable "enable_audit_log" {
   default     = true
 }
 
+variable "audit_policy_level" {
+  description = "Security audit policy level: none, metadata (default), request, or request-response."
+  type        = string
+  default     = "metadata"
+}
+
+variable "audit_log_max_size" {
+  description = "Maximum audit log file size in MiB before rotation."
+  type        = number
+  default     = 100
+}
+
+variable "audit_log_max_backups" {
+  description = "Maximum number of rotated audit log backup files to retain."
+  type        = number
+  default     = 10
+}
+
+variable "audit_log_max_age" {
+  description = "Maximum age in days for rotated audit log backup files."
+  type        = number
+  default     = 30
+}
+
+variable "pod_security_default_level" {
+  description = "Cluster-wide default Pod Security Admission level (restricted, baseline, or privileged)."
+  type        = string
+  default     = "restricted"
+}
+
+variable "pod_security_exempt_namespaces" {
+  description = "Comma-separated namespaces exempted from cluster-wide default Pod Security Admission."
+  type        = string
+  default     = "kube-system,kube-public,kube-node-lease,tachyk-system"
+}
+
+variable "default_seccomp_runtime_default" {
+  description = "Automatically apply seccompProfile.type=RuntimeDefault when a pod specifies none."
+  type        = bool
+  default     = true
+}
+
+variable "default_user_namespaces" {
+  description = "Automatically set hostUsers=false on non-exempt pods when supported by the kernel (auto, always, or never)."
+  type        = string
+  default     = "auto"
+}
+
 variable "schedule_on_control_plane" {
   description = "Run tachyk agent on control-plane nodes so workloads can be scheduled on them."
   type        = bool
