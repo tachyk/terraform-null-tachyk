@@ -1030,3 +1030,22 @@ run "failure_domains_reject_count_mismatch" {
 
   expect_failures = [var.control_plane_failure_domains]
 }
+
+run "k8s_http_auth_hardening_defaults" {
+  command = plan
+
+  variables {
+    cluster_name        = "sec-defaults"
+    control_plane_count = 1
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "ENABLE_RBAC=\"true\"") && strcontains(output.control_plane_user_data[0], "K8S_TRUST_PROXY_HEADERS=\"false\"") && strcontains(output.control_plane_user_data[0], "INSECURE_CLEARTEXT_HTTP=\"false\"")
+    error_message = "Control-plane bootstrap must default to RBAC enabled, proxy header trust disabled, and cleartext HTTP disabled."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "--tls-client-ca /etc/tachyk/pki/ca.crt")
+    error_message = "Control-plane bootstrap must pass --tls-client-ca when mTLS is supported."
+  }
+}

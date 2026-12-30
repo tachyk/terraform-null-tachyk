@@ -54,6 +54,8 @@ CLUSTER_NAME="${cluster_name}"
 CLUSTER_CIDR="${cluster_cidr}"
 NODE_CIDR_MASK_SIZE="${node_cidr_mask_size}"
 ENABLE_RBAC="${enable_rbac}"
+K8S_TRUST_PROXY_HEADERS="${k8s_trust_proxy_headers}"
+INSECURE_CLEARTEXT_HTTP="${insecure_cleartext_http}"
 ENABLE_AUDIT_LOG="${enable_audit_log}"
 ENABLE_PIN_CORES="${enable_pin_cores}"
 ENABLE_MLOCK="${enable_mlock}"
@@ -258,7 +260,7 @@ AGENT_HELP="$(/usr/local/bin/tachyk agent --help 2>&1 || true)"
 NET_HELP="$(/usr/local/bin/tachyk net --help 2>&1 || true)"
 
 MTLS_SUPPORTED="false"
-if has_flag "$${SERVE_HELP}" "--k8s-tls-client-ca"; then
+if has_flag "$${SERVE_HELP}" "--tls-client-ca" || has_flag "$${SERVE_HELP}" "--k8s-tls-client-ca"; then
   MTLS_SUPPORTED="true"
 fi
 
@@ -376,14 +378,25 @@ fi
 
 if [ "$${MTLS_SUPPORTED}" = "true" ]; then
   SERVE_GLOBAL_FLAGS="$${SERVE_GLOBAL_FLAGS} --tls-cert /etc/tachyk/pki/server.crt --tls-key /etc/tachyk/pki/server.key"
-  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --k8s-tls-client-ca /etc/tachyk/pki/ca.crt --tls-client-ca /etc/tachyk/pki/ca.crt"
+  if has_flag "$${SERVE_HELP}" "--k8s-tls-client-ca"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --k8s-tls-client-ca /etc/tachyk/pki/ca.crt"
+  fi
+  if has_flag "$${SERVE_HELP}" "--tls-client-ca"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --tls-client-ca /etc/tachyk/pki/ca.crt"
+  fi
   if [ "$${ENABLE_RBAC}" = "true" ] && has_flag "$${SERVE_HELP}" "--rbac"; then
     SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --rbac"
+  fi
+  if [ "$${K8S_TRUST_PROXY_HEADERS}" = "true" ] && has_flag "$${SERVE_HELP}" "--k8s-trust-proxy-headers"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --k8s-trust-proxy-headers"
   fi
 else
   if has_flag "$${SERVE_HELP}" "--k8s-token" && [ -n "$${K8S_TOKEN}" ]; then
     SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --k8s-token $${K8S_TOKEN}=admin"
   fi
+fi
+if [ "$${INSECURE_CLEARTEXT_HTTP}" = "true" ] && has_flag "$${SERVE_HELP}" "--insecure-cleartext-http"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --insecure-cleartext-http"
 fi
 
 if has_flag "$${SERVE_HELP}" "--cluster-cidr"; then

@@ -12,7 +12,8 @@ concurrency:
 
 jobs:
   dco:
-    runs-on: [self-hosted, Linux, X64, hetzner, tachyk]
+    # pull_request-only job: run on an ephemeral GitHub-hosted runner.
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
