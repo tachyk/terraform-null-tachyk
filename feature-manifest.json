@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "tachyk_source_repo": "tachyk/tachyk",
-  "tachyk_synced_commit": "ab8206b138436075bb8abf02b8576a797c475477",
+  "tachyk_synced_commit": "32ce8c6aa23bc4ff72ec8165c9371747db0b886f",
   "features": [
     {
       "id": "kernel_pin_cores",
@@ -616,6 +616,35 @@
       ],
       "provider_modules_covered": true,
       "variable": "secrets_encryption_key_file",
+      "status": "covered"
+    },
+    {
+      "id": "serve_insecure_plaintext_secrets",
+      "command": "serve",
+      "flag": "--insecure-plaintext-secrets",
+      "modules": [
+        ".",
+        "modules/alicloud",
+        "modules/aws",
+        "modules/azure",
+        "modules/bare-metal",
+        "modules/digitalocean",
+        "modules/exoscale",
+        "modules/gcp",
+        "modules/hcloud",
+        "modules/libvirt",
+        "modules/linode",
+        "modules/nutanix",
+        "modules/oci",
+        "modules/openstack",
+        "modules/ovh",
+        "modules/proxmox",
+        "modules/scaleway",
+        "modules/vsphere",
+        "modules/vultr"
+      ],
+      "provider_modules_covered": true,
+      "variable": "insecure_plaintext_secrets",
       "status": "covered"
     },
     {

@@ -15,11 +15,11 @@ concurrency:
 
 jobs:
   validate:
-    # Untrusted pull_request workflows run on ephemeral GitHub-hosted runners.
-    runs-on: ${{ fromJSON((github.event_name == 'pull_request' || github.event_name == 'pull_request_target') && '"ubuntu-latest"' || '["self-hosted", "linux", "x64", "hetzner"]') }}
+    # Untrusted pull_request workflows run on disposable per-job Hetzner VMs.
+    runs-on: ${{ fromJSON((github.event_name == 'pull_request' || github.event_name == 'pull_request_target') && '["self-hosted", "Linux", "X64", "hetzner", "tachyk-ephemeral"]' || '["self-hosted", "linux", "x64", "hetzner"]') }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup OpenTofu
         uses: opentofu/setup-opentofu@v2
@@ -140,6 +140,7 @@ jobs:
             failure_domain            = ""
             encryption_provider_config      = ""
             secrets_encryption_key_file     = ""
+            insecure_plaintext_secrets = "false"
             s3_backup_endpoint              = ""
             s3_backup_bucket                = ""
             s3_backup_region                = "us-east-1"
@@ -286,6 +287,7 @@ jobs:
             failure_domain            = ""
             encryption_provider_config      = ""
             secrets_encryption_key_file     = ""
+            insecure_plaintext_secrets = "false"
             s3_backup_endpoint              = ""
             s3_backup_bucket                = ""
             s3_backup_region                = "us-east-1"

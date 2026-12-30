@@ -607,6 +607,23 @@ variable "secrets_encryption_key_file" {
   }
 }
 
+variable "insecure_plaintext_secrets" {
+  description = "Explicitly disable Secrets encryption at rest with --insecure-plaintext-secrets. Defaults to false; use only for isolated development and testing."
+  type        = bool
+  default     = false
+  nullable    = false
+
+  validation {
+    condition     = var.insecure_plaintext_secrets == true || var.insecure_plaintext_secrets == false
+    error_message = "insecure_plaintext_secrets must be true or false."
+  }
+
+  validation {
+    condition     = !var.insecure_plaintext_secrets || (var.encryption_provider_config == "" && var.secrets_encryption_key_file == "")
+    error_message = "insecure_plaintext_secrets cannot be enabled together with encryption_provider_config or secrets_encryption_key_file."
+  }
+}
+
 variable "oidc_issuer_url" {
   description = "OpenID Connect issuer URL for kubectl/API SSO JWT authentication (passed to --oidc-issuer-url)."
   type        = string

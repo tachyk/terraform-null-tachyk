@@ -1049,3 +1049,63 @@ run "k8s_http_auth_hardening_defaults" {
     error_message = "Control-plane bootstrap must pass --tls-client-ca when mTLS is supported."
   }
 }
+
+run "secrets_encryption_default" {
+  command = plan
+
+  variables {
+    cluster_name        = "secrets-default"
+    control_plane_count = 1
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "INSECURE_PLAINTEXT_SECRETS=\"false\"")
+    error_message = "Control-plane bootstrap must keep Secrets encryption at rest enabled by default."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "--insecure-plaintext-secrets")
+    error_message = "Control-plane bootstrap must include the guarded explicit plaintext opt-out."
+  }
+}
+
+run "secrets_encryption_plaintext_opt_out" {
+  command = plan
+
+  variables {
+    cluster_name               = "secrets-plaintext"
+    control_plane_count        = 1
+    insecure_plaintext_secrets = true
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "INSECURE_PLAINTEXT_SECRETS=\"true\"")
+    error_message = "Explicit insecure_plaintext_secrets must pass through to control-plane bootstrap."
+  }
+}
+
+run "secrets_encryption_rejects_key_file_conflict" {
+  command = plan
+
+  variables {
+    cluster_name                = "secrets-conflict-key"
+    control_plane_count         = 1
+    insecure_plaintext_secrets  = true
+    secrets_encryption_key_file = "/etc/tachyk/secrets.key"
+  }
+
+  expect_failures = [var.insecure_plaintext_secrets]
+}
+
+run "secrets_encryption_rejects_provider_conflict" {
+  command = plan
+
+  variables {
+    cluster_name               = "secrets-conflict-provider"
+    control_plane_count        = 1
+    insecure_plaintext_secrets = true
+    encryption_provider_config = "/etc/tachyk/encryption.yaml"
+  }
+
+  expect_failures = [var.insecure_plaintext_secrets]
+}
