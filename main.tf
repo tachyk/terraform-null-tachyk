@@ -86,6 +86,8 @@ locals {
               overlay_mode                    = var.overlay_mode
               overlay_port                    = var.overlay_port
               enable_rbac                     = var.enable_rbac ? "true" : "false"
+              k8s_trust_proxy_headers         = var.k8s_trust_proxy_headers ? "true" : "false"
+              insecure_cleartext_http         = var.insecure_cleartext_http ? "true" : "false"
               enable_audit_log                = var.enable_audit_log ? "true" : "false"
               enable_pin_cores                = var.enable_pin_cores ? "true" : "false"
               enable_mlock                    = var.enable_mlock ? "true" : "false"
@@ -238,6 +240,8 @@ locals {
             overlay_mode                    = var.overlay_mode
             overlay_port                    = var.overlay_port
             enable_rbac                     = var.enable_rbac ? "true" : "false"
+            k8s_trust_proxy_headers         = var.k8s_trust_proxy_headers ? "true" : "false"
+            insecure_cleartext_http         = var.insecure_cleartext_http ? "true" : "false"
             enable_audit_log                = var.enable_audit_log ? "true" : "false"
             enable_pin_cores                = var.enable_pin_cores ? "true" : "false"
             enable_mlock                    = var.enable_mlock ? "true" : "false"

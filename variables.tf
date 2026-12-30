@@ -108,9 +108,21 @@ variable "k8s_api_port" {
 }
 
 variable "enable_rbac" {
-  description = "Enable built-in in-memory RBAC enforcement on tachyk serve."
+  description = "Enable built-in in-memory RBAC enforcement on tachyk serve (required by default when --k8s-http is enabled)."
   type        = bool
   default     = true
+}
+
+variable "k8s_trust_proxy_headers" {
+  description = "Trust X-Remote-User and X-Remote-Group headers from an authenticating reverse proxy (--k8s-trust-proxy-headers). Only takes effect when mTLS (--tls-client-ca) is configured."
+  type        = bool
+  default     = false
+}
+
+variable "insecure_cleartext_http" {
+  description = "Explicitly opt in to --insecure-cleartext-http on tachyk serve (isolated local/dev testing only; never enable in production)."
+  type        = bool
+  default     = false
 }
 
 variable "enable_audit_log" {

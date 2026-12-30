@@ -1558,6 +1558,28 @@
       "provider_modules_covered": false,
       "variable": null,
       "status": "manual_operation"
+    },
+    {
+      "id": "serve_k8s_trust_proxy_headers",
+      "command": "serve",
+      "flag": "--k8s-trust-proxy-headers",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "k8s_trust_proxy_headers",
+      "status": "covered"
+    },
+    {
+      "id": "serve_insecure_cleartext_http",
+      "command": "serve",
+      "flag": "--insecure-cleartext-http",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "insecure_cleartext_http",
+      "status": "covered"
     }
   ]
 }

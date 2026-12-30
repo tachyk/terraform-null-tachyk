@@ -15,7 +15,8 @@ concurrency:
 
 jobs:
   validate:
-    runs-on: [self-hosted, linux, x64, hetzner]
+    # Untrusted pull_request workflows run on ephemeral GitHub-hosted runners.
+    runs-on: ${{ fromJSON((github.event_name == 'pull_request' || github.event_name == 'pull_request_target') && '"ubuntu-latest"' || '["self-hosted", "linux", "x64", "hetzner"]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -70,6 +71,8 @@ jobs:
             overlay_mode              = "vxlan"
             overlay_port              = 4789
             enable_rbac               = "true"
+            k8s_trust_proxy_headers   = "false"
+            insecure_cleartext_http   = "false"
             enable_audit_log          = "true"
             enable_pin_cores          = "true"
             enable_mlock              = "true"
@@ -206,6 +209,8 @@ jobs:
             overlay_mode              = "vxlan"
             overlay_port              = 4789
             enable_rbac               = "true"
+            k8s_trust_proxy_headers   = "false"
+            insecure_cleartext_http   = "false"
             enable_audit_log          = "true"
             enable_pin_cores          = "false"
             enable_mlock              = "false"
