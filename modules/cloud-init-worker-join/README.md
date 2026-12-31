@@ -2,6 +2,14 @@
 
 Generates cloud-init user-data (`#cloud-config`) to bootstrap a completely blank Linux VM (for example in an Auto Scaling Group, Hetzner Cloud-Init, Scaleway, or bare-metal provisioning) and join it automatically via `tachyk join --url ... --token ...`.
 
+## Release verification
+
+Before extracting tachyk, this module verifies the Cosign signature of the
+release `SHA256SUMS` file using a pinned Cosign binary, requires the exact
+release identity, and then checks the archive checksum. See
+[Release verification](../../README.md#release-verification). Verification
+failure stops the bootstrap.
+
 ## Usage
 
 ```hcl

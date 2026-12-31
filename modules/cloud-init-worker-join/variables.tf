@@ -16,7 +16,7 @@ variable "join_token" {
 }
 
 variable "tachyk_version" {
-  description = "Release version of tachyk to download and SHA256-verify (without leading v)."
+  description = "Release version of tachyk to download and verify with Cosign and SHA-256 (without leading v)."
   type        = string
   default     = "0.5.0"
 }

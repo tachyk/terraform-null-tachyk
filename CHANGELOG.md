@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Security
+- Root control-plane and worker bootstrap scripts and `modules/cloud-init-worker-join` now verify the Cosign signature of `SHA256SUMS` before extracting tachyk. They use Cosign v3.1.7 with pinned SHA-256 digests and require the signing identity of the exact tachyk release.
+
 ### Changed
 - `raft_mtls` now defaults to `true` in the root module, `modules/kernel-hardening`, and all provider modules. Multi-member control planes also enable Raft mutual TLS when `raft_mtls` is left at its default, matching `tachyk serve`, which refuses plaintext Raft peer RPCs unless `--insecure-raft-plaintext` is set.
 
