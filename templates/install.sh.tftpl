@@ -142,6 +142,8 @@ OIDC_GROUPS_PREFIX="${oidc_groups_prefix}"
 OIDC_CA_FILE="${oidc_ca_file}"
 EXTRA_SERVE_ARGS="${extra_serve_args}"
 %{ endif ~}
+STRICT_KERNEL="${strict_kernel}"
+APPLY_KERNEL_SYSCTLS="${apply_kernel_sysctls}"
 
 has_flag() {
   printf '%s\n' "$1" | grep -Fq -- "$2"
