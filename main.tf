@@ -98,7 +98,8 @@ locals {
               disable_io_uring                = var.disable_io_uring ? "true" : "false"
               io_uring_net                    = var.io_uring_net
               ktls                            = var.ktls
-              raft_mtls                       = var.raft_mtls ? "true" : "false"
+              raft_mtls                       = (var.raft_mtls || (var.control_plane_count > 1 && !var.insecure_raft_plaintext)) ? "true" : "false"
+              insecure_raft_plaintext         = var.insecure_raft_plaintext ? "true" : "false"
               raft_mtls_client_cert           = var.raft_mtls_client_cert
               raft_mtls_client_key            = var.raft_mtls_client_key
               enable_durable_bindings         = var.enable_durable_bindings ? "true" : "false"
@@ -254,6 +255,7 @@ locals {
             io_uring_net                    = var.io_uring_net
             ktls                            = var.ktls
             raft_mtls                       = var.raft_mtls ? "true" : "false"
+            insecure_raft_plaintext         = var.insecure_raft_plaintext ? "true" : "false"
             raft_mtls_client_cert           = var.raft_mtls_client_cert
             raft_mtls_client_key            = var.raft_mtls_client_key
             enable_durable_bindings         = var.enable_durable_bindings ? "true" : "false"

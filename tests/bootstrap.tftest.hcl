@@ -1109,3 +1109,35 @@ run "secrets_encryption_rejects_provider_conflict" {
 
   expect_failures = [var.insecure_plaintext_secrets]
 }
+
+run "raft_mtls_default_on_multi_member_cluster" {
+  command = plan
+
+  variables {
+    cluster_name              = "raft-defaults"
+    control_plane_count       = 3
+    control_plane_private_ips = ["10.0.1.10", "10.0.1.11", "10.0.1.12"]
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "RAFT_MTLS=\"true\"") && strcontains(output.control_plane_user_data[0], "INSECURE_RAFT_PLAINTEXT=\"false\"")
+    error_message = "Multi-member control planes must enable Raft mutual TLS by default and keep plaintext opt-in disabled."
+  }
+}
+
+run "raft_plaintext_opt_in_is_explicit" {
+  command = plan
+
+  variables {
+    cluster_name              = "raft-isolated"
+    control_plane_count       = 3
+    control_plane_private_ips = ["10.0.1.10", "10.0.1.11", "10.0.1.12"]
+    raft_mtls                 = false
+    insecure_raft_plaintext   = true
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "RAFT_MTLS=\"false\"") && strcontains(output.control_plane_user_data[0], "INSECURE_RAFT_PLAINTEXT=\"true\"") && strcontains(output.control_plane_user_data[0], "--insecure-raft-plaintext")
+    error_message = "Plaintext Raft peer RPCs must require the explicit insecure_raft_plaintext opt-in."
+  }
+}

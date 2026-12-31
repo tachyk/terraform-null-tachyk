@@ -66,6 +66,7 @@ DISABLE_IO_URING="${disable_io_uring}"
 IO_URING_NET="${io_uring_net}"
 KTLS="${ktls}"
 RAFT_MTLS="${raft_mtls}"
+INSECURE_RAFT_PLAINTEXT="${insecure_raft_plaintext}"
 RAFT_MTLS_CLIENT_CERT="${raft_mtls_client_cert}"
 RAFT_MTLS_CLIENT_KEY="${raft_mtls_client_key}"
 ENABLE_DURABLE_BINDINGS="${enable_durable_bindings}"
@@ -441,7 +442,9 @@ fi
 if [ -n "$${KTLS}" ] && [ "$${KTLS}" != "off" ] && has_flag "$${SERVE_HELP}" "--ktls"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --ktls $${KTLS}"
 fi
-if [ "$${RAFT_MTLS}" = "true" ] && has_flag "$${SERVE_HELP}" "--raft-mtls"; then
+if [ "$${INSECURE_RAFT_PLAINTEXT}" = "true" ] && has_flag "$${SERVE_HELP}" "--insecure-raft-plaintext"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --insecure-raft-plaintext"
+elif [ "$${RAFT_MTLS}" = "true" ] && has_flag "$${SERVE_HELP}" "--raft-mtls"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --raft-mtls"
   if [ -n "$${RAFT_MTLS_CLIENT_CERT}" ] && [ -n "$${RAFT_MTLS_CLIENT_KEY}" ]; then
     SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --raft-mtls-client-cert $${RAFT_MTLS_CLIENT_CERT} --raft-mtls-client-key $${RAFT_MTLS_CLIENT_KEY}"

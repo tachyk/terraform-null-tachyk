@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed
+- `raft_mtls` now defaults to `true` in the root module, `modules/kernel-hardening`, and all provider modules. Multi-member control planes also enable Raft mutual TLS when `raft_mtls` is left at its default, matching `tachyk serve`, which refuses plaintext Raft peer RPCs unless `--insecure-raft-plaintext` is set.
+
+### Added
+- Added `insecure_raft_plaintext` (default `false`) to the root module, wired to `tachyk serve --insecure-raft-plaintext` with a `has_flag` guard, for isolated test networks only. Recorded the flag in `feature-manifest.json` and added `tofu test` assertions for the new defaults.
+
 ### Added
 - Added optional `insecure_plaintext_secrets` (default `false`) across the root module and all 18 provider modules for `tachyk serve --insecure-plaintext-secrets`. Current tachyk builds encrypt Secrets at rest by default. The variable rejects combinations with `encryption_provider_config` or `secrets_encryption_key_file`. Recorded the flag in `feature-manifest.json`.
 - Added contributing instructions and a CI check requiring DCO sign-offs on pull request commits.
