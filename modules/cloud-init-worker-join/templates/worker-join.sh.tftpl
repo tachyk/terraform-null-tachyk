@@ -180,7 +180,12 @@ fi
 if [ -n "$${GPU_TIME_SLICING_REPLICAS}" ] && has_flag "$${JOIN_HELP}" "--gpu-time-slicing-replicas"; then
   JOIN_FLAGS="$${JOIN_FLAGS} --gpu-time-slicing-replicas $${GPU_TIME_SLICING_REPLICAS}"
 fi
-if [ -n "$${JOIN_TOKEN}" ] && has_flag "$${JOIN_HELP}" "--token"; then
+if [ -n "$${JOIN_TOKEN}" ] && has_flag "$${JOIN_HELP}" "--token-file"; then
+  # Keep the join token out of process arguments and the unit file.
+  (umask 077 && printf '%s\n' "$${JOIN_TOKEN}" >/etc/tachyk/join-token)
+  chmod 0600 /etc/tachyk/join-token
+  JOIN_FLAGS="$${JOIN_FLAGS} --token-file /etc/tachyk/join-token"
+elif [ -n "$${JOIN_TOKEN}" ] && has_flag "$${JOIN_HELP}" "--token"; then
   JOIN_FLAGS="$${JOIN_FLAGS} --token $${JOIN_TOKEN}"
 fi
 if has_flag "$${JOIN_HELP}" "--overlay-mode"; then
