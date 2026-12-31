@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Changed
+- Bump default `tachyk_version` across the root module, provider modules, and examples to `0.5.1` (security patch release).
+
+### Changed
 - `raft_mtls` now defaults to `true` in the root module, `modules/kernel-hardening`, and all provider modules. Multi-member control planes also enable Raft mutual TLS when `raft_mtls` is left at its default, matching `tachyk serve`, which refuses plaintext Raft peer RPCs unless `--insecure-raft-plaintext` is set.
 
 ### Added

@@ -7,7 +7,7 @@ variable "cluster_name" {
 variable "tachyk_version" {
   description = "tachyk release version to install (without leading 'v')."
   type        = string
-  default     = "0.5.0"
+  default     = "0.5.1"
 }
 
 variable "control_plane_count" {
