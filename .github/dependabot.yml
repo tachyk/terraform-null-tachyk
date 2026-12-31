@@ -1,4 +1,5 @@
 version: 2
+# Cooldowns apply to version updates only; Dependabot security updates are not delayed.
 updates:
   - package-ecosystem: github-actions
     directory: "/"
@@ -6,6 +7,8 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
     groups:
       github-actions:
         patterns:
@@ -16,6 +19,8 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
     directories:
       - "/"
       - "/modules/*"
