@@ -1693,6 +1693,105 @@
       "provider_modules_covered": true,
       "variable": "insecure_cleartext_http",
       "status": "covered"
+    },
+    {
+      "id": "serve_audit_policy_level",
+      "command": "serve",
+      "flag": "--audit-policy-level",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": false,
+      "variable": "audit_policy_level",
+      "status": "covered"
+    },
+    {
+      "id": "serve_audit_log_max_size",
+      "command": "serve",
+      "flag": "--audit-log-max-size",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": false,
+      "variable": "audit_log_max_size",
+      "status": "covered"
+    },
+    {
+      "id": "serve_audit_log_max_backups",
+      "command": "serve",
+      "flag": "--audit-log-max-backups",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": false,
+      "variable": "audit_log_max_backups",
+      "status": "covered"
+    },
+    {
+      "id": "serve_audit_log_max_age",
+      "command": "serve",
+      "flag": "--audit-log-max-age",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": false,
+      "variable": "audit_log_max_age",
+      "status": "covered"
+    },
+    {
+      "id": "serve_pod_security_default_level",
+      "command": "serve",
+      "flag": "--pod-security-default-level",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": false,
+      "variable": "pod_security_default_level",
+      "status": "covered"
+    },
+    {
+      "id": "serve_pod_security_exempt_namespaces",
+      "command": "serve",
+      "flag": "--pod-security-exempt-namespaces",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": false,
+      "variable": "pod_security_exempt_namespaces",
+      "status": "covered"
+    },
+    {
+      "id": "serve_default_seccomp_runtime_default",
+      "command": "serve",
+      "flag": "--default-seccomp-runtime-default",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": false,
+      "variable": "default_seccomp_runtime_default",
+      "status": "covered"
+    },
+    {
+      "id": "serve_default_user_namespaces",
+      "command": "serve",
+      "flag": "--default-user-namespaces",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": false,
+      "variable": "default_user_namespaces",
+      "status": "covered"
+    },
+    {
+      "id": "serve_no_audit_log",
+      "command": "serve",
+      "flag": "--no-audit-log",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": false,
+      "variable": "enable_audit_log",
+      "status": "covered"
     }
   ]
 }

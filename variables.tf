@@ -135,36 +135,66 @@ variable "audit_policy_level" {
   description = "Security audit policy level: none, metadata (default), request, or request-response."
   type        = string
   default     = "metadata"
+
+  validation {
+    condition     = contains(["none", "metadata", "request", "request-response"], var.audit_policy_level)
+    error_message = "audit_policy_level must be none, metadata, request, or request-response."
+  }
 }
 
 variable "audit_log_max_size" {
   description = "Maximum audit log file size in MiB before rotation."
   type        = number
   default     = 100
+
+  validation {
+    condition     = var.audit_log_max_size >= 0 && floor(var.audit_log_max_size) == var.audit_log_max_size && var.audit_log_max_size <= 2147483647
+    error_message = "audit_log_max_size must be a non-negative integer no greater than 2147483647."
+  }
 }
 
 variable "audit_log_max_backups" {
   description = "Maximum number of rotated audit log backup files to retain."
   type        = number
   default     = 10
+
+  validation {
+    condition     = var.audit_log_max_backups >= 0 && floor(var.audit_log_max_backups) == var.audit_log_max_backups && var.audit_log_max_backups <= 2147483647
+    error_message = "audit_log_max_backups must be a non-negative integer no greater than 2147483647."
+  }
 }
 
 variable "audit_log_max_age" {
   description = "Maximum age in days for rotated audit log backup files."
   type        = number
   default     = 30
+
+  validation {
+    condition     = var.audit_log_max_age >= 0 && floor(var.audit_log_max_age) == var.audit_log_max_age && var.audit_log_max_age <= 2147483647
+    error_message = "audit_log_max_age must be a non-negative integer no greater than 2147483647."
+  }
 }
 
 variable "pod_security_default_level" {
   description = "Cluster-wide default Pod Security Admission level (restricted, baseline, or privileged)."
   type        = string
   default     = "restricted"
+
+  validation {
+    condition     = contains(["restricted", "baseline", "privileged"], var.pod_security_default_level)
+    error_message = "pod_security_default_level must be restricted, baseline, or privileged."
+  }
 }
 
 variable "pod_security_exempt_namespaces" {
   description = "Comma-separated namespaces exempted from cluster-wide default Pod Security Admission."
   type        = string
   default     = "kube-system,kube-public,kube-node-lease,tachyk-system"
+
+  validation {
+    condition     = var.pod_security_exempt_namespaces == "" || (can(regex("^[a-z0-9]([-a-z0-9]*[a-z0-9])?(,[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$", var.pod_security_exempt_namespaces)) && length(regexall("[^a-z0-9,-]", var.pod_security_exempt_namespaces)) == 0 && alltrue([for n in split(",", var.pod_security_exempt_namespaces) : length(n) <= 63]))
+    error_message = "pod_security_exempt_namespaces must be empty or a comma-separated list of valid Kubernetes namespace names."
+  }
 }
 
 variable "default_seccomp_runtime_default" {
@@ -177,6 +207,11 @@ variable "default_user_namespaces" {
   description = "Automatically set hostUsers=false on non-exempt pods when supported by the kernel (auto, always, or never)."
   type        = string
   default     = "auto"
+
+  validation {
+    condition     = contains(["auto", "always", "never"], var.default_user_namespaces)
+    error_message = "default_user_namespaces must be auto, always, or never."
+  }
 }
 
 variable "schedule_on_control_plane" {
