@@ -20,8 +20,7 @@ TUF service (used by Cosign).
 The retroactively signed checksum files of `0.1.0` and `0.2.1` are verified against
 `sign-existing-releases.yml@refs/heads/main`; this identity is accepted only for those two versions.
 
-The standalone installer published with tachyk `v0.5.0` and earlier requires
-`sh install.sh --verify-cosign`; Terraform does not invoke that installer.
+The standalone installer on tachyk `main` verifies Cosign signatures by default and installs nothing if verification fails or Cosign is missing. `sh install.sh --sha256-only` explicitly opts out of signature verification and prints a warning. The installer published with tachyk `v0.5.1` requires `sh install.sh --verify-cosign` for signature verification. Terraform does not invoke that installer and always requires Cosign verification.
 
 ## Architecture
 
