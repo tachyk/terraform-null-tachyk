@@ -5,6 +5,9 @@
 ### Breaking Changes
 - **Security defaults**: With a tachyk build that supports the new flags, the root module now passes Pod Security Admission **restricted**, default Seccomp **RuntimeDefault**, and automatic user namespaces **hostUsers: false** to the server. The audit log is enabled by default. Before upgrading, make workloads non-root, disable privilege escalation, and drop all capabilities. During migration, set pod_security_default_level to baseline or privileged, or set default_user_namespaces to never. Audit logging can be disabled with enable_audit_log = false.
 
+### Security
+- Root control-plane and worker bootstrap scripts and `modules/cloud-init-worker-join` now verify the Cosign signature of `SHA256SUMS` before extracting tachyk. They use Cosign v3.1.7 with pinned SHA-256 digests and require the signing identity of the exact tachyk release.
+
 ### Changed
 - Bump default `tachyk_version` across the root module, provider modules, and examples to `0.5.1` (security patch release).
 

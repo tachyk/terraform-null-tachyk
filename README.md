@@ -4,9 +4,28 @@ Official Terraform and OpenTofu modules for deploying [tachyk](https://github.co
 
 Compatible with **Terraform >= 1.5** and **OpenTofu >= 1.6**.
 
+## Release verification
+
+The root bootstrap script and `modules/cloud-init-worker-join` both require a
+valid Cosign signature before extracting tachyk. They download Cosign v3.1.7
+from its official release, check it against a SHA-256 digest pinned in the
+module, and use it to verify `SHA256SUMS.sigstore.json`. The certificate must be
+issued to the tachyk release workflow for the exact
+`tachyk_version`, and the OIDC issuer must be
+`https://token.actions.githubusercontent.com`. The archive is then checked
+against the verified checksum file. If any download or verification fails, the
+bootstrap stops. Nodes need outbound HTTPS access to GitHub and to Sigstore's
+TUF service (used by Cosign).
+
+The retroactively signed checksum files of `0.1.0` and `0.2.1` are verified against
+`sign-existing-releases.yml@refs/heads/main`; this identity is accepted only for those two versions.
+
+The standalone installer published with tachyk `v0.5.0` and earlier requires
+`sh install.sh --verify-cosign`; Terraform does not invoke that installer.
+
 ## Architecture
 
-- **Root module (`tachyk/tachyk/null`)**: Provider-agnostic cloud-init generator for single-node and Raft HA (3/5-node) `tachyk` clusters. Installs the official release binary with `SHA256SUMS` verification, writes systemd units for `tachyk serve` (mTLS on `:6443` and `:7443`, RBAC, audit logging, Raft consensus on `:7501`), `tachyk agent` (VXLAN/WireGuard overlay), and `tachyk net`.
+- **Root module (`tachyk/tachyk/null`)**: Provider-agnostic cloud-init generator for single-node and Raft HA (3/5-node) `tachyk` clusters. Installs the official release binary after Cosign signature verification of `SHA256SUMS`, writes systemd units for `tachyk serve` (mTLS on `:6443` and `:7443`, RBAC, audit logging, Raft consensus on `:7501`), `tachyk agent` (VXLAN/WireGuard overlay), and `tachyk net`.
 - **Node Autoscaler submodule (`modules/node-autoscaler`)**: Renders `node-pools.yaml`, `tachyk-autoscaler.service`, and `#cloud-config` user-data for the pure-Rust `tachyk autoscaler` controller (with blank-OS Cloud-Init bootstrapping and Hetzner Cloud provisioning).
 - **Cloud submodules (`modules/<cloud>`)**: 18 ready-to-use cloud modules (12 public clouds + 6 private/on-premises environments) that provision networking, firewalls, load balancers, and compute nodes using the shared root bootstrap module.
 
@@ -187,7 +206,7 @@ The root module and all 18 provider modules expose optional variables for the bu
 | `maintenance_window` | `string` | `""` | Maintenance window for opt-in automatic upgrades, for example `Sun 02:00-04:00 Europe/Berlin` or `Daily 23:30-01:00 UTC`. Empty leaves the cluster configuration unchanged. |
 | `auto_upgrade` | `string` | `"none"` | Automatic upgrade policy inside the window: `none` (opt-in default), `patch`, or `minor`. |
 
-The first control-plane node runs `tachyk-maintenance.service`, which evaluates the window every 60 seconds. Inside the window, and only when `auto_upgrade` is not `none`, it downloads a newer release, verifies it against the release `SHA256SUMS` file, runs the upgrade pre-flight, and performs the rolling upgrade with automatic rollback. The default reload command restarts the local `tachyk-serve.service`; multi-node clusters should configure a reload command that restarts the node named in `TACHYK_UPGRADE_TARGET`.
+The first control-plane node runs `tachyk-maintenance.service`, which evaluates the window every 60 seconds. Inside the window, and only when `auto_upgrade` is not `none`, it downloads a newer release, verifies the release (`tachyk` builds with Decision 018 layer 1 require a valid Sigstore signature; earlier builds check the release `SHA256SUMS` file), runs the upgrade pre-flight, and performs the rolling upgrade with automatic rollback. The default reload command restarts the local `tachyk-serve.service`; multi-node clusters should configure a reload command that restarts the node named in `TACHYK_UPGRADE_TARGET`.
 
 ### Cluster CA Rotation
 
