@@ -1,6 +1,6 @@
 # tachyk Cloud-Init Worker Join Module
 
-Generates cloud-init user-data (`#cloud-config`) to bootstrap a completely blank Linux VM (for example in an Auto Scaling Group, Hetzner Cloud-Init, Scaleway, or bare-metal provisioning) and join it automatically via `tachyk join --url ... --token ...`.
+Generates cloud-init user-data (`#cloud-config`) to bootstrap a completely blank Linux VM (for example in an Auto Scaling Group, Hetzner Cloud-Init, Scaleway, or bare-metal provisioning) and join it automatically via `tachyk join --url ... --token-file ...`.
 
 ## Release verification
 
