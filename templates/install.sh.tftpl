@@ -81,6 +81,7 @@ HOST_FIREWALL_PEERS="${host_firewall_peers}"
 IO_URING_NET="${io_uring_net}"
 KTLS="${ktls}"
 RAFT_MTLS="${raft_mtls}"
+INSECURE_RAFT_PLAINTEXT="${insecure_raft_plaintext}"
 RAFT_MTLS_CLIENT_CERT="${raft_mtls_client_cert}"
 RAFT_MTLS_CLIENT_KEY="${raft_mtls_client_key}"
 ENABLE_DURABLE_BINDINGS="${enable_durable_bindings}"
@@ -440,7 +441,7 @@ elif [ "$${ENABLE_AUDIT_LOG}" != "true" ] && has_flag "$${SERVE_HELP}" "--no-aud
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --no-audit-log"
 fi
 if has_flag "$${SERVE_HELP}" "--pod-security-default-level"; then
-  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --pod-security-default-level $${POD_SECURITY_DEFAULT_LEVEL} --pod-security-exempt-namespaces $${POD_SECURITY_EXEMPT_NAMESPACES} --default-seccomp-runtime-default $${DEFAULT_SECCOMP_RUNTIME_DEFAULT} --default-user-namespaces $${DEFAULT_USER_NAMESPACES}"
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --pod-security-default-level $${POD_SECURITY_DEFAULT_LEVEL} --pod-security-exempt-namespaces=$${POD_SECURITY_EXEMPT_NAMESPACES} --default-seccomp-runtime-default $${DEFAULT_SECCOMP_RUNTIME_DEFAULT} --default-user-namespaces $${DEFAULT_USER_NAMESPACES}"
 fi
 if [ "$${ENABLE_PIN_CORES}" = "true" ] && has_flag "$${SERVE_HELP}" "--pin-cores"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --pin-cores"
@@ -483,7 +484,9 @@ fi
 if [ -n "$${KTLS}" ] && [ "$${KTLS}" != "off" ] && has_flag "$${SERVE_HELP}" "--ktls"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --ktls $${KTLS}"
 fi
-if [ "$${RAFT_MTLS}" = "true" ] && has_flag "$${SERVE_HELP}" "--raft-mtls"; then
+if [ "$${INSECURE_RAFT_PLAINTEXT}" = "true" ] && has_flag "$${SERVE_HELP}" "--insecure-raft-plaintext"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --insecure-raft-plaintext"
+elif [ "$${RAFT_MTLS}" = "true" ] && has_flag "$${SERVE_HELP}" "--raft-mtls"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --raft-mtls"
   if [ -n "$${RAFT_MTLS_CLIENT_CERT}" ] && [ -n "$${RAFT_MTLS_CLIENT_KEY}" ]; then
     SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --raft-mtls-client-cert $${RAFT_MTLS_CLIENT_CERT} --raft-mtls-client-key $${RAFT_MTLS_CLIENT_KEY}"

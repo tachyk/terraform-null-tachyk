@@ -5,7 +5,14 @@
 ### Breaking Changes
 - **Security defaults**: With a tachyk build that supports the new flags, the root module now passes Pod Security Admission **restricted**, default Seccomp **RuntimeDefault**, and automatic user namespaces **hostUsers: false** to the server. The audit log is enabled by default. Before upgrading, make workloads non-root, disable privilege escalation, and drop all capabilities. During migration, set pod_security_default_level to baseline or privileged, or set default_user_namespaces to never. Audit logging can be disabled with enable_audit_log = false.
 
+### Changed
+- Bump default `tachyk_version` across the root module, provider modules, and examples to `0.5.1` (security patch release).
+
+### Changed
+- `raft_mtls` now defaults to `true` in the root module, `modules/kernel-hardening`, and all provider modules. Multi-member control planes also enable Raft mutual TLS when `raft_mtls` is left at its default, matching `tachyk serve`, which refuses plaintext Raft peer RPCs unless `--insecure-raft-plaintext` is set.
+
 ### Added
+- Added `insecure_raft_plaintext` (default `false`) to the root module, wired to `tachyk serve --insecure-raft-plaintext` with a `has_flag` guard, for isolated test networks only. Recorded the flag in `feature-manifest.json` and added `tofu test` assertions for the new defaults.
 - Added validation for the new Pod Security, user namespace, and audit logging variables before they are rendered into the bootstrap script, and recorded the corresponding flags in `feature-manifest.json`.
 - Added `audit_policy_level`, `audit_log_max_size`, `audit_log_max_backups`, `audit_log_max_age`, `pod_security_default_level` (default `restricted`), `pod_security_exempt_namespaces`, `default_seccomp_runtime_default` (default `true`), and `default_user_namespaces` (default `auto`) to the root module. The bootstrap script passes them to `tachyk serve` only when the installed binary lists the matching flags. When `enable_audit_log` is false and the binary supports `--no-audit-log`, the script disables the default-on audit log.
 - Added kernel security variables across the root module, `modules/kernel-hardening`, and all 18 provider modules: `enable_io_uring` (default `false`, opts in to the io_uring WAL backend with `tachyk serve --enable-io-uring`; current tachyk builds keep io_uring off by default), `strict_kernel` (`--strict-kernel` for `tachyk serve` and `tachyk agent`), `apply_kernel_sysctls` (`--apply-kernel-sysctls`), and the host firewall variables `host_firewall` (`--host-firewall`), `host_firewall_ssh_ports` (default `"22"`), `host_firewall_node_ports` (default `"30000-32767"`), and `host_firewall_peers` (default `[]`). The bootstrap script emits each flag only when the installed binary lists it. Recorded the flags in `feature-manifest.json` and added `tofu test` assertions in `tests/bootstrap.tftest.hcl`.

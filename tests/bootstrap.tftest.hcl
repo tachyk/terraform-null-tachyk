@@ -975,7 +975,7 @@ run "failure_domains_render_per_control_plane_and_worker_pool" {
 
   variables {
     cluster_name                  = "fd-ha"
-    tachyk_version                = "0.5.0"
+    tachyk_version                = "0.5.1"
     control_plane_count           = 3
     control_plane_private_ips     = ["10.0.5.10", "10.0.5.11", "10.0.5.12"]
     api_endpoint_host             = "10.0.5.10"
@@ -1004,7 +1004,7 @@ run "failure_domains_default_to_unset" {
 
   variables {
     cluster_name              = "fd-default"
-    tachyk_version            = "0.5.0"
+    tachyk_version            = "0.5.1"
     control_plane_count       = 1
     control_plane_private_ips = ["10.0.6.10"]
     api_endpoint_host         = "10.0.6.10"
@@ -1021,7 +1021,7 @@ run "failure_domains_reject_count_mismatch" {
 
   variables {
     cluster_name                  = "fd-mismatch"
-    tachyk_version                = "0.5.0"
+    tachyk_version                = "0.5.1"
     control_plane_count           = 3
     control_plane_private_ips     = ["10.0.7.10", "10.0.7.11", "10.0.7.12"]
     api_endpoint_host             = "10.0.7.10"
@@ -1108,6 +1108,38 @@ run "secrets_encryption_rejects_provider_conflict" {
   }
 
   expect_failures = [var.insecure_plaintext_secrets]
+}
+
+run "raft_mtls_default_on_multi_member_cluster" {
+  command = plan
+
+  variables {
+    cluster_name              = "raft-defaults"
+    control_plane_count       = 3
+    control_plane_private_ips = ["10.0.1.10", "10.0.1.11", "10.0.1.12"]
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "RAFT_MTLS=\"true\"") && strcontains(output.control_plane_user_data[0], "INSECURE_RAFT_PLAINTEXT=\"false\"")
+    error_message = "Multi-member control planes must enable Raft mutual TLS by default and keep plaintext opt-in disabled."
+  }
+}
+
+run "raft_plaintext_opt_in_is_explicit" {
+  command = plan
+
+  variables {
+    cluster_name              = "raft-isolated"
+    control_plane_count       = 3
+    control_plane_private_ips = ["10.0.1.10", "10.0.1.11", "10.0.1.12"]
+    raft_mtls                 = false
+    insecure_raft_plaintext   = true
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "RAFT_MTLS=\"false\"") && strcontains(output.control_plane_user_data[0], "INSECURE_RAFT_PLAINTEXT=\"true\"") && strcontains(output.control_plane_user_data[0], "--insecure-raft-plaintext")
+    error_message = "Plaintext Raft peer RPCs must require the explicit insecure_raft_plaintext opt-in."
+  }
 }
 
 run "kernel_security_defaults_render" {

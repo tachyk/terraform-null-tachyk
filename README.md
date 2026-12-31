@@ -50,7 +50,7 @@ module "tachyk" {
   version = "~> 0.1"
 
   cluster_name        = "prod-eu"
-  tachyk_version      = "0.5.0"
+  tachyk_version      = "0.5.1"
   location            = "fsn1"
   control_plane_count = 3
   worker_count        = 2
@@ -70,7 +70,7 @@ module "bootstrap" {
   version = "~> 0.1"
 
   cluster_name              = "prod-eu"
-  tachyk_version            = "0.5.0"
+  tachyk_version            = "0.5.1"
   control_plane_count       = 3
   control_plane_private_ips = ["10.0.1.10", "10.0.1.11", "10.0.1.12"]
   api_endpoint_host         = "10.0.1.5"

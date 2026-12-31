@@ -12,11 +12,11 @@ variable "cluster_name" {
 variable "tachyk_version" {
   description = "tachyk release version to install (without leading 'v')."
   type        = string
-  default     = "0.5.0"
+  default     = "0.5.1"
 
   validation {
     condition     = can(regex("^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-zA-Z0-9.-]+)?$", var.tachyk_version))
-    error_message = "tachyk_version must be a valid semantic version such as 0.5.0."
+    error_message = "tachyk_version must be a valid semantic version such as 0.5.1."
   }
 }
 
@@ -397,15 +397,21 @@ variable "ktls" {
 }
 
 variable "raft_mtls" {
-  description = "Enable mutual TLS on Raft peer connections for tachyk serve (--raft-mtls). Requires peer certificates whose SAN covers localhost."
+  description = "Enable mutual TLS on Raft peer connections for tachyk serve (--raft-mtls). Default true: multi-member clusters refuse plaintext peer RPCs. Requires peer certificates whose SAN covers localhost."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "raft_mtls_client_cert" {
   description = "Optional client certificate path presented on outgoing Raft peer connections when raft_mtls is true (--raft-mtls-client-cert). Empty uses the serve TLS certificate, or /etc/tachyk/pki/admin.crt when that file exists and the serve certificate is server-auth only."
   type        = string
   default     = ""
+}
+
+variable "insecure_raft_plaintext" {
+  description = "Explicitly opt in to plaintext Raft peer RPCs on multi-member clusters (--insecure-raft-plaintext). Isolated test networks only; never enable in production. When true, raft_mtls is not enabled automatically."
+  type        = bool
+  default     = false
 }
 
 variable "raft_mtls_client_key" {

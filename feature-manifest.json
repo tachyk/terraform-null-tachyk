@@ -1792,6 +1792,17 @@
       "provider_modules_covered": false,
       "variable": "enable_audit_log",
       "status": "covered"
+    },
+    {
+      "id": "serve_insecure_raft_plaintext",
+      "command": "serve",
+      "flag": "--insecure-raft-plaintext",
+      "modules": [
+        "."
+      ],
+      "provider_modules_covered": true,
+      "variable": "insecure_raft_plaintext",
+      "status": "covered"
     }
   ]
 }

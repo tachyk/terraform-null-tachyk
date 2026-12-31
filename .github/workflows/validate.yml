@@ -53,7 +53,7 @@ jobs:
           set -o pipefail
           cat <<'EOF' | tofu console | tr -d '"\n' | base64 -d >/tmp/ci-bootstrap-cp.sh
           base64encode(templatefile("templates/install.sh.tftpl", {
-            tachyk_version            = "0.5.0"
+            tachyk_version            = "0.5.1"
             arch                      = "x86_64"
             role                      = "control-plane"
             schedule_on_control_plane = true
@@ -98,6 +98,7 @@ jobs:
             io_uring_net              = "auto"
             ktls                      = "off"
             raft_mtls                 = "false"
+            insecure_raft_plaintext   = "false"
             raft_mtls_client_cert     = ""
             raft_mtls_client_key      = ""
             enable_durable_bindings   = "true"
@@ -207,7 +208,7 @@ jobs:
           EOF
           cat <<'EOF' | tofu console | tr -d '"\n' | base64 -d >/tmp/ci-bootstrap-worker.sh
           base64encode(templatefile("templates/install.sh.tftpl", {
-            tachyk_version            = "0.5.0"
+            tachyk_version            = "0.5.1"
             arch                      = "x86_64"
             role                      = "worker"
             schedule_on_control_plane = false
@@ -252,6 +253,7 @@ jobs:
             io_uring_net              = "auto"
             ktls                      = "off"
             raft_mtls                 = "false"
+            insecure_raft_plaintext   = "false"
             raft_mtls_client_cert     = ""
             raft_mtls_client_key      = ""
             enable_durable_bindings   = "false"
