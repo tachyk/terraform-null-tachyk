@@ -71,6 +71,13 @@ SECRET_MEMORY="${secret_memory}"
 ENABLE_LANDLOCK="${enable_landlock}"
 ENABLE_SECCOMP="${enable_seccomp}"
 DISABLE_IO_URING="${disable_io_uring}"
+ENABLE_IO_URING="${enable_io_uring}"
+STRICT_KERNEL="${strict_kernel}"
+APPLY_KERNEL_SYSCTLS="${apply_kernel_sysctls}"
+HOST_FIREWALL="${host_firewall}"
+HOST_FIREWALL_SSH_PORTS="${host_firewall_ssh_ports}"
+HOST_FIREWALL_NODE_PORTS="${host_firewall_node_ports}"
+HOST_FIREWALL_PEERS="${host_firewall_peers}"
 IO_URING_NET="${io_uring_net}"
 KTLS="${ktls}"
 RAFT_MTLS="${raft_mtls}"
@@ -143,6 +150,8 @@ OIDC_GROUPS_PREFIX="${oidc_groups_prefix}"
 OIDC_CA_FILE="${oidc_ca_file}"
 EXTRA_SERVE_ARGS="${extra_serve_args}"
 %{ endif ~}
+STRICT_KERNEL="${strict_kernel}"
+APPLY_KERNEL_SYSCTLS="${apply_kernel_sysctls}"
 
 has_flag() {
   printf '%s\n' "$1" | grep -Fq -- "$2"
@@ -451,6 +460,23 @@ fi
 if [ "$${DISABLE_IO_URING}" = "true" ] && has_flag "$${SERVE_HELP}" "--disable-io-uring"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --disable-io-uring"
 fi
+if [ "$${ENABLE_IO_URING}" = "true" ] && has_flag "$${SERVE_HELP}" "--enable-io-uring"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --enable-io-uring"
+fi
+if [ "$${STRICT_KERNEL}" = "true" ] && has_flag "$${SERVE_HELP}" "--strict-kernel"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --strict-kernel"
+fi
+if [ "$${APPLY_KERNEL_SYSCTLS}" = "true" ] && has_flag "$${SERVE_HELP}" "--apply-kernel-sysctls"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --apply-kernel-sysctls"
+fi
+if [ "$${HOST_FIREWALL}" = "true" ] && has_flag "$${SERVE_HELP}" "--host-firewall"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --host-firewall"
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --host-firewall-ssh-ports $${HOST_FIREWALL_SSH_PORTS}"
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --host-firewall-node-ports $${HOST_FIREWALL_NODE_PORTS}"
+  if [ -n "$${HOST_FIREWALL_PEERS}" ]; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --host-firewall-peers $${HOST_FIREWALL_PEERS}"
+  fi
+fi
 if [ -n "$${IO_URING_NET}" ] && [ "$${IO_URING_NET}" != "off" ] && has_flag "$${SERVE_HELP}" "--io-uring-net"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --io-uring-net $${IO_URING_NET}"
 fi
@@ -686,6 +712,12 @@ if [ "$${MTLS_SUPPORTED}" = "true" ]; then
 fi
 
 AGENT_CMD_FLAGS="--runtime $${AGENT_RUNTIME}"
+if [ "$${STRICT_KERNEL}" = "true" ] && has_flag "$${AGENT_HELP}" "--strict-kernel"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --strict-kernel"
+fi
+if [ "$${APPLY_KERNEL_SYSCTLS}" = "true" ] && has_flag "$${AGENT_HELP}" "--apply-kernel-sysctls"; then
+  AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --apply-kernel-sysctls"
+fi
 if [ -n "$${IMAGE_STORE}" ] && has_flag "$${AGENT_HELP}" "--image-store"; then
   AGENT_CMD_FLAGS="$${AGENT_CMD_FLAGS} --image-store $${IMAGE_STORE}"
 fi

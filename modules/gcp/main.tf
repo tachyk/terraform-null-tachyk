@@ -93,6 +93,13 @@ module "bootstrap" {
   enable_seccomp                  = var.enable_seccomp
   enable_workload_seccomp         = var.enable_workload_seccomp
   disable_io_uring                = var.disable_io_uring
+  enable_io_uring                 = var.enable_io_uring
+  strict_kernel                   = var.strict_kernel
+  apply_kernel_sysctls            = var.apply_kernel_sysctls
+  host_firewall                   = var.host_firewall
+  host_firewall_ssh_ports         = var.host_firewall_ssh_ports
+  host_firewall_node_ports        = var.host_firewall_node_ports
+  host_firewall_peers             = var.host_firewall_peers
   io_uring_net                    = var.io_uring_net
   ktls                            = var.ktls
   raft_mtls                       = var.raft_mtls
