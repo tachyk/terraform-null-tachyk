@@ -314,15 +314,21 @@ variable "ktls" {
 }
 
 variable "raft_mtls" {
-  description = "Enable mutual TLS on Raft peer connections for tachyk serve (--raft-mtls). Requires peer certificates whose SAN covers localhost."
+  description = "Enable mutual TLS on Raft peer connections for tachyk serve (--raft-mtls). Default true: multi-member clusters refuse plaintext peer RPCs. Requires peer certificates whose SAN covers localhost."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "raft_mtls_client_cert" {
   description = "Optional client certificate path presented on outgoing Raft peer connections when raft_mtls is true (--raft-mtls-client-cert). Empty uses the serve TLS certificate, or /etc/tachyk/pki/admin.crt when that file exists and the serve certificate is server-auth only."
   type        = string
   default     = ""
+}
+
+variable "insecure_raft_plaintext" {
+  description = "Explicitly opt in to plaintext Raft peer RPCs on multi-member clusters (--insecure-raft-plaintext). Isolated test networks only; never enable in production. When true, raft_mtls is not enabled automatically."
+  type        = bool
+  default     = false
 }
 
 variable "raft_mtls_client_key" {

@@ -266,9 +266,9 @@ variable "ktls" {
 }
 
 variable "raft_mtls" {
-  description = "Enable mutual TLS on Raft peer connections for tachyk serve (--raft-mtls). Requires peer certificates whose SAN covers localhost."
+  description = "Enable mutual TLS on Raft peer connections for tachyk serve (--raft-mtls). Default true: multi-member clusters refuse plaintext peer RPCs. Requires peer certificates whose SAN covers localhost."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "raft_mtls_client_cert" {

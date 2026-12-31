@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed
+- `raft_mtls` now defaults to `true` in the root module, `modules/kernel-hardening`, and all provider modules. Multi-member control planes also enable Raft mutual TLS when `raft_mtls` is left at its default, matching `tachyk serve`, which refuses plaintext Raft peer RPCs unless `--insecure-raft-plaintext` is set.
+
+### Added
+- Added `insecure_raft_plaintext` (default `false`) to the root module, wired to `tachyk serve --insecure-raft-plaintext` with a `has_flag` guard, for isolated test networks only. Recorded the flag in `feature-manifest.json` and added `tofu test` assertions for the new defaults.
+
 ### Added
 - Added kernel security variables across the root module, `modules/kernel-hardening`, and all 18 provider modules: `enable_io_uring` (default `false`, opts in to the io_uring WAL backend with `tachyk serve --enable-io-uring`; current tachyk builds keep io_uring off by default), `strict_kernel` (`--strict-kernel` for `tachyk serve` and `tachyk agent`), `apply_kernel_sysctls` (`--apply-kernel-sysctls`), and the host firewall variables `host_firewall` (`--host-firewall`), `host_firewall_ssh_ports` (default `"22"`), `host_firewall_node_ports` (default `"30000-32767"`), and `host_firewall_peers` (default `[]`). The bootstrap script emits each flag only when the installed binary lists it. Recorded the flags in `feature-manifest.json` and added `tofu test` assertions in `tests/bootstrap.tftest.hcl`.
 - Hardened the `modules/kernel-hardening` sysctl profile: `kernel.unprivileged_bpf_disabled` is raised from 1 to 2, and `kernel.dmesg_restrict=1`, `kernel.kexec_load_disabled=1`, `kernel.yama.ptrace_scope=1`, `kernel.perf_event_paranoid=3`, `net.core.bpf_jit_harden=2`, `vm.unprivileged_userfaultfd=0`, `fs.protected_fifos=2`, and `fs.protected_regular=2` are added.
