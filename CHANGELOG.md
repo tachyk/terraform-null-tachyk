@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Security
+- Root control-plane and worker bootstrap scripts and `modules/cloud-init-worker-join` now verify the Cosign signature of `SHA256SUMS` before extracting tachyk. They use Cosign v3.1.7 with pinned SHA-256 digests and require the signing identity of the exact tachyk release.
+
 ### Changed
 - Bump default `tachyk_version` across the root module, provider modules, and examples to `0.5.1` (security patch release).
 

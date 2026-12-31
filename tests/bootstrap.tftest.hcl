@@ -55,6 +55,16 @@ run "ha_three_node_raft_mtls" {
   }
 
   assert {
+    condition = (
+      strcontains(output.control_plane_user_data[0], "verify-blob") &&
+      strcontains(output.worker_user_data, "verify-blob") &&
+      strcontains(output.control_plane_user_data[0], "SHA256SUMS.sigstore.json") &&
+      strcontains(output.worker_user_data, "SHA256SUMS.sigstore.json")
+    )
+    error_message = "Control-plane and worker bootstrap scripts must verify the Cosign signature of SHA256SUMS."
+  }
+
+  assert {
     condition     = strcontains(output.control_plane_user_data[0], "sha256sum -c --ignore-missing SHA256SUMS")
     error_message = "Bootstrap script must verify SHA256SUMS for the downloaded release."
   }
