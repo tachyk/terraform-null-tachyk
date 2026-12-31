@@ -6,6 +6,13 @@ locals {
     var.enable_landlock ? "--landlock" : "",
     var.enable_seccomp ? "--seccomp" : "",
     var.disable_io_uring ? "--disable-io-uring" : "",
+    var.enable_io_uring ? "--enable-io-uring" : "",
+    var.strict_kernel ? "--strict-kernel" : "",
+    var.apply_kernel_sysctls ? "--apply-kernel-sysctls" : "",
+    var.host_firewall ? "--host-firewall" : "",
+    var.host_firewall ? "--host-firewall-ssh-ports=${var.host_firewall_ssh_ports}" : "",
+    var.host_firewall ? "--host-firewall-node-ports=${var.host_firewall_node_ports}" : "",
+    var.host_firewall && length(var.host_firewall_peers) > 0 ? "--host-firewall-peers=${join(",", var.host_firewall_peers)}" : "",
     var.io_uring_net != "auto" ? "--io-uring-net=${var.io_uring_net}" : "",
     var.ktls != "off" ? "--ktls=${var.ktls}" : "",
     var.raft_mtls ? "--raft-mtls" : "",
@@ -16,6 +23,8 @@ locals {
 
   agent_args = compact([
     var.enable_workload_seccomp ? "--seccomp" : "",
+    var.strict_kernel ? "--strict-kernel" : "",
+    var.apply_kernel_sysctls ? "--apply-kernel-sysctls" : "",
   ])
 
   net_args = compact([
@@ -27,10 +36,18 @@ locals {
     "vm.swappiness = 1",
     "net.core.somaxconn = 32768",
     "net.ipv4.ip_forward = 1",
-    "kernel.unprivileged_bpf_disabled = 1",
+    "kernel.unprivileged_bpf_disabled = 2",
     "kernel.kptr_restrict = 2",
+    "kernel.dmesg_restrict = 1",
+    "kernel.kexec_load_disabled = 1",
+    "kernel.yama.ptrace_scope = 1",
+    "kernel.perf_event_paranoid = 3",
+    "net.core.bpf_jit_harden = 2",
+    "vm.unprivileged_userfaultfd = 0",
     "fs.protected_hardlinks = 1",
     "fs.protected_symlinks = 1",
+    "fs.protected_fifos = 2",
+    "fs.protected_regular = 2",
     "",
   ])
 
