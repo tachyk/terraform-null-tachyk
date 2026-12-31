@@ -88,6 +88,90 @@
       "status": "covered"
     },
     {
+      "id": "kernel_enable_io_uring",
+      "command": "serve",
+      "flag": "--enable-io-uring",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "enable_io_uring",
+      "status": "covered"
+    },
+    {
+      "id": "kernel_strict_kernel",
+      "command": "serve",
+      "flag": "--strict-kernel",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "strict_kernel",
+      "status": "covered"
+    },
+    {
+      "id": "kernel_apply_kernel_sysctls",
+      "command": "serve",
+      "flag": "--apply-kernel-sysctls",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "apply_kernel_sysctls",
+      "status": "covered"
+    },
+    {
+      "id": "security_host_firewall",
+      "command": "serve",
+      "flag": "--host-firewall",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "host_firewall",
+      "status": "covered"
+    },
+    {
+      "id": "security_host_firewall_ssh_ports",
+      "command": "serve",
+      "flag": "--host-firewall-ssh-ports",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "host_firewall_ssh_ports",
+      "status": "covered"
+    },
+    {
+      "id": "security_host_firewall_node_ports",
+      "command": "serve",
+      "flag": "--host-firewall-node-ports",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "host_firewall_node_ports",
+      "status": "covered"
+    },
+    {
+      "id": "security_host_firewall_peers",
+      "command": "serve",
+      "flag": "--host-firewall-peers",
+      "modules": [
+        ".",
+        "modules/kernel-hardening"
+      ],
+      "provider_modules_covered": true,
+      "variable": "host_firewall_peers",
+      "status": "covered"
+    },
+    {
       "id": "kernel_ktls",
       "command": "serve",
       "flag": "--ktls",

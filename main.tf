@@ -96,6 +96,13 @@ locals {
               enable_seccomp                  = var.enable_seccomp ? "true" : "false"
               enable_workload_seccomp         = var.enable_workload_seccomp ? "true" : "false"
               disable_io_uring                = var.disable_io_uring ? "true" : "false"
+              enable_io_uring                 = var.enable_io_uring ? "true" : "false"
+              strict_kernel                   = var.strict_kernel ? "true" : "false"
+              apply_kernel_sysctls            = var.apply_kernel_sysctls ? "true" : "false"
+              host_firewall                   = var.host_firewall ? "true" : "false"
+              host_firewall_ssh_ports         = var.host_firewall_ssh_ports
+              host_firewall_node_ports        = var.host_firewall_node_ports
+              host_firewall_peers             = join(",", var.host_firewall_peers)
               io_uring_net                    = var.io_uring_net
               ktls                            = var.ktls
               raft_mtls                       = (var.raft_mtls || (var.control_plane_count > 1 && !var.insecure_raft_plaintext)) ? "true" : "false"
@@ -252,6 +259,13 @@ locals {
             enable_seccomp                  = var.enable_seccomp ? "true" : "false"
             enable_workload_seccomp         = var.enable_workload_seccomp ? "true" : "false"
             disable_io_uring                = var.disable_io_uring ? "true" : "false"
+            enable_io_uring                 = var.enable_io_uring ? "true" : "false"
+            strict_kernel                   = var.strict_kernel ? "true" : "false"
+            apply_kernel_sysctls            = var.apply_kernel_sysctls ? "true" : "false"
+            host_firewall                   = var.host_firewall ? "true" : "false"
+            host_firewall_ssh_ports         = var.host_firewall_ssh_ports
+            host_firewall_node_ports        = var.host_firewall_node_ports
+            host_firewall_peers             = join(",", var.host_firewall_peers)
             io_uring_net                    = var.io_uring_net
             ktls                            = var.ktls
             raft_mtls                       = var.raft_mtls ? "true" : "false"

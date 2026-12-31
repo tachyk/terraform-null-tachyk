@@ -168,6 +168,49 @@ variable "disable_io_uring" {
   default     = false
 }
 
+
+variable "enable_io_uring" {
+  description = "Opt in to the Linux io_uring WAL backend (--enable-io-uring). Default false: tachyk uses pwrite+fdatasync, which reduces kernel attack surface and was faster for durable writes in the 2026-12-30 Hetzner cx23 benchmark."
+  type        = bool
+  default     = false
+}
+
+variable "strict_kernel" {
+  description = "Refuse to start tachyk serve and tachyk agent when required Linux kernel security features are missing (--strict-kernel)."
+  type        = bool
+  default     = false
+}
+
+variable "apply_kernel_sysctls" {
+  description = "Apply KSPP-aligned, Kubernetes-compatible kernel hardening sysctls at startup (--apply-kernel-sysctls)."
+  type        = bool
+  default     = false
+}
+
+variable "host_firewall" {
+  description = "Install the nftables default-deny inbound host firewall on control-plane nodes (--host-firewall). TCP 6443 stays open; SSH and NodePorts are configurable; the native API (7443), Raft (7500-7599), and WireGuard (51820/51821) ports accept only cluster peers."
+  type        = bool
+  default     = false
+}
+
+variable "host_firewall_ssh_ports" {
+  description = "Comma-separated SSH TCP ports allowed by host_firewall, or off (--host-firewall-ssh-ports)."
+  type        = string
+  default     = "22"
+}
+
+variable "host_firewall_node_ports" {
+  description = "NodePort range allowed by host_firewall as START-END, or off (--host-firewall-node-ports)."
+  type        = string
+  default     = "30000-32767"
+}
+
+variable "host_firewall_peers" {
+  description = "Additional cluster peer IP addresses allowed to reach peer-only ports through host_firewall (--host-firewall-peers)."
+  type        = list(string)
+  default     = []
+}
+
 variable "io_uring_net" {
   description = "Linux io_uring network receive with provided buffer rings mode: auto, on, or off (--io-uring-net). Default off, matching tachyk serve."
   type        = string

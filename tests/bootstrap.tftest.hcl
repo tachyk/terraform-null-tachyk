@@ -1141,3 +1141,48 @@ run "raft_plaintext_opt_in_is_explicit" {
     error_message = "Plaintext Raft peer RPCs must require the explicit insecure_raft_plaintext opt-in."
   }
 }
+
+run "kernel_security_defaults_render" {
+  command = plan
+
+  variables {
+    cluster_name        = "kernel-security-defaults"
+    control_plane_count = 1
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "ENABLE_IO_URING=\"false\"") && strcontains(output.control_plane_user_data[0], "HOST_FIREWALL=\"false\"") && strcontains(output.control_plane_user_data[0], "STRICT_KERNEL=\"false\"")
+    error_message = "io_uring, the host firewall, and strict kernel mode must default to off in the bootstrap template."
+  }
+}
+
+run "kernel_security_opt_in_render" {
+  command = plan
+
+  variables {
+    cluster_name             = "kernel-security-opt-in"
+    control_plane_count      = 1
+    enable_io_uring          = true
+    strict_kernel            = true
+    apply_kernel_sysctls     = true
+    host_firewall            = true
+    host_firewall_ssh_ports  = "2222"
+    host_firewall_node_ports = "off"
+    host_firewall_peers      = ["10.0.1.11", "10.0.1.12"]
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "ENABLE_IO_URING=\"true\"") && strcontains(output.control_plane_user_data[0], "STRICT_KERNEL=\"true\"") && strcontains(output.control_plane_user_data[0], "APPLY_KERNEL_SYSCTLS=\"true\"")
+    error_message = "Control-plane bootstrap must wire --enable-io-uring, --strict-kernel, and --apply-kernel-sysctls."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "HOST_FIREWALL=\"true\"") && strcontains(output.control_plane_user_data[0], "HOST_FIREWALL_SSH_PORTS=\"2222\"") && strcontains(output.control_plane_user_data[0], "HOST_FIREWALL_NODE_PORTS=\"off\"") && strcontains(output.control_plane_user_data[0], "HOST_FIREWALL_PEERS=\"10.0.1.11,10.0.1.12\"")
+    error_message = "Control-plane bootstrap must wire the host firewall flags, SSH ports, NodePort range, and extra peers."
+  }
+
+  assert {
+    condition     = strcontains(output.control_plane_user_data[0], "--host-firewall-peers") && strcontains(output.worker_user_data, "STRICT_KERNEL=\"true\"") && strcontains(output.worker_user_data, "APPLY_KERNEL_SYSCTLS=\"true\"") && strcontains(output.worker_user_data, "--strict-kernel")
+    error_message = "Bootstrap script must emit --host-firewall-peers and pass strict kernel mode to workers."
+  }
+}
