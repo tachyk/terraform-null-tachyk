@@ -57,6 +57,14 @@ ENABLE_RBAC="${enable_rbac}"
 K8S_TRUST_PROXY_HEADERS="${k8s_trust_proxy_headers}"
 INSECURE_CLEARTEXT_HTTP="${insecure_cleartext_http}"
 ENABLE_AUDIT_LOG="${enable_audit_log}"
+AUDIT_POLICY_LEVEL="${audit_policy_level}"
+AUDIT_LOG_MAX_SIZE="${audit_log_max_size}"
+AUDIT_LOG_MAX_BACKUPS="${audit_log_max_backups}"
+AUDIT_LOG_MAX_AGE="${audit_log_max_age}"
+POD_SECURITY_DEFAULT_LEVEL="${pod_security_default_level}"
+POD_SECURITY_EXEMPT_NAMESPACES="${pod_security_exempt_namespaces}"
+DEFAULT_SECCOMP_RUNTIME_DEFAULT="${default_seccomp_runtime_default}"
+DEFAULT_USER_NAMESPACES="${default_user_namespaces}"
 ENABLE_PIN_CORES="${enable_pin_cores}"
 ENABLE_MLOCK="${enable_mlock}"
 SECRET_MEMORY="${secret_memory}"
@@ -458,6 +466,14 @@ if has_flag "$${SERVE_HELP}" "--node-cidr-mask-size"; then
 fi
 if [ "$${ENABLE_AUDIT_LOG}" = "true" ] && has_flag "$${SERVE_HELP}" "--audit-log"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --audit-log /var/log/tachyk/audit.jsonl"
+  if has_flag "$${SERVE_HELP}" "--audit-policy-level"; then
+    SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --audit-policy-level $${AUDIT_POLICY_LEVEL} --audit-log-max-size $${AUDIT_LOG_MAX_SIZE} --audit-log-max-backups $${AUDIT_LOG_MAX_BACKUPS} --audit-log-max-age $${AUDIT_LOG_MAX_AGE}"
+  fi
+elif [ "$${ENABLE_AUDIT_LOG}" != "true" ] && has_flag "$${SERVE_HELP}" "--no-audit-log"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --no-audit-log"
+fi
+if has_flag "$${SERVE_HELP}" "--pod-security-default-level"; then
+  SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --pod-security-default-level $${POD_SECURITY_DEFAULT_LEVEL} --pod-security-exempt-namespaces=$${POD_SECURITY_EXEMPT_NAMESPACES} --default-seccomp-runtime-default $${DEFAULT_SECCOMP_RUNTIME_DEFAULT} --default-user-namespaces $${DEFAULT_USER_NAMESPACES}"
 fi
 if [ "$${ENABLE_PIN_CORES}" = "true" ] && has_flag "$${SERVE_HELP}" "--pin-cores"; then
   SERVE_CMD_FLAGS="$${SERVE_CMD_FLAGS} --pin-cores"
