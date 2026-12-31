@@ -12,11 +12,11 @@ variable "cluster_name" {
 variable "tachyk_version" {
   description = "tachyk release version to install (without leading 'v')."
   type        = string
-  default     = "0.5.0"
+  default     = "0.5.1"
 
   validation {
     condition     = can(regex("^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-zA-Z0-9.-]+)?$", var.tachyk_version))
-    error_message = "tachyk_version must be a valid semantic version such as 0.5.0."
+    error_message = "tachyk_version must be a valid semantic version such as 0.5.1."
   }
 }
 

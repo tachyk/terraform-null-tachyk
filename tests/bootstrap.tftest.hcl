@@ -975,7 +975,7 @@ run "failure_domains_render_per_control_plane_and_worker_pool" {
 
   variables {
     cluster_name                  = "fd-ha"
-    tachyk_version                = "0.5.0"
+    tachyk_version                = "0.5.1"
     control_plane_count           = 3
     control_plane_private_ips     = ["10.0.5.10", "10.0.5.11", "10.0.5.12"]
     api_endpoint_host             = "10.0.5.10"
@@ -1004,7 +1004,7 @@ run "failure_domains_default_to_unset" {
 
   variables {
     cluster_name              = "fd-default"
-    tachyk_version            = "0.5.0"
+    tachyk_version            = "0.5.1"
     control_plane_count       = 1
     control_plane_private_ips = ["10.0.6.10"]
     api_endpoint_host         = "10.0.6.10"
@@ -1021,7 +1021,7 @@ run "failure_domains_reject_count_mismatch" {
 
   variables {
     cluster_name                  = "fd-mismatch"
-    tachyk_version                = "0.5.0"
+    tachyk_version                = "0.5.1"
     control_plane_count           = 3
     control_plane_private_ips     = ["10.0.7.10", "10.0.7.11", "10.0.7.12"]
     api_endpoint_host             = "10.0.7.10"

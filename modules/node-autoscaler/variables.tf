@@ -20,7 +20,7 @@ variable "pools" {
     openstack_region          = optional(string, null)
     join_url                  = string
     join_token_env            = optional(string, "TACHYK_JOIN_TOKEN")
-    tachyk_version            = optional(string, "v0.5.0")
+    tachyk_version            = optional(string, "v0.5.1")
     download_base_url         = optional(string, null)
     sha256_amd64              = optional(string, null)
     sha256_arm64              = optional(string, null)
