@@ -132,7 +132,7 @@ The Hetzner Cloud and Scaleway modules use this mechanism for their opt-in Cloud
 
 In addition to the 18 cloud and infrastructure provider modules, this repository includes composable feature modules:
 
-- `modules/cloud-init-worker-join` — Bootstrap blank Linux VMs (Auto Scaling Groups, Hetzner/Scaleway Cloud-Init, bare metal) and automatically join them to a control plane via `tachyk join --url ... --token ...`.
+- `modules/cloud-init-worker-join` — Bootstrap blank Linux VMs (Auto Scaling Groups, Hetzner/Scaleway Cloud-Init, bare metal) and automatically join them to a control plane via `tachyk join --url ... --token-file ...`.
 - `modules/kernel-hardening` — Reusable Kernel Phase 1-4 hardening profile (`--pin-cores`, `--mlock`, `--secret-memory`, `--landlock`, `--seccomp`, workload `--seccomp`, `--disable-io-uring`, `--enable-io-uring`, `--strict-kernel`, `--apply-kernel-sysctls`, `--host-firewall` with configurable SSH ports, NodePort range, and extra cluster peers, `--durable-bindings`, eBPF `--sockmap`, plus `sysctl` and cgroup v2 systemd delegation drop-ins).
 
 Every provider module also exposes those flags directly as first-class variables alongside `extra_serve_args` and `extra_agent_args`.
